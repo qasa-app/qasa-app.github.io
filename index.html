@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-cbPnzuZHjbuXK/kotjBPqrXz52acvgCmSHJNboahorw='; style-src 'sha256-74fGQy8FO5sI5GRix92fAOJuMSJ8SG9VTQ6+KvEpNdU='; img-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-xg+wgC2xq/ChK6enUSzq80/8G6gEWdKX6MyZjJ/S+Gg='; style-src 'sha256-GTvNoWVgppX1VhL7k6KkQhlgH+/8P1/v+VLipPOtcLQ='; img-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex">
@@ -15,7 +15,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-180.png">
 <style>
-:root{--deep:#dbe3f0;--bg:#e9eef6;--sf:#fff;--ink:#0e1a2f;--mu:#4c5d7c;--cut:#c2cde0;--lit:#fff;--ac:#1d3a6b;--in:#157347;--out:#b8322f;--warn:#8a5200;--on:#fff;--key:#fff;--tab:66px;color-scheme:light}
+:root{--deep:#dbe3f0;--bg:#e9eef6;--sf:#fff;--ink:#0e1a2f;--mu:#4c5d7c;--cut:#c2cde0;--lit:#fff;--ac:#1d3a6b;--in:#157347;--out:#b8322f;--warn:#8a5200;--on:#fff;--key:#fff;--tab:84px;color-scheme:light}
 :root[data-theme=dark]{--deep:#0a1324;--bg:#0e1a2f;--sf:#15243f;--ink:#f3f6fb;--mu:#a3b2cd;--cut:#070f1d;--lit:#344b74;--ac:#ff9f1c;--in:#5fe08f;--out:#ff8a80;--warn:#ffc15e;--on:#14110a;--key:#233a61;color-scheme:dark}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;overflow:hidden;background:var(--bg)}
@@ -127,7 +127,11 @@ body:has(#dim) #toast{bottom:auto;top:calc(12px + env(safe-area-inset-top))}
 :root{--gr1:#aebbd2;--gr2:#fff}:root[data-theme=dark]{--gr1:#050b16;--gr2:#22365a}
 .tree>svg .lo,[data-theme=light] .tree>svg .lo{stroke:var(--gr1);stroke-width:1.2}.tree>svg .hi{stroke:var(--gr2);stroke-width:1.2;transform:translate(1px,1px)}
 .tr .it.kid::before,[data-theme=light] .tr .it.kid::before{border-color:var(--gr1);border-width:0 1.2px 1.2px 0;filter:drop-shadow(1px 1px 0 var(--gr2))}
-.note1{flex:none;margin-top:6px}
+:root{--nv:#33456a}:root[data-theme=dark]{--nv:#c6d2e8}
+.rec .note1{flex:none;height:68px;min-height:68px;margin:4px 0 12px;line-height:1.45}.rec .k{padding-top:0}.rec .k+.row{margin-top:12px}
+nav,[data-theme=dark] nav{margin:4px 12px max(8px,calc(env(safe-area-inset-bottom) - 12px));border:0;border-radius:24px;background:var(--key);box-shadow:0 0 0 1.3px var(--lit),0 10px 26px #0008;padding:6px;gap:3px}[data-theme=light] nav{box-shadow:0 0 0 1px var(--cut),0 8px 22px #0e1a2f2b}
+nav button{min-height:54px;font-size:13px;font-weight:600;border-radius:18px;color:var(--nv)}nav svg{width:26px;height:26px;stroke-width:1.7}nav [aria-current]{background:var(--ac);color:var(--on)}
+@media (max-height:700px){.rec .note1{height:46px;min-height:46px;margin-bottom:8px}.rec .k+.row{margin-top:8px}nav button{min-height:46px}}
 </style>
 </head>
 <body>
@@ -135,7 +139,7 @@ body:has(#dim) #toast{bottom:auto;top:calc(12px + env(safe-area-inset-top))}
 <script>
 'use strict';
 /* قاصة: المنطق الأساسي (حسابات، تشفير، ملفات). لا يلمس الشاشة. */
-const APP_VERSION = 'v7';
+const APP_VERSION = 'v8';
 const KDF_ITERATIONS = 600000; // توصية OWASP لـ PBKDF2-HMAC-SHA256
 const MAX_AMOUNT = 999999999999;
 const MONTHS = ['كانون الثاني', 'شباط', 'آذار', 'نيسان', 'أيار', 'حزيران', 'تموز', 'آب', 'أيلول', 'تشرين الأول', 'تشرين الثاني', 'كانون الأول'];
@@ -959,7 +963,7 @@ function viewRec() {
       roots.length ? h('div', { class: 'tree' }, h('div', { class: 'chips roots' }, roots.map(({ node }) => chip(node, node.id === R.root, () => { R.root = node.id; R.kid = ''; render(); document.querySelector('.up .sub:last-child')?.scrollIntoView({ block: 'nearest' }); }))),
         kids.length ? h('div', { class: 'chips kids' }, kids.map(n => chip(n, n.id === R.kid, () => { R.kid = n.id; render(); }, 'sub'))) : null)
         : h('div', { class: 'gap' }, btn(R.kind === 'inc' ? 'إضافة مصدر وارد' : 'إضافة جذر', () => { S.treeKind = R.kind; go('tree'); }, 'wide'))),
-    h('input', { class: 'fld note1', placeholder: 'ملاحظة (اختيارية)', maxlength: 200, value: R.note, 'aria-label': 'ملاحظة', oninput: e => { R.note = e.target.value; } }),
+    h('textarea', { class: 'fld note1', rows: 2, enterkeyhint: 'done', onkeydown: e => { if (e.key === 'Enter') { e.preventDefault(); e.target.blur(); } }, placeholder: 'ملاحظة (اختيارية)', maxlength: 200, value: R.note, 'aria-label': 'ملاحظة', oninput: e => { R.note = e.target.value; } }),
     h('div', { class: 'k' }, ['1', '2', '3', '4', '5', '6', '7', '8', '9', '.', '0', 'del'].map(k => h('button', { 'aria-label': k === 'del' ? 'مسح' : k === '.' ? 'فاصلة' : k, onclick: () => press(k) }, k === 'del' ? '⌫' : k))),
     h('div', { class: 'row gaps' }, R.edit && btn('حذف', () => removeTx(R.edit), 'del'), btn(R.edit ? 'حفظ التعديل' : (R.kind === 'exp' ? 'حفظ المصروف' : 'حفظ الوارد') + (many ? ' في ' + box().name : ''), saveRec, 'grow ' + R.kind))
   ];
@@ -992,7 +996,7 @@ async function saveRec() {
   if (!(amount > 0)) return toast('اكتب المبلغ');
   if (!root) return toast(R.kind === 'exp' ? 'اختر الجذر' : 'اختر مصدر الوارد');
   if (!R.kid && kidsOf(R.root).some(k => !k.hidden) && !(R.edit && R.edit.node === R.root)) return toast('اختر الفرع');
-  const t = { id: R.edit ? R.edit.id : newId(), box: box().id, kind: R.kind, node: R.kid || R.root, amount, date: R.date, note: R.note.trim(), ts: R.edit ? R.edit.ts : Date.now() };
+  const t = { id: R.edit ? R.edit.id : newId(), box: box().id, kind: R.kind, node: R.kid || R.root, amount, date: R.date, note: R.note.replace(/\s+/g, ' ').trim(), ts: R.edit ? R.edit.ts : Date.now() };
   if (R.usd) { t.usd = parseAmount(R.str, 2); t.rate = R.rate; }
   const set = R.usd ? { ...S.set, lastRate: R.rate } : S.set;
   saving = true;
