@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-myxY2kbS+3S+4rOJyLWT5IHGZOdqz5OjSym1dLAfhRU='; style-src 'sha256-QI1J96buq7F5ZF3PEp3fqredAQ0kicA/PzbDwlrSCX0='; img-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-brXC1/by1zSJdBlASrYUr856xh5ovHW1UOouvBNvctM='; style-src 'sha256-qRYSJ5rrE1s/w9sR1uvC4o/0W6cDts5tA7a2xvYyw9Y='; img-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex">
@@ -15,8 +15,8 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-180.png">
 <style>
-:root{--bg:#e9eef6;--sf:#fff;--ink:#0e1a2f;--mu:#4c5d7c;--cut:#c2cde0;--lit:#fff;--ac:#1d3a6b;--in:#157347;--out:#b8322f;--warn:#8a5200;--on:#fff;--key:#fff;--tab:66px;color-scheme:light}
-:root[data-theme=dark]{--bg:#0e1a2f;--sf:#15243f;--ink:#f3f6fb;--mu:#a3b2cd;--cut:#070f1d;--lit:#344b74;--ac:#ff9f1c;--in:#5fe08f;--out:#ff8a80;--warn:#ffc15e;--on:#14110a;--key:#233a61;color-scheme:dark}
+:root{--deep:#dbe3f0;--bg:#e9eef6;--sf:#fff;--ink:#0e1a2f;--mu:#4c5d7c;--cut:#c2cde0;--lit:#fff;--ac:#1d3a6b;--in:#157347;--out:#b8322f;--warn:#8a5200;--on:#fff;--key:#fff;--tab:66px;color-scheme:light}
+:root[data-theme=dark]{--deep:#0a1324;--bg:#0e1a2f;--sf:#15243f;--ink:#f3f6fb;--mu:#a3b2cd;--cut:#070f1d;--lit:#344b74;--ac:#ff9f1c;--in:#5fe08f;--out:#ff8a80;--warn:#ffc15e;--on:#14110a;--key:#233a61;color-scheme:dark}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;overflow:hidden;background:var(--bg)}
 body{font:16px/1.5 -apple-system,"SF Arabic","Segoe UI",Tahoma,sans-serif;color:var(--ink);-webkit-text-size-adjust:100%}
@@ -100,6 +100,15 @@ body:has(#dim) #toast{bottom:auto;top:calc(12px + env(safe-area-inset-top))}
 .chip{background:none;border-radius:99px;box-shadow:inset 0 0 0 1.3px var(--lit)}.chip[aria-pressed=true]{background:var(--ac);box-shadow:none;color:var(--on)}.chip.sub[aria-pressed=true]{background:none;color:var(--ac);box-shadow:inset 0 0 0 2px var(--ac)}
 [data-theme=dark] #toast{background:#f3f6fb;color:#0e1a2f}[data-theme=dark] nav{background:var(--sf)}
 .chip.past{box-shadow:inset 0 0 0 2px var(--warn);color:var(--warn)}
+.fld{background:var(--deep);box-shadow:inset 0 2px 5px #0005,0 1px 0 var(--lit)}[data-theme=light] .fld{box-shadow:inset 0 2px 4px #0e1a2f33,0 1px 0 #fff}.fld:focus{outline:2px solid var(--ac);outline-offset:0}
+.top{margin-bottom:10px;min-height:44px}.rec .top{margin-bottom:0;min-height:38px}
+.pill{display:flex;align-items:center;gap:8px;min-height:44px;padding:4px 14px;border-radius:99px;box-shadow:inset 0 0 0 1.5px var(--ac);color:var(--ac);font-weight:600;max-width:62%}.pill .t{color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rec .pill{min-height:38px}
+.dot{width:12px;height:12px;border-radius:50%;flex:none}
+.boxrow{border-radius:14px;padding:0 12px;margin-bottom:8px;box-shadow:inset 0 0 0 1.3px var(--lit)}.boxrow.cur{box-shadow:inset 0 0 0 2px var(--ac)}[data-theme=light] .boxrow{box-shadow:inset 0 0 0 1.3px var(--cut)}[data-theme=light] .boxrow.cur{box-shadow:inset 0 0 0 2px var(--ac)}
+.sw{width:44px;height:44px;border-radius:50%;background:var(--c);border:5px solid var(--bg);box-shadow:0 0 0 1.5px var(--cut)}.sw[aria-pressed=true]{box-shadow:0 0 0 3px var(--ink)}
+.sec .t,.sec .n{font-weight:600;font-size:17px}.none{padding:14px 0}
+[data-theme=light] .chip{box-shadow:inset 0 0 0 1.3px #9fb0cc}[data-theme=light] .chip[aria-pressed=true]{box-shadow:none}[data-theme=light] .chip.sub[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--ac)}[data-theme=light] .chip.past{box-shadow:inset 0 0 0 2px var(--warn)}
+.boxrow .chip{padding:4px 16px}.days .it.kid{padding-right:48px}.days .it.kid .t{font-weight:400}
 </style>
 </head>
 <body>
@@ -107,7 +116,7 @@ body:has(#dim) #toast{bottom:auto;top:calc(12px + env(safe-area-inset-top))}
 <script>
 'use strict';
 /* قاصة: المنطق الأساسي (حسابات، تشفير، ملفات). لا يلمس الشاشة. */
-const APP_VERSION = 'v3';
+const APP_VERSION = 'v4';
 const KDF_ITERATIONS = 600000; // توصية OWASP لـ PBKDF2-HMAC-SHA256
 const MAX_AMOUNT = 999999999999;
 const MONTHS = ['كانون الثاني', 'شباط', 'آذار', 'نيسان', 'أيار', 'حزيران', 'تموز', 'آب', 'أيلول', 'تشرين الأول', 'تشرين الثاني', 'كانون الأول'];
@@ -196,8 +205,8 @@ function totals(tx, nodes, prefix) {
   const r = { inc: 0, exp: 0, net: 0, count: 0, own: new Map(), sum: new Map() };
   for (const t of tx) {
     if (!t.date.startsWith(prefix)) continue;
-    r[t.kind] += t.amount;
     r.count++;
+    r[t.kind] += t.amount;
     r.own.set(t.node, (r.own.get(t.node) || 0) + t.amount);
   }
   r.net = r.inc - r.exp;
@@ -210,6 +219,18 @@ function totals(tx, nodes, prefix) {
   return r;
 }
 /* 🔹 نهاية المقطع: totals */
+
+/* 🔹 الوظيفة: الرصيد التراكمي حتى يوم معيّن (شاملاً له): الافتتاحي + كل الصوافي السابقة.
+   🔹 الاستخدام: runningBalance(tx, 4000000, '2027-01-31')
+   🔹 الجزء الذي يستخدمه: الصندوق الذي فُعّل فيه التراكمي. */
+function runningBalance(tx, opening, upto) {
+  let v = opening;
+  for (const t of tx) if (t.date <= upto) v += t.kind === 'inc' ? t.amount : -t.amount;
+  return v;
+}
+/* 🔹 نهاية المقطع: runningBalance */
+
+
 
 /* 🔹 الوظيفة: حد الموازنة الساري لبند في شهر معيّن، وتعديله ابتداءً من شهر دون تغيير ما قبله.
    🔹 الاستخدام: limitFor(node, '2027-01') و withLimit(node, '2027-01', 500000)
@@ -284,8 +305,8 @@ async function encryptBackup(data, password) {
   const iv = crypto.getRandomValues(new Uint8Array(12));
   const key = await deriveKey(password, salt, KDF_ITERATIONS, 'encrypt');
   const plain = new TextEncoder().encode(JSON.stringify(data));
-  const enc = await crypto.subtle.encrypt({ name: 'AES-GCM', iv, additionalData: new TextEncoder().encode('qasa-backup-1') }, key, plain);
-  return JSON.stringify({ app: 'qasa', format: 1, kdf: 'PBKDF2-SHA256', iterations: KDF_ITERATIONS, cipher: 'AES-256-GCM', salt: b64(salt), iv: b64(iv), data: b64(new Uint8Array(enc)) });
+  const enc = await crypto.subtle.encrypt({ name: 'AES-GCM', iv, additionalData: new TextEncoder().encode('qasa-backup-2') }, key, plain);
+  return JSON.stringify({ app: 'qasa', format: 2, kdf: 'PBKDF2-SHA256', iterations: KDF_ITERATIONS, cipher: 'AES-256-GCM', salt: b64(salt), iv: b64(iv), data: b64(new Uint8Array(enc)) });
 }
 /* 🔹 نهاية المقطع: encryptBackup */
 
@@ -296,17 +317,23 @@ async function decryptBackup(text, password) {
   let f, salt, iv, body;
   try {
     f = JSON.parse(text);
-    if (f.app !== 'qasa' || f.format !== 1 || !Number.isInteger(f.iterations) || f.iterations < 100000 || f.iterations > 5000000) throw 0;
+    if (f.app !== 'qasa' || ![1, 2].includes(f.format) || !Number.isInteger(f.iterations) || f.iterations < 100000 || f.iterations > 5000000) throw 0;
     salt = unb64(f.salt); iv = unb64(f.iv); body = unb64(f.data);
     if (salt.length < 16 || iv.length !== 12) throw 0;
   } catch { throw new Error('format'); }
   const key = await deriveKey(password, salt, f.iterations, 'decrypt');
   let plain;
-  try { plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv, additionalData: new TextEncoder().encode('qasa-backup-1') }, key, body); }
+  try { plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv, additionalData: new TextEncoder().encode('qasa-backup-' + f.format) }, key, body); }
   catch { throw new Error('password'); }
   return validateData(JSON.parse(new TextDecoder().decode(plain)));
 }
 /* 🔹 نهاية المقطع: decryptBackup */
+
+/* 🔹 الوظيفة: صندوق جديد بقيمه الافتراضية. لكل صندوق تبويباته وعملياته وحدوده.
+   🔹 الاستخدام: newBox(id, 'الوالد', 1, false)
+   🔹 الجزء الذي يستخدمه: أول تشغيل، وإضافة صندوق، والترقية من v3. */
+function newBox(id, name, color, thousands, order = 0) { return { id, name, color, order, carry: false, opening: 0, thousands }; }
+/* 🔹 نهاية المقطع: newBox */
 
 /* 🔹 الوظيفة: فحص صارم لبيانات النسخة قبل قبولها، ونسخ الحقول المعروفة فقط.
    🔹 الاستخدام: validateData(obj)، وترمي 'format' إن وُجد خلل
@@ -316,25 +343,36 @@ function validateData(d) {
   const int = (v, max) => Number.isSafeInteger(v) && v > 0 && v <= max;
   const id = v => typeof v === 'string' && /^[\w-]{1,60}$/.test(v);
   need(d && Array.isArray(d.nodes) && Array.isArray(d.tx));
+  const bal = v => Number.isSafeInteger(v) && Math.abs(v) <= MAX_AMOUNT, s = d.settings || {};
+  // نسخة قديمة قبل الصناديق: توضع كلها في الصندوق الأول
+  const old = !d.boxes, boxIds = new Set();
+  const boxes = (old ? [newBox('main', 'موازنتي', 0, s.thousands !== false)] : d.boxes).map(b => {
+    need(b && id(b.id) && !boxIds.has(b.id) && typeof b.name === 'string' && cleanName(b.name) && Number.isInteger(b.color) && b.color >= 0 && b.color < 6 && Number.isFinite(b.order) && bal(b.opening));
+    boxIds.add(b.id);
+    return { id: b.id, name: cleanName(b.name), color: b.color, order: b.order, carry: !!b.carry, opening: b.opening, thousands: !!b.thousands };
+  });
+  need(boxes.length);
   const seen = new Map();
   const nodes = d.nodes.map(n => {
     need(n && id(n.id) && !seen.has(n.id) && (n.kind === 'exp' || n.kind === 'inc') && typeof n.name === 'string' && cleanName(n.name) && Number.isFinite(n.order));
     const limits = (n.limits || []).map(l => { need(/^\d{4}-(0[1-9]|1[0-2])$/.test(l.from) && (l.v === 0 || int(l.v, MAX_AMOUNT))); return { from: l.from, v: l.v }; });
-    const o = { id: n.id, kind: n.kind, parent: n.parent || null, name: cleanName(n.name), order: n.order, hidden: !!n.hidden, limits };
+    const box = old ? 'main' : n.box; need(boxIds.has(box));
+    const o = { id: n.id, box, kind: n.kind, parent: n.parent || null, name: cleanName(n.name), order: n.order, hidden: !!n.hidden, limits };
     seen.set(o.id, o);
     return o;
   });
-  for (const n of nodes) if (n.parent) { const p = seen.get(n.parent); need(p && !p.parent && p.kind === n.kind && n.kind === 'exp'); }
+  for (const n of nodes) if (n.parent) { const p = seen.get(n.parent); need(p && !p.parent && p.box === n.box && p.kind === n.kind && n.kind === 'exp'); }
   const ids = new Set();
   const tx = d.tx.map(t => {
-    need(t && id(t.id) && !ids.has(t.id) && seen.has(t.node) && seen.get(t.node).kind === t.kind && int(t.amount, MAX_AMOUNT) && validDay(t.date) && Number.isFinite(t.ts));
+    need(t && id(t.id) && !ids.has(t.id) && int(t.amount, MAX_AMOUNT) && validDay(t.date) && Number.isFinite(t.ts));
     ids.add(t.id);
-    const o = { id: t.id, kind: t.kind, node: t.node, amount: t.amount, date: t.date, note: String(t.note || '').slice(0, 200), ts: t.ts };
+    need(seen.has(t.node) && seen.get(t.node).kind === t.kind);
+    const box = seen.get(t.node).box; need(old || t.box === box);
+    const o = { id: t.id, box, kind: t.kind, node: t.node, amount: t.amount, date: t.date, note: String(t.note || '').slice(0, 200), ts: t.ts };
     if (t.usd !== undefined) { need(int(t.usd, MAX_AMOUNT) && int(t.rate, 10000000)); o.usd = t.usd; o.rate = t.rate; }
     return o;
   });
-  const s = d.settings || {};
-  return { nodes, tx, settings: { thousands: s.thousands !== false, theme: ['light', 'dark'].includes(s.theme) ? s.theme : 'auto', lastRate: int(s.lastRate, 10000000) ? s.lastRate : 0 } };
+  return { boxes, nodes, tx, settings: { box: boxIds.has(s.box) ? s.box : boxes[0].id, theme: ['light', 'dark'].includes(s.theme) ? s.theme : 'auto', lastRate: int(s.lastRate, 10000000) ? s.lastRate : 0 } };
 }
 /* 🔹 نهاية المقطع: validateData */
 
@@ -410,10 +448,10 @@ function treeOf(nodes, kind) {
 /* 🔹 الوظيفة: تجهيز ورقتي التصدير (الملخص والعمليات) لشهر أو سنة.
    🔹 الاستخدام: buildXlsx(exportSheets(tx, nodes, '2027-01'))
    🔹 الجزء الذي يستخدمه: زر «تصدير». */
-function exportSheets(tx, nodes, prefix) {
+function exportSheets(tx, nodes, prefix, box) {
   const t = totals(tx, nodes, prefix), get = n => t.sum.get(n.id) || 0;
   const map = new Map(nodes.map(n => [n.id, n]));
-  const sum = [[{ b: 'قاصة' }, { b: prefix.length === 7 ? monthName(prefix) : prefix }], []];
+  const sum = [[{ b: box ? box.name : 'قاصة' }, { b: prefix.length === 7 ? monthName(prefix) : prefix }], []];
   if (prefix.length === 4) {
     sum.push(['الشهر', 'الواردات', 'المصروفات', 'الصافي'].map(b => ({ b })));
     MONTHS.forEach((m, i) => { const r = totals(tx, nodes, prefix + '-' + String(i + 1).padStart(2, '0')); sum.push([m, r.inc, r.exp, r.net]); });
@@ -429,6 +467,7 @@ function exportSheets(tx, nodes, prefix) {
     for (const k of kids) if (get(k)) sum.push(['    ' + k.name, get(k)]);
   }
   sum.push([], [{ b: 'الصافي' }, { b: t.net }]);
+  if (box && box.carry) sum.push([{ b: 'التراكمي' }, { b: runningBalance(tx, box.opening, prefix + (prefix.length === 4 ? '-12-31' : '-31')) }]);
   const ops = [['التاريخ', 'النوع', 'الجذر', 'الفرع', 'المبلغ', 'دولار', 'سعر الصرف', 'ملاحظة'].map(b => ({ b }))];
   for (const x of tx.filter(x => x.date.startsWith(prefix)).sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : a.ts - b.ts)) {
     const n = map.get(x.node), p = n.parent ? map.get(n.parent) : n;
@@ -439,11 +478,13 @@ function exportSheets(tx, nodes, prefix) {
 /* 🔹 نهاية المقطع: exportSheets */
 /* قاصة: الواجهة والتخزين المحلي. كل نص يكتبه المستخدم يُعرض بـ textContent فقط. */
 const ICONS = {
-  rec: 'M12 7.5v9M7.5 12h9M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z', log: 'M5 4h14v16H5zM8 9h8M8 13h8M8 17h5',
+  rec: 'M12 7.5v9M7.5 12h9M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z', log: 'M5 4h14v16H5zM8 9h8M8 13h8M8 17h5', box: 'M4 8l2-4h12l2 4v12H4zM4 8h16M10 12h4',
   month: 'M4 6h16v14H4zM4 10h16M8 4v4M16 4v4', year: 'M4 20h16M7 20v-6M12 20V6M17 20v-10', menu: 'M4 7h16M4 12h16M4 17h16'
 };
 const TABS = [['rec', 'تسجيل'], ['log', 'السجل'], ['month', 'الشهر'], ['year', 'السنة'], ['menu', 'القائمة']];
-const DEFAULTS = { thousands: true, theme: 'dark', look: 3, lastRate: 0, lastBackup: 0, firstUse: 0, snooze: 0, welcomed: false };
+/* لون لكل صندوق: [على الكحلي، على الفاتح]. لا أحمر ولا أخضر لأنهما للمصروف والوارد */
+const COLORS = [['#ff9f1c', '#1d3a6b'], ['#5cc4ff', '#0b6496'], ['#c3a6ff', '#6a3fb5'], ['#ffd84d', '#7a5c00'], ['#ff9ad1', '#a32a6e'], ['#4fdbd0', '#0a6b66']];
+const DEFAULTS = { box: '', theme: 'dark', look: 3, lastRate: 0, lastBackup: 0, firstUse: 0, snooze: 0, welcomed: false };
 /* 🔹 الوظيفة: حدود فترة (شهر أو سنة)، وحالة فلاتر السجل. الافتراضي هذا الشهر.
    🔹 الاستخدام: rangeOf('2027-01')، newLog()، newLog({ node })
    🔹 الجزء الذي يستخدمه: السجل. */
@@ -452,9 +493,9 @@ function rangeOf(prefix) {
   if (prefix.length === 4) return { from: prefix + '-01-01', to: prefix + '-12-31' };
   return { from: prefix + '-01', to: dayStr(new Date(+prefix.slice(0, 4), +prefix.slice(5), 0)) };
 }
-function newLog(o) { return { q: '', kind: 'exp', node: '', ...rangeOf(dayStr().slice(0, 7)), max: 60, open: new Set([dayStr()]), ...o }; }
+function newLog(o) { return { q: '', kind: 'exp', node: '', ...rangeOf(dayStr().slice(0, 7)), max: 60, open: new Set(), ...o }; }
 /* 🔹 نهاية المقطع: rangeOf / newLog */
-const S = { tab: 'rec', nodes: [], tx: [], set: { ...DEFAULTS }, ym: dayStr().slice(0, 7), year: dayStr().slice(0, 4), monthMode: 'sum', yearMode: 'months', open: new Set(), log: newLog(), treeKind: 'exp', db: null, memory: false, waiting: null };
+const S = { all: { boxes: new Map(), nodes: new Map(), tx: new Map() }, zero: false, tab: 'rec', nodes: [], tx: [], set: { ...DEFAULTS }, ym: dayStr().slice(0, 7), year: dayStr().slice(0, 4), monthMode: 'sum', yearMode: 'months', open: new Set(), log: newLog(), treeKind: 'exp', db: null, memory: false, waiting: null };
 let R = null;
 
 /* 🔹 الوظيفة: إنشاء عنصر في الصفحة بأمان، دون innerHTML.
@@ -500,22 +541,32 @@ function seg(items, cur, f) {
 function openDb() {
   return new Promise(res => {
     try {
-      const q = indexedDB.open('qasa', 1);
-      q.onupgradeneeded = () => { q.result.createObjectStore('nodes', { keyPath: 'id' }); q.result.createObjectStore('tx', { keyPath: 'id' }); q.result.createObjectStore('meta'); };
+      const q = indexedDB.open('qasa', 2);
+      q.onupgradeneeded = e => {
+        const db = q.result;
+        if (e.oldVersion < 1) { db.createObjectStore('nodes', { keyPath: 'id' }); db.createObjectStore('tx', { keyPath: 'id' }); db.createObjectStore('meta'); }
+        db.createObjectStore('boxes', { keyPath: 'id' });
+        // ترقية v3: كل البيانات الموجودة تنتقل إلى الصندوق الأول ضمن معاملة واحدة
+        const st = n => q.transaction.objectStore(n), m = st('meta').get('settings');
+        m.onsuccess = () => {
+          st('boxes').put(newBox('main', 'موازنتي', 0, !m.result || m.result.thousands !== false));
+          for (const n of ['nodes', 'tx']) st(n).getAll().onsuccess = ev => { for (const x of ev.target.result) st(n).put({ ...x, box: 'main' }); };
+        };
+      };
       q.onsuccess = () => { S.db = q.result; S.db.onversionchange = () => S.db.close(); res(); };
-      q.onerror = q.onblocked = () => { S.memory = true; res(); };
+      q.onerror = () => { S.memory = true; res(); };
     } catch { S.memory = true; res(); }
   });
 }
 /* 🔹 نهاية المقطع: openDb */
 
 /* 🔹 الوظيفة: كتابة عدة تغييرات معاً: إما أن تُحفظ كلها أو لا يُحفظ شيء.
-   🔹 الاستخدام: await write([['tx','put',t], ['nodes','delete',id], ['meta','put',v,'settings']])
+   🔹 الاستخدام: await write([['tx','put',t], ['boxes','put',b], ['meta','put',v,'settings']])
    🔹 الجزء الذي يستخدمه: كل عمليات الحفظ والحذف والاستعادة. */
 function write(ops) {
   if (S.memory) return Promise.resolve();
   return new Promise((res, rej) => {
-    const t = S.db.transaction(['nodes', 'tx', 'meta'], 'readwrite');
+    const t = S.db.transaction(['boxes', 'nodes', 'tx', 'meta'], 'readwrite');
     t.oncomplete = () => { if (chan) chan.postMessage(1); res(); };
     t.onerror = t.onabort = () => rej(t.error || new Error('write'));
     for (const [store, op, ...args] of ops) t.objectStore(store)[op](...args);
@@ -527,12 +578,18 @@ function write(ops) {
    🔹 الاستخدام: if (!await save(ops)) return;
    🔹 الجزء الذي يستخدمه: كل الشاشات. */
 async function save(ops) {
-  try { await write(ops); return true; } catch { toast('تعذر الحفظ، ولم يتغير شيء. أعد المحاولة.'); return false; }
+  try { await write(ops); applyOps(ops); return true; } catch { toast('تعذر الحفظ، ولم يتغير شيء. أعد المحاولة.'); return false; }
 }
-async function saveSet(patch) {
-  const next = { ...S.set, ...patch };
-  if (await save([['meta', 'put', next, 'settings']])) { S.set = next; return true; }
-  return false;
+const saveSet = patch => save([['meta', 'put', { ...S.set, ...patch }, 'settings']]);
+/* بعد نجاح الكتابة فقط: ينعكس التغيير نفسه على الذاكرة */
+function applyOps(ops) {
+  for (const [store, op, x] of ops) {
+    if (store === 'meta') S.set = x;
+    else if (op === 'put') S.all[store].set(x.id, x);
+    else if (op === 'delete') S.all[store].delete(x);
+    else S.all[store].clear();
+  }
+  scope();
 }
 /* 🔹 نهاية المقطع: save / saveSet */
 
@@ -540,11 +597,17 @@ async function saveSet(patch) {
    🔹 الاستخدام: await load()
    🔹 الجزء الذي يستخدمه: التشغيل، والتزامن بين نافذتين. */
 function load() {
-  if (S.memory) return Promise.resolve();
+  if (S.memory) { if (!S.all.boxes.size) S.all.boxes.set('main', newBox('main', 'موازنتي', 0, true)); scope(); return Promise.resolve(); }
   return new Promise((res, rej) => {
-    const t = S.db.transaction(['nodes', 'tx', 'meta']);
-    const a = t.objectStore('nodes').getAll(), b = t.objectStore('tx').getAll(), c = t.objectStore('meta').get('settings');
-    t.oncomplete = () => { S.nodes = a.result; S.tx = b.result; S.set = { ...DEFAULTS, ...(c.result || {}) }; if (c.result && !c.result.look) S.set.theme = 'dark'; res(); };
+    const t = S.db.transaction(['boxes', 'nodes', 'tx', 'meta']), got = {};
+    for (const k of ['boxes', 'nodes', 'tx']) t.objectStore(k).getAll().onsuccess = e => { got[k] = e.target.result; };
+    t.objectStore('meta').get('settings').onsuccess = e => { got.set = e.target.result; };
+    t.oncomplete = () => {
+      for (const k of ['boxes', 'nodes', 'tx']) S.all[k] = new Map(got[k].map(x => [x.id, x]));
+      S.set = { ...DEFAULTS, ...(got.set || {}) };
+      if (got.set && !got.set.look) S.set.theme = 'dark';
+      scope(); res();
+    };
     t.onerror = () => rej(t.error);
   });
 }
@@ -552,12 +615,29 @@ let chan = null;
 try { chan = new BroadcastChannel('qasa'); chan.onmessage = () => load().then(() => { if (!document.getElementById('dim') && S.tab !== 'rec') render(); }); } catch { chan = null; }
 /* 🔹 نهاية المقطع: load */
 
+/* 🔹 الوظيفة: عزل الصناديق: الشاشات لا ترى إلا بنود الصندوق الحالي وعملياته.
+   🔹 الاستخدام: scope() بعد أي تغيير، و box() للصندوق الحالي، و useBox(id) للتبديل
+   🔹 الجزء الذي يستخدمه: كل التطبيق. */
+const boxes = () => [...S.all.boxes.values()].sort((a, b) => a.order - b.order);
+const box = () => S.all.boxes.get(S.set.box) || boxes()[0];
+function scope() {
+  const b = box(); if (!b) return;
+  S.nodes = [...S.all.nodes.values()].filter(n => n.box === b.id);
+  S.tx = [...S.all.tx.values()].filter(t => t.box === b.id);
+}
+async function useBox(id) {
+  if (!await saveSet({ box: id })) return;
+  R = null; S.log = newLog(); S.open.clear(); S.treeKind = 'exp'; render();
+}
+/* 🔹 نهاية المقطع: scope / box / useBox */
+
 /* 🔹 الوظيفة: أدوات البنود: البحث بالمعرّف، والاسم الكامل مع الجذر، ومعرّف جديد.
    🔹 الاستخدام: fullName(node) = 'بيت 1، أخرى'
    🔹 الجزء الذي يستخدمه: كل الشاشات. */
 const nodeOf = id => S.nodes.find(n => n.id === id);
 const kidsOf = id => S.nodes.filter(n => n.parent === id);
 const fullName = n => n.parent ? nodeOf(n.parent).name + '، ' + n.name : n.name;
+const signed = t => num(t.kind === 'inc' ? t.amount : -t.amount, t.kind === 'inc' ? 'in' : 'out', true);
 const newId = () => Array.from(crypto.getRandomValues(new Uint8Array(12)), b => b.toString(16).padStart(2, '0')).join('');
 /* 🔹 نهاية المقطع: أدوات البنود */
 
@@ -597,19 +677,93 @@ const field = (label, input) => h('label', { class: 'lb' }, h('span', null, labe
    🔹 الجزء الذي يستخدمه: كل التطبيق. */
 function render() {
   document.documentElement.dataset.theme = S.set.theme === 'auto' ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : S.set.theme;
+  document.documentElement.style.setProperty('--ac', COLORS[box().color][document.documentElement.dataset.theme === 'dark' ? 0 : 1]);
   document.querySelector('meta[name=theme-color]').content = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();
   const app = document.getElementById('app'), old = document.getElementById('view');
   const same = old && old.dataset.tab === S.tab, top = same ? old.scrollTop : 0, up = same ? old.querySelector('.up')?.scrollTop || 0 : 0;
   if (!S.set.welcomed) { app.replaceChildren(h('main', { id: 'view' }, viewWelcome())); return; }
-  const view = h('main', { id: 'view', class: S.tab === 'rec' ? 'rec' : '', 'data-tab': S.tab }, { rec: viewRec, log: viewLog, month: viewMonth, year: viewYear, menu: viewMenu, tree: viewTree }[S.tab]());
+  const view = h('main', { id: 'view', class: S.tab === 'rec' ? 'rec' : '', 'data-tab': S.tab }, S.tab !== 'rec' && topBar(S.tab === 'log' && btn('تصدير', () => exportSheet((S.log.from || S.ym).slice(0, 7)), 'sm')), { rec: viewRec, log: viewLog, month: viewMonth, year: viewYear, menu: viewMenu, tree: viewTree }[S.tab]());
   const cur = S.tab === 'tree' ? 'menu' : S.tab;
   app.replaceChildren(view, h('nav', null, TABS.map(([k, t]) => h('button', { 'aria-current': k === cur ? 'page' : null, onclick: () => { if (k === 'log') S.log = newLog(); if (R?.edit) R = null; go(k); } }, icon(k), t))));
   if (S.tab === 'rec' && R) paintAmount();
   view.scrollTop = top;
   const u = view.querySelector('.up'); if (u) u.scrollTop = up;
 }
-function go(tab) { S.tab = tab; render(); }
+function go(tab) { if (tab !== S.tab) { S.open.clear(); S.zero = false; } S.tab = tab; render(); }
 /* 🔹 نهاية المقطع: render / go */
+
+/* 🔹 الوظيفة: الشريط العلوي: اسم الصندوق الحالي بلونه، والضغط يفتح قائمة الصناديق.
+   🔹 الاستخدام: topBar(عنصر اختياري على اليسار)
+   🔹 الجزء الذي يستخدمه: كل الشاشات. */
+const dot = b => { const e = h('span', { class: 'dot' }); e.style.setProperty('background', COLORS[b.color][document.documentElement.dataset.theme === 'light' ? 1 : 0]); return e; };
+function topBar(extra) {
+  return h('div', { class: 'row top' }, h('button', { class: 'pill', 'aria-label': 'الصندوق: ' + box().name, onclick: boxesSheet }, dot(box()), h('span', { class: 't' }, box().name), '▾'), extra);
+}
+/* 🔹 نهاية المقطع: topBar */
+
+/* 🔹 الوظيفة: قائمة الصناديق: تبديل، وتعديل، وصندوق جديد.
+   🔹 الاستخدام: boxesSheet()
+   🔹 الجزء الذي يستخدمه: الشريط العلوي والقائمة. */
+function boxesSheet() {
+  const cur = box().id;
+  const close = sheet('الصناديق', h('p', { class: 'mu' }, 'كل صندوق معزول بتبويباته وعملياته وتقاريره.'), h('div', { class: 'gap' }),
+    boxes().map(b => h('div', { class: 'row boxrow' + (b.id === cur ? ' cur' : '') }, h('button', { class: 'it grow', 'aria-pressed': String(b.id === cur), onclick: () => { close(); if (b.id !== cur) useBox(b.id); } }, dot(b), h('span', { class: 't grow' }, b.name), b.id === cur && h('span', { class: 'mu' }, 'مفتوح')), h('button', { class: 'chip', onclick: () => boxSheet(b) }, 'تعديل'))),
+    h('div', { class: 'row gap' }, btn('+ صندوق جديد', () => boxSheet(null), 'pri grow'), btn('إغلاق', () => close(), 'grow')));
+}
+/* 🔹 نهاية المقطع: boxesSheet */
+
+/* 🔹 الوظيفة: إنشاء صندوق أو تعديله: الاسم، واللون، والتراكمي ورصيده الافتتاحي، ونسخ التبويبات، والحذف.
+   🔹 الاستخدام: boxSheet(null) لصندوق جديد، أو boxSheet(b)
+   🔹 الجزء الذي يستخدمه: boxesSheet. */
+function boxSheet(b) {
+  const used = boxes().map(x => x.color), d = b ? { ...b } : { ...newBox(newId(), '', [0, 1, 2, 3, 4, 5].find(i => !used.includes(i)) ?? 0, false, Math.max(...boxes().map(x => x.order)) + 1) };
+  const name = h('input', { class: 'fld', value: d.name, maxlength: 40, placeholder: 'مثال: الوالد' });
+  const open = h('input', { class: 'fld', inputmode: 'numeric', dir: 'ltr', value: d.opening ? String(Math.abs(d.opening)) : '', placeholder: '0' });
+  let neg = d.opening < 0;
+  const from = !b && h('select', { class: 'fld' }, h('option', { value: '' }, 'أبدأ بلا تبويبات'), boxes().map(x => h('option', { value: x.id }, 'نسخ تبويبات ' + x.name)));
+  const colors = h('div', { class: 'row gaps' }), carry = h('div'), openBox = h('div');
+  const paint = () => {
+    colors.replaceChildren(...COLORS.map((c, i) => { const e = h('button', { class: 'sw', 'aria-label': 'لون ' + (i + 1), 'aria-pressed': String(d.color === i), onclick: () => { d.color = i; paint(); } }); e.style.setProperty('--c', c[document.documentElement.dataset.theme === 'light' ? 1 : 0]); return e; }));
+    carry.replaceChildren(seg([[false, 'كل شهر مستقل'], [true, 'رصيد تراكمي']], d.carry, v => { d.carry = v; paint(); }));
+    openBox.replaceChildren(...(d.carry ? [field('الرصيد الافتتاحي بالدينار', open), h('div', { class: 'gaps' }), seg([[false, '+ رصيد'], [true, '− عجز']], neg, v => { neg = v; paint(); })] : []));
+  };
+  paint();
+  const ok = async () => {
+    const nm = cleanName(name.value), v = parseAmount(/^\d+$/.test(digits(open.value)) ? digits(open.value) : '', 0);
+    if (!nm) return toast('اكتب اسم الصندوق');
+    if (boxes().some(x => x.id !== d.id && x.name === nm)) return toast('يوجد صندوق بهذا الاسم');
+    if (d.carry && open.value.trim() && !/^\d+$/.test(digits(open.value)) || v > MAX_AMOUNT) return toast('الرصيد الافتتاحي غير صحيح');
+    const next = { ...d, name: nm, opening: d.carry ? neg ? -v : v : 0 }, ops = [['boxes', 'put', next]];
+    if (from && from.value) {
+      const ids = new Map(), src = [...S.all.nodes.values()].filter(n => n.box === from.value && !n.hidden);
+      for (const n of src) ids.set(n.id, newId());
+      for (const n of src) if (!n.parent || ids.has(n.parent)) ops.push(['nodes', 'put', { ...n, id: ids.get(n.id), parent: n.parent ? ids.get(n.parent) : null, box: next.id, limits: [] }]);
+      next.thousands = S.all.boxes.get(from.value).thousands;
+    }
+    if (!await save(ops)) return;
+    close(); if (b) render(); else await useBox(next.id);
+    toast(b ? 'حُفظ الصندوق' : 'أُنشئ صندوق ' + nm);
+  };
+  const close = sheet(b ? 'تعديل الصندوق' : 'صندوق جديد', field('الاسم', name), h('label', { class: 'lb' }, h('span', null, 'اللون')), colors, h('label', { class: 'lb' }, h('span', null, 'حساب الأشهر')), carry, openBox, from && field('التبويبات', from),
+    h('div', { class: 'row gap' }, btn(b ? 'حفظ' : 'إنشاء', ok, 'pri grow'), btn('إلغاء', () => close(), 'grow')), b && boxes().length > 1 && h('div', { class: 'gap' }, btn('حذف الصندوق', () => dropBox(b), 'del wide')));
+}
+/* 🔹 نهاية المقطع: boxSheet */
+
+/* 🔹 الوظيفة: حذف صندوق كامل بعد كتابة اسمه، دون أي أثر في الصناديق الأخرى.
+   🔹 الاستخدام: dropBox(b)
+   🔹 الجزء الذي يستخدمه: boxSheet. */
+function dropBox(b) {
+  const own = [...S.all.tx.values()].filter(t => t.box === b.id);
+  const inp = h('input', { class: 'fld', placeholder: b.name });
+  const close = sheet('حذف صندوق ' + b.name + '؟', h('p', null, 'ستُحذف تبويباته وعملياته (' + fmt(own.length) + ') نهائياً. الصناديق الأخرى لا تتأثر.'), field('اكتب اسم الصندوق للتأكيد', inp),
+    h('div', { class: 'row gap' }, btn('حذف', async () => {
+      if (cleanName(inp.value) !== b.name) return toast('الاسم غير مطابق');
+      const ops = [['boxes', 'delete', b.id], ...own.map(t => ['tx', 'delete', t.id]), ...[...S.all.nodes.values()].filter(n => n.box === b.id).map(n => ['nodes', 'delete', n.id])];
+      if (!await save(ops)) return;
+      close(); await useBox(box().id); toast('حُذف الصندوق');
+    }, 'exp grow'), btn('إلغاء', () => close(), 'grow')));
+}
+/* 🔹 نهاية المقطع: dropBox */
 
 /* 🔹 الوظيفة: شاشة الترحيب: التثبيت، ومكان البيانات، والنسخة الاحتياطية.
    🔹 الاستخدام: تظهر أول مرة فقط
@@ -631,7 +785,7 @@ function viewWelcome() {
    🔹 الاستخدام: banner() داخل أي شاشة
    🔹 الجزء الذي يستخدمه: التسجيل والشهر والقائمة. */
 function backupDue(now = Date.now()) {
-  return S.tx.length > 0 && now - (S.set.lastBackup || S.set.firstUse) > 7 * 864e5 && now > S.set.snooze;
+  return S.all.tx.size > 0 && now - (S.set.lastBackup || S.set.firstUse) > 7 * 864e5 && now > S.set.snooze;
 }
 function banner() {
   if (S.memory) return h('div', { class: 'card note warn' }, 'وضع المعاينة: لن يُحفظ ما تكتبه هنا.');
@@ -649,7 +803,7 @@ function fromTx(t) {
   const n = nodeOf(t.node);
   return { edit: t, kind: t.kind, str: t.usd ? unparseAmount(t.usd, 2) : unparseAmount(t.amount, shiftOf(false)), sel: true, usd: !!t.usd, rate: t.rate || S.set.lastRate, root: n.parent || n.id, kid: n.parent ? n.id : '', date: t.date, note: t.note };
 }
-const shiftOf = usd => usd ? 2 : S.set.thousands ? 3 : 0;
+const shiftOf = usd => usd ? 2 : box().thousands ? 3 : 0;
 const amountOf = r => { const v = parseAmount(r.str, shiftOf(r.usd)); return r.usd ? usdToIqd(v, r.rate) : v; };
 /* 🔹 نهاية المقطع: بيانات التسجيل */
 
@@ -677,7 +831,7 @@ function paintAmount() {
   if (!e) return;
   e.className = 'amt ' + (v ? R.kind === 'exp' ? 'out' : 'in' : 'zero') + (R.sel && R.str ? ' sel' : '');
   e.replaceChildren(big(R.kind === 'exp' ? -v : v, '', true));
-  sub.textContent = R.usd ? (R.str || '0') + ' دولار بسعر ' + fmt(R.rate) : S.set.thousands ? (R.str ? 'كتبت ' + R.str + '، بالآلاف' : 'الإدخال بالآلاف') : 'دينار';
+  sub.textContent = R.usd ? (R.str || '0') + ' دولار بسعر ' + fmt(R.rate) : box().thousands ? (R.str ? 'كتبت ' + R.str + '، بالآلاف' : 'الإدخال بالآلاف') : 'دينار';
 }
 /* 🔹 نهاية المقطع: paintAmount */
 
@@ -699,13 +853,14 @@ function dateRow() {
    🔹 الجزء الذي يستخدمه: التبويب الأول، والضغط على عملية في السجل. */
 function viewRec() {
   if (!R) R = blank('exp');
-  if (!S.nodes.length) return h('div', { class: 'up' }, banner(), h('h1', null, 'ابدأ بالتبويبات'), h('p', { class: 'mu gaps' }, 'أنشئ جذور مصروفاتك وفروعها ومصادر وارداتك، ثم سجّل أول عملية.'), h('div', { class: 'gap' }, btn('إنشاء التبويبات', () => go('tree'), 'pri wide')));
+  const many = boxes().length > 1;
+  if (!S.nodes.length) return h('div', { class: 'up' }, topBar(), banner(), h('h1', null, 'ابدأ بالتبويبات'), h('p', { class: 'mu gaps' }, 'أنشئ جذور مصروفاتك وفروعها ومصادر وارداتك، ثم سجّل أول عملية.'), h('div', { class: 'gap' }, btn('إنشاء التبويبات', () => go('tree'), 'pri wide')));
   const tree = treeOf(S.nodes, R.kind), show = n => !n.hidden || n.id === R.root || n.id === R.kid;
   const roots = tree.filter(t => show(t.node)), cur = tree.find(t => t.node.id === R.root), kids = cur ? cur.kids.filter(show) : [];
   const chip = (n, on, f, cls = '') => h('button', { class: 'chip ' + cls, 'aria-pressed': String(on), onclick: f }, n.name);
   const month = totals(S.tx, S.nodes, dayStr().slice(0, 7));
   return [
-    h('div', { class: 'up' }, R.edit ? h('div', { class: 'row' }, h('h1', null, 'تعديل العملية'), btn('إلغاء', () => { R = null; go('log'); }, 'sm')) : [banner(), h('div', { class: 'row mu' }, 'صافي الشهر', net(month.net))],
+    h('div', { class: 'up' }, R.edit ? h('div', { class: 'row' }, h('h1', null, 'تعديل العملية'), btn('إلغاء', () => { R = null; go('log'); }, 'sm')) : [topBar(h('span', { class: 'mu' }, 'صافي الشهر ', net(month.net))), banner()],
       h('div', { class: 'gaps' }), seg([['exp', '− مصروف', 'exp'], ['inc', '+ وارد', 'inc']], R.kind, k => { if (k !== R.kind) { R.kind = k; R.root = R.kid = ''; render(); } }),
       h('div', { class: 'money ' + R.kind }, h('button', { id: 'amt', class: 'amt', 'aria-label': 'المبلغ', onclick: () => { R.sel = true; paintAmount(); } }),
         h('div', { class: 'row' }, h('div', { id: 'sub', class: 'mu' }), h('div', { class: 'sg cur' }, h('button', { 'aria-pressed': String(!R.usd), onclick: () => { if (R.usd) { R.usd = false; R.str = ''; render(); } } }, 'دينار'), h('button', { 'aria-pressed': String(R.usd), onclick: currencySheet }, 'دولار')))),
@@ -714,7 +869,7 @@ function viewRec() {
       roots.length ? h('div', { class: 'chips' }, roots.map(({ node }) => chip(node, node.id === R.root, () => { R.root = node.id; R.kid = ''; render(); document.querySelector('.up .sub:last-child')?.scrollIntoView({ block: 'nearest' }); }))) : h('div', { class: 'gap' }, btn(R.kind === 'inc' ? 'إضافة مصدر وارد' : 'إضافة جذر', () => { S.treeKind = R.kind; go('tree'); }, 'wide')),
       kids.length ? h('div', { class: 'chips' }, kids.map(n => chip(n, n.id === R.kid, () => { R.kid = n.id; render(); }, 'sub'))) : null),
     h('div', { class: 'k' }, ['1', '2', '3', '4', '5', '6', '7', '8', '9', '.', '0', 'del'].map(k => h('button', { 'aria-label': k === 'del' ? 'مسح' : k === '.' ? 'فاصلة' : k, onclick: () => press(k) }, k === 'del' ? '⌫' : k))),
-    h('div', { class: 'row gaps' }, R.edit && btn('حذف', () => removeTx(R.edit), 'del'), btn(R.edit ? 'حفظ التعديل' : R.kind === 'exp' ? 'حفظ المصروف' : 'حفظ الوارد', saveRec, 'grow ' + R.kind))
+    h('div', { class: 'row gaps' }, R.edit && btn('حذف', () => removeTx(R.edit), 'del'), btn(R.edit ? 'حفظ التعديل' : (R.kind === 'exp' ? 'حفظ المصروف' : 'حفظ الوارد') + (many ? ' في ' + box().name : ''), saveRec, 'grow ' + R.kind))
   ];
 }
 /* 🔹 نهاية المقطع: viewRec */
@@ -745,15 +900,13 @@ async function saveRec() {
   if (!(amount > 0)) return toast('اكتب المبلغ');
   if (!root) return toast(R.kind === 'exp' ? 'اختر الجذر' : 'اختر مصدر الوارد');
   if (!R.kid && kidsOf(R.root).some(k => !k.hidden) && !(R.edit && R.edit.node === R.root)) return toast('اختر الفرع');
-  const t = { id: R.edit ? R.edit.id : newId(), kind: R.kind, node: R.kid || R.root, amount, date: R.date, note: R.note.trim(), ts: R.edit ? R.edit.ts : Date.now() };
+  const t = { id: R.edit ? R.edit.id : newId(), box: box().id, kind: R.kind, node: R.kid || R.root, amount, date: R.date, note: R.note.trim(), ts: R.edit ? R.edit.ts : Date.now() };
   if (R.usd) { t.usd = parseAmount(R.str, 2); t.rate = R.rate; }
   const set = R.usd ? { ...S.set, lastRate: R.rate } : S.set;
   saving = true;
   const ok = await save([['tx', 'put', t], ['meta', 'put', set, 'settings']]);
   saving = false;
   if (!ok) return;
-  S.set = set;
-  S.tx = S.tx.filter(x => x.id !== t.id).concat(t);
   const edit = !!R.edit;
   R = edit ? null : blank(R.kind); // يعود التاريخ إلى اليوم
   toast(limitWarning(t) || (edit ? 'حُفظ التعديل' : 'حُفظت: ' + fullName(nodeOf(t.node)) + ' ' + fmt(t.amount)));
@@ -778,7 +931,7 @@ function limitWarning(t) {
 function removeTx(t) {
   ask('حذف هذه العملية؟', fullName(nodeOf(t.node)) + '، ' + fmt(t.amount) + ' دينار، ' + dayName(t.date) + '. لا يمكن التراجع بعد الحذف.', 'نعم، احذف', async () => {
     if (!await save([['tx', 'delete', t.id]])) return;
-    S.tx = S.tx.filter(x => x.id !== t.id); R = null; go('log'); toast('حُذفت العملية');
+    R = null; go('log'); toast('حُذفت العملية');
   }, true);
 }
 /* 🔹 نهاية المقطع: removeTx */
@@ -793,8 +946,7 @@ function viewLog() {
   const pick = (label, value, on, open) => h('button', { class: 'pick' + (on ? ' on' : ''), onclick: open }, h('span', { class: 'mu' }, label), h('span', { class: 't' }, value + '  ▾'));
   const ranged = f.from !== def.from || f.to !== def.to;
   paint();
-  return [h('div', { class: 'row' }, h('h1', null, 'السجل'), btn('تصدير', () => exportSheet((f.from || S.ym).slice(0, 7)), 'sm')),
-    h('div', { class: 'gaps' }), seg([['exp', 'المصروفات', 'exp'], ['inc', 'الواردات', 'inc'], ['', 'الكل']], f.kind, k => { f.kind = k; if (f.node && k && nodeOf(f.node).kind !== k) f.node = ''; f.max = 60; render(); }),
+  return [seg([['exp', 'المصروفات', 'exp'], ['inc', 'الواردات', 'inc'], ['', 'الكل']], f.kind, k => { f.kind = k; if (f.node && k && nodeOf(f.node).kind !== k) f.node = ''; f.max = 60; render(); }),
     h('div', { class: 'row gaps' }, pick('الفترة', rangeName(f), ranged, periodSheet), pick('البند', f.node ? fullName(nodeOf(f.node)) : 'الكل', !!f.node, itemSheet)),
     h('div', { class: 'row gaps' }, h('input', { class: 'fld grow', type: 'search', placeholder: 'بحث في الاسم أو الملاحظة أو المبلغ', value: f.q, 'aria-label': 'بحث', oninput: e => { f.q = e.target.value; f.max = 60; paint(); } }), (f.node || f.q || ranged) && h('button', { class: 'chip', onclick: () => { S.log = newLog({ kind: f.kind }); render(); } }, 'مسح الفلاتر')), list];
 }
@@ -859,7 +1011,7 @@ function logList() {
       h('span', { class: 'sums' }, d.exp ? h('div', null, num(-d.exp, 'out')) : null, d.inc ? h('div', null, num(d.inc, 'in', true)) : null)),
       open && d.list.map(t => {
         const n = nodeOf(t.node), sub = [n.parent && nodeOf(n.parent).name, t.usd && unparseAmount(t.usd, 2) + ' دولار', t.note].filter(Boolean).join('، ');
-        return [line(), h('button', { class: 'it op', onclick: () => txSheet(t) }, h('span', null, h('div', { class: 't' }, n.name), sub && h('div', { class: 'mu' }, sub)), num(t.kind === 'inc' ? t.amount : -t.amount, t.kind === 'inc' ? 'in' : 'out', true))];
+        return [line(), h('button', { class: 'it op', onclick: () => txSheet(t) }, h('span', null, h('div', { class: 't' }, n.name), sub && h('div', { class: 'mu' }, sub)), signed(t))];
       })));
   }
   if (days.size > f.max) out.push(h('div', { class: 'gap' }, btn('عرض المزيد', () => { f.max += 120; render(); }, 'wide')));
@@ -878,35 +1030,41 @@ function txSheet(t) {
 }
 /* 🔹 نهاية المقطع: txSheet */
 
-/* 🔹 الوظيفة: سهما التنقل بين الأشهر أو السنوات، والوارد والمصروف والصافي.
-   🔹 الاستخدام: pager('كانون الثاني 2027', back, next) و head(t, 'صافي الشهر')
+/* 🔹 الوظيفة: سهما التنقل بين الأشهر أو السنوات، ثم الصافي، والسابق والتراكمي إن فُعّل في الصندوق.
+   🔹 الاستخدام: pager('كانون الثاني 2027', back, next) و head(t, 'صافي الشهر', '2027-01')
    🔹 الجزء الذي يستخدمه: الشهر والسنة. */
 function pager(title, back, next) {
   return h('div', { class: 'row' }, h('button', { class: 'btn sm', 'aria-label': 'السابق', onclick: back }, h('span', { dir: 'ltr' }, '›')), h('h1', null, title), h('button', { class: 'btn sm', 'aria-label': 'التالي', onclick: next }, h('span', { dir: 'ltr' }, '‹')));
 }
-function head(t, label) {
-  return [h('div', { class: 'c gaps' }, h('div', { class: 'mu' }, label), big(t.net, t.net < 0 ? 'out' : t.net > 0 ? 'in' : '', true)), line(),
-    h('div', { class: 'cells' }, h('div', null, h('div', { class: 'mu' }, 'الواردات'), num(t.inc, 'in', true)), h('div', null, h('div', { class: 'mu' }, 'المصروفات'), num(-t.exp, 'out'))), line()];
+function head(t, label, prefix) {
+  const b = box(), last = prefix + (prefix.length === 4 ? '-12-31' : '-31'), cum = b.carry && runningBalance(S.tx, b.opening, last);
+  return [h('div', { class: 'c gaps' }, h('div', { class: 'mu' }, label), big(t.net, t.net < 0 ? 'out' : t.net > 0 ? 'in' : '', true)),
+    b.carry && h('div', { class: 'cells sum gaps' }, h('div', null, h('div', { class: 'mu' }, 'السابق'), num(cum - t.net)), h('div', null, h('div', { class: 'mu' }, 'التراكمي'), num(cum, cum < 0 ? 'out' : '')))];
 }
 /* 🔹 نهاية المقطع: pager / head */
 
-/* 🔹 الوظيفة: قائمة الجذور بمجاميعها، وتفتح الفروع بالضغط، والفرع يفتح عملياته.
+/* 🔹 الوظيفة: قوائم مطوية: المصروفات والواردات ← الجذور ← الفروع، والفرع يفتح عملياته في السجل. كلها مغلقة عند دخول الشاشة.
    🔹 الاستخدام: breakdown(totals(...), '2027-01')
    🔹 الجزء الذي يستخدمه: ملخص الشهر، وبنود السنة. */
 function breakdown(t, prefix) {
-  const out = [], get = n => t.sum.get(n.id) || 0;
-  for (const kind of ['exp', 'inc']) {
-    const tree = treeOf(S.nodes, kind).filter(x => get(x.node) || !x.node.hidden);
-    if (!tree.length) continue;
-    out.push(h('div', { class: 'row gap' }, h('h2', null, kind === 'exp' ? 'المصروفات' : 'الواردات'), num(t[kind])));
-    for (const { node, kids } of tree) {
-      const open = S.open.has(node.id), v = get(node);
-      out.push(line(), h('button', { class: 'it', 'aria-expanded': kids.length ? String(open) : null, onclick: () => { if (!kids.length) return openLog(node.id, prefix); open ? S.open.delete(node.id) : S.open.add(node.id); render(); } }, h('span', { class: 't' }, node.name + (kids.length ? (open ? '  ▴' : '  ▾') : '')), num(v)));
-      if (v) out.push(h('div', { class: 'bar' }, h('b', { width: (v / t[kind] * 100).toFixed(1) + '%' })));
-      if (!open) continue;
-      if (t.own.get(node.id)) out.push(h('div', { class: 'it kid' }, h('span', { class: 't' }, 'بدون فرع'), num(t.own.get(node.id))));
-      for (const k of kids) if (get(k) || !k.hidden) out.push(h('button', { class: 'it kid', onclick: () => openLog(k.id, prefix) }, h('span', { class: 't' }, k.name), num(get(k))));
+  const out = [], get = n => t.sum.get(n.id) || 0, flip = k => () => { S.open.has(k) ? S.open.delete(k) : S.open.add(k); render(); };
+  const arw = open => h('span', { class: 'arw' }, open ? '▴' : '▾');
+  for (const [kind, title, cls] of [['exp', 'المصروفات', 'out'], ['inc', 'الواردات', 'in']]) {
+    const open = S.open.has(kind), tree = treeOf(S.nodes, kind), card = h('div', { class: 'card days gap' });
+    out.push(card);
+    card.append(h('button', { class: 'it sec', 'aria-expanded': String(open), onclick: flip(kind) }, arw(open), h('span', { class: 't grow' }, title), num(kind === 'exp' ? -t.exp : t.inc, cls, kind === 'inc')));
+    if (!open) continue;
+    const full = tree.filter(x => get(x.node)), rest = tree.filter(x => !get(x.node) && !x.node.hidden);
+    for (const { node, kids } of S.zero ? tree.filter(x => get(x.node) || !x.node.hidden) : full) {
+      const op = S.open.has(node.id), v = get(node);
+      card.append(line(), h('button', { class: 'it', 'aria-expanded': kids.length ? String(op) : null, onclick: kids.length ? flip(node.id) : () => openLog(node.id, prefix) }, kids.length ? arw(op) : h('span', { class: 'arw' }), h('span', { class: 't grow' }, node.name), num(v)));
+      if (v) card.append(h('div', { class: 'bar' }, h('b', { width: (v / t[kind] * 100).toFixed(1) + '%' })));
+      if (!op) continue;
+      if (t.own.get(node.id)) card.append(h('div', { class: 'it kid' }, h('span', { class: 't' }, 'بدون فرع'), num(t.own.get(node.id))));
+      for (const k of kids) if (get(k) || (S.zero && !k.hidden)) card.append(h('button', { class: 'it kid', onclick: () => openLog(k.id, prefix) }, h('span', { class: 't' }, k.name), num(get(k))));
     }
+    if (!full.length && !S.zero) card.append(line(), h('p', { class: 'mu c none' }, 'لا يوجد شيء في هذه الفترة'));
+    if (rest.length || S.zero) card.append(line(), h('button', { class: 'it mu', onclick: () => { S.zero = !S.zero; render(); } }, S.zero ? 'إخفاء البنود الفارغة' : 'إظهار البنود الفارغة'));
   }
   return out;
 }
@@ -918,7 +1076,7 @@ function breakdown(t, prefix) {
 function viewMonth() {
   const t = totals(S.tx, S.nodes, S.ym), move = by => () => { S.ym = shiftMonth(S.ym, by); render(); };
   return [banner(), pager(monthName(S.ym), move(-1), move(1)), h('div', { class: 'gaps' }), seg([['sum', 'الملخص'], ['plan', 'الموازنة']], S.monthMode, m => { S.monthMode = m; render(); }),
-    S.monthMode === 'sum' ? [head(t, 'صافي الشهر'), breakdown(t, S.ym)] : planList(t)];
+    S.monthMode === 'sum' ? [head(t, 'صافي الشهر', S.ym), breakdown(t, S.ym)] : planList(t)];
 }
 /* 🔹 نهاية المقطع: viewMonth */
 
@@ -948,7 +1106,7 @@ function limitSheet(n) {
   const put = async v => {
     if (Number.isNaN(v) || v > MAX_AMOUNT) return toast('المبلغ غير صحيح');
     const next = withLimit(n, S.ym, v);
-    if (await save([['nodes', 'put', next]])) { S.nodes = S.nodes.map(x => x.id === n.id ? next : x); close(); render(); }
+    if (await save([['nodes', 'put', next]])) { close(); render(); }
   };
   const close = sheet('حد ' + fullName(n), field(sh ? 'الحد الشهري بالآلاف (500 تعني 500,000)' : 'الحد الشهري', inp), h('p', { class: 'mu' }, 'يسري من ' + monthName(S.ym) + '، ولا يغيّر الأشهر السابقة.'),
     h('div', { class: 'row gap' }, btn('حفظ', () => { const s = digits(inp.value).replace('٫', '.'); put(s && !/^\d*\.?\d*$/.test(s) ? NaN : parseAmount(s, sh)); }, 'pri grow'), cur ? btn('إزالة الحد', () => put(0), 'del grow') : btn('إلغاء', () => close(), 'grow')));
@@ -960,7 +1118,7 @@ function limitSheet(n) {
    🔹 الجزء الذي يستخدمه: التبويب الرابع. */
 function viewYear() {
   const t = totals(S.tx, S.nodes, S.year), move = by => () => { S.year = String(+S.year + by); render(); };
-  const top = [pager(S.year, move(-1), move(1)), h('div', { class: 'gaps' }), seg([['months', 'الأشهر'], ['items', 'البنود']], S.yearMode, m => { S.yearMode = m; render(); }), head(t, 'صافي السنة')];
+  const top = [pager(S.year, move(-1), move(1)), h('div', { class: 'gaps' }), seg([['months', 'الأشهر'], ['items', 'البنود']], S.yearMode, m => { S.yearMode = m; render(); }), head(t, 'صافي السنة', S.year)];
   if (S.yearMode === 'items') return [...top, breakdown(t, S.year)];
   const rows = MONTHS.map((m, i) => {
     const ym = S.year + '-' + String(i + 1).padStart(2, '0'), r = totals(S.tx, S.nodes, ym);
@@ -979,10 +1137,10 @@ function viewMenu() {
   const theme = { auto: 'تلقائي', light: 'فاتح', dark: 'كحلي' };
   return [h('h1', null, 'القائمة'), h('div', { class: 'gap' }), S.memory ? banner() : null,
     h('div', { class: 'card' }, h('div', { class: 'row' }, h('h2', null, 'النسخة الاحتياطية'), h('span', { class: 'mu ' + (days < 0 || days > 7 ? 'warn' : '') }, days < 0 ? 'لا توجد نسخة بعد' : days === 0 ? 'آخر نسخة اليوم' : 'آخر نسخة قبل ' + days + ' يوم')), h('div', { class: 'row gap' }, btn('حفظ نسخة', backupSheet, 'pri grow'), btn('استعادة', restoreSheet, 'grow'))),
-    h('div', { class: 'gaps' }), item('التبويبات', '', () => go('tree')), item('حدود الموازنة', '', () => { S.monthMode = 'plan'; go('month'); }), item('تصدير إلى Excel', '', () => exportSheet(S.ym)),
-    item('الإدخال بالآلاف', S.set.thousands ? 'مفعّل' : 'متوقف', async () => { await saveSet({ thousands: !S.set.thousands }); R = null; render(); }),
+    h('div', { class: 'gaps' }), item('الصناديق', String(boxes().length), boxesSheet), item('التبويبات', '', () => go('tree')), item('حدود الموازنة', '', () => { S.monthMode = 'plan'; go('month'); }), item('تصدير إلى Excel', '', () => exportSheet(S.ym)),
+    item('الإدخال بالآلاف في هذا الصندوق', box().thousands ? 'مفعّل' : 'متوقف', async () => { await save([['boxes', 'put', { ...box(), thousands: !box().thousands }]]); R = null; render(); }),
     item('المظهر', theme[S.set.theme], async () => { await saveSet({ theme: { auto: 'light', light: 'dark', dark: 'auto' }[S.set.theme] }); render(); }),
-    item('حذف كل البيانات', '', wipeSheet),
+    item('حذف البيانات', '', wipeSheet),
     h('div', { class: 'row gaps' }, h('div', null, h('div', { class: 't' }, 'الإصدار ', h('span', { class: 'n' }, APP_VERSION)), h('div', { class: 'mu' }, S.waiting ? 'تتوفر نسخة جديدة' : 'يعمل دون إنترنت')), btn('تحديث', applyUpdate, S.waiting ? 'pri' : '')),
     h('div', { class: 'sig' }, 'Eng.Harith Albayati')];
 }
@@ -1009,13 +1167,13 @@ async function addNodes(kind, tree, parentId = null) {
   const put = (name, parent) => {
     const sib = all().filter(n => n.kind === kind && n.parent === parent), old = sib.find(n => n.name === name);
     if (old) return old;
-    const n = { id: newId(), kind, parent, name, order: sib.reduce((m, x) => Math.max(m, x.order), -1) + 1, hidden: false, limits: [] };
+    const n = { id: newId(), box: box().id, kind, parent, name, order: sib.reduce((m, x) => Math.max(m, x.order), -1) + 1, hidden: false, limits: [] };
     add.push(n); return n;
   };
   for (const r of tree) { const n = put(r.name, parentId); if (!parentId && kind === 'exp') for (const k of r.kids) put(k, n.id); }
   if (!add.length) { toast('لا يوجد اسم جديد لإضافته'); return false; }
   if (!await save(add.map(n => ['nodes', 'put', n]))) return false;
-  S.nodes = S.nodes.concat(add); render(); toast('أُضيف ' + add.length);
+  render(); toast('أُضيف ' + add.length);
   return true;
 }
 function addSheet(parent) {
@@ -1038,7 +1196,7 @@ function nodeSheet(n) {
   const name = h('input', { class: 'fld', value: n.name, maxlength: 40 });
   const sel = n.parent && h('select', { class: 'fld' }, treeOf(S.nodes, 'exp').map(({ node }) => h('option', { value: node.id, selected: node.id === n.parent }, node.name)));
   const ids = [n.id, ...kidsOf(n.id).map(k => k.id)], used = S.tx.some(t => ids.includes(t.node));
-  const apply = async list => { if (!await save(list.map(x => ['nodes', 'put', x]))) return false; const m = new Map(list.map(x => [x.id, x])); S.nodes = S.nodes.map(x => m.get(x.id) || x); render(); return true; };
+  const apply = async list => { if (!await save(list.map(x => ['nodes', 'put', x]))) return false; render(); return true; };
   const ok = async () => {
     const nm = cleanName(name.value), parent = sel ? sel.value : n.parent;
     if (!nm) return toast('اكتب الاسم');
@@ -1055,7 +1213,7 @@ function nodeSheet(n) {
   const hide = async () => { if (await apply([{ ...nodeOf(n.id), hidden: !n.hidden }])) close(); };
   const del = () => ask('حذف ' + n.name + '؟', kidsOf(n.id).length ? 'سيُحذف الجذر وكل فروعه. لا توجد عمليات مسجلة تحته.' : 'لا توجد عمليات مسجلة تحته.', 'حذف', async () => {
     if (S.tx.some(t => ids.includes(t.node))) return toast('سُجلت عمليات تحته، فلا يمكن حذفه');
-    if (await save(ids.map(id => ['nodes', 'delete', id]))) { S.nodes = S.nodes.filter(x => !ids.includes(x.id)); if (R && ids.includes(R.root)) R = null; else if (R && ids.includes(R.kid)) R.kid = ''; render(); }
+    if (await save(ids.map(id => ['nodes', 'delete', id]))) { if (R && ids.includes(R.root)) R = null; else if (R && ids.includes(R.kid)) R.kid = ''; render(); }
   }, true);
   const close = sheet(n.parent ? 'تعديل فرع' : n.kind === 'exp' ? 'تعديل جذر' : 'تعديل مصدر', field('الاسم', name), sel && field('تحت الجذر', sel),
     h('div', { class: 'row gap' }, btn('حفظ', ok, 'pri grow'), btn('إلغاء', () => close(), 'grow')), h('div', { class: 'row gap' }, btn('▴ أعلى', move(-1), 'grow'), btn('▾ أسفل', move(1), 'grow')),
@@ -1089,10 +1247,10 @@ function backupSheet() {
     if (a.value !== b.value) return toast('الكلمتان غير متطابقتين');
     go.disabled = true; go.textContent = 'جارٍ التشفير…';
     try {
-      const { thousands, theme, lastRate } = S.set;
-      const text = await encryptBackup({ nodes: S.nodes, tx: S.tx, settings: { thousands, theme, lastRate } }, a.value);
+      const { box, theme, lastRate } = S.set, all = k => [...S.all[k].values()];
+      const text = await encryptBackup({ boxes: all('boxes'), nodes: all('nodes'), tx: all('tx'), settings: { box, theme, lastRate } }, a.value);
       a.value = b.value = '';
-      fileSheet('النسخة جاهزة', 'qasa-backup-' + dayStr() + '.json', text, 'application/json', 'اختر «حفظ في الملفات».', async () => { await saveSet({ lastBackup: Date.now(), snooze: 0 }); render(); toast('سُلّمت النسخة. تأكد أنها في «الملفات»'); });
+      fileSheet('النسخة جاهزة', 'qasa-backup-' + dayStr() + '.json', text, 'application/json', 'فيها كل الصناديق. اختر «حفظ في الملفات».', async () => { await saveSet({ lastBackup: Date.now(), snooze: 0 }); render(); toast('سُلّمت النسخة. تأكد أنها في «الملفات»'); });
     } catch { go.disabled = false; go.textContent = 'إنشاء النسخة'; toast('تعذر التشفير'); }
   }, 'pri grow');
   const close = sheet('نسخة احتياطية', field('كلمة مرور النسخة (10 أحرف على الأقل)', a), field('أعد كتابتها', b), h('p', { class: 'warn' }, 'إن نسيت الكلمة فلن يستطيع أحد فتح النسخة.'), h('div', { class: 'row gap' }, go, btn('إلغاء', () => close())));
@@ -1111,10 +1269,10 @@ function restoreSheet() {
     try {
       const d = await decryptBackup(await file.files[0].text(), pw.value);
       const last = d.tx.reduce((m, t) => t.date > m ? t.date : m, '');
-      ask('استعادة النسخة؟', 'فيها ' + fmt(d.tx.length) + ' عملية' + (last ? '، آخرها ' + dayName(last) + ' ' + last.slice(0, 4) : '') + '. ستحل محل البيانات الحالية (' + fmt(S.tx.length) + ' عملية).', 'استعادة', async () => {
+      ask('استعادة النسخة؟', 'الصناديق: ' + d.boxes.map(b => b.name).join('، ') + '. العمليات: ' + fmt(d.tx.length) + (last ? '، آخرها ' + dayName(last) + ' ' + last.slice(0, 4) : '') + '. ستحل محل كل بياناتك الحالية (العمليات: ' + fmt(S.all.tx.size) + ').', 'استعادة', async () => {
         const set = { ...S.set, ...d.settings, welcomed: true, firstUse: S.set.firstUse || Date.now() };
-        if (!await save([['nodes', 'clear'], ['tx', 'clear'], ...d.nodes.map(n => ['nodes', 'put', n]), ...d.tx.map(t => ['tx', 'put', t]), ['meta', 'put', set, 'settings']])) return;
-        S.nodes = d.nodes; S.tx = d.tx; S.set = set; S.open.clear(); S.log = newLog(); R = null; go2(); toast('تمت الاستعادة');
+        if (!await save([['boxes', 'clear'], ['nodes', 'clear'], ['tx', 'clear'], ...d.boxes.map(b => ['boxes', 'put', b]), ...d.nodes.map(n => ['nodes', 'put', n]), ...d.tx.map(t => ['tx', 'put', t]), ['meta', 'put', set, 'settings']])) return;
+        S.open.clear(); S.log = newLog(); R = null; go2(); toast('تمت الاستعادة');
       });
     } catch (e) { go.disabled = false; go.textContent = 'فتح النسخة'; toast(e.message === 'password' ? 'كلمة المرور خاطئة، أو الملف تالف' : 'الملف ليس نسخة صالحة من قاصة'); }
   }, 'pri grow');
@@ -1128,22 +1286,22 @@ function restoreSheet() {
    🔹 الجزء الذي يستخدمه: السجل والقائمة. */
 function exportSheet(prefix) {
   const ym = prefix.length === 7 ? prefix : S.ym, y = prefix.slice(0, 4);
-  const make = p => () => fileSheet('الملف جاهز', 'qasa-' + p + '.xlsx', buildXlsx(exportSheets(S.tx, S.nodes, p)), 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'ملف Excel غير مشفر، ويقرؤه كل من يصل إليه.');
-  const close = sheet('تصدير إلى Excel', h('div', { class: 'row gap' }, btn(monthName(ym), make(ym), 'grow'), btn('سنة ' + y, make(y), 'grow')), h('div', { class: 'gap' }, btn('إلغاء', () => close(), 'wide')));
+  const make = p => () => fileSheet('الملف جاهز', 'qasa-' + p + '.xlsx', buildXlsx(exportSheets(S.tx, S.nodes, p, box())), 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'ملف Excel غير مشفر، ويقرؤه كل من يصل إليه.');
+  const close = sheet('تصدير صندوق ' + box().name, h('div', { class: 'row gap' }, btn(monthName(ym), make(ym), 'grow'), btn('سنة ' + y, make(y), 'grow')), h('div', { class: 'gap' }, btn('إلغاء', () => close(), 'wide')));
 }
 /* 🔹 نهاية المقطع: exportSheet */
 
-/* 🔹 الوظيفة: حذف كل شيء بعد كتابة كلمة «حذف».
+/* 🔹 الوظيفة: حذف بيانات الصندوق الحالي بعد كتابة كلمة «حذف».
    🔹 الاستخدام: wipeSheet()
    🔹 الجزء الذي يستخدمه: القائمة، مثلاً بعد انتهاء التجربة. */
 function wipeSheet() {
   const inp = h('input', { class: 'fld', placeholder: 'حذف' });
   const wipe = keep => async () => {
     if (inp.value.trim() !== 'حذف') return toast('اكتب كلمة: حذف');
-    if (!await save([['tx', 'clear'], ...(keep ? [] : [['nodes', 'clear']])])) return;
-    S.tx = []; if (!keep) S.nodes = []; R = null; S.open.clear(); close(); render(); toast('تم الحذف');
+    if (!await save([...S.tx.map(t => ['tx', 'delete', t.id]), ...(keep ? [] : S.nodes.map(n => ['nodes', 'delete', n.id]))])) return;
+    R = null; S.open.clear(); close(); render(); toast('تم الحذف');
   };
-  const close = sheet('حذف البيانات', h('p', null, 'الحذف نهائي ولا يمكن التراجع عنه. احفظ نسخة احتياطية أولاً إن كنت تحتاجها.'), field('اكتب كلمة «حذف» للتأكيد', inp), h('div', { class: 'gap' }, btn('حذف العمليات فقط، مع إبقاء التبويبات', wipe(true), 'del wide')), h('div', { class: 'gap' }, btn('حذف العمليات والتبويبات', wipe(false), 'del wide')), h('div', { class: 'gap' }, btn('إلغاء', () => close(), 'wide')));
+  const close = sheet('حذف بيانات صندوق ' + box().name, h('p', null, 'الحذف نهائي ويخص هذا الصندوق فقط. احفظ نسخة احتياطية أولاً إن كنت تحتاجها.'), field('اكتب كلمة «حذف» للتأكيد', inp), h('div', { class: 'gap' }, btn('حذف العمليات فقط، مع إبقاء التبويبات', wipe(true), 'del wide')), h('div', { class: 'gap' }, btn('حذف العمليات والتبويبات', wipe(false), 'del wide')), h('div', { class: 'gap' }, btn('إلغاء', () => close(), 'wide')));
 }
 /* 🔹 نهاية المقطع: wipeSheet */
 
