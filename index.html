@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-420OxVtilF4ZHQzEGh1kqVOt8IGCMjjsHZoDneUUgAo='; style-src 'sha256-x01Mih2S6svUD/Hew5JBPxnyoGGBfVnuxy31IbGtvGo='; img-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Ih5qmznY7HUx7WOhsc2cLHSoJglpqzdkK3q3UfXrw7o='; style-src 'sha256-U+Vge0cpW+MuTLBhT1OffI01o8T7Mb4jGxsO9emk3n0='; img-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex">
@@ -120,6 +120,13 @@ body:has(#dim) #toast{bottom:auto;top:calc(12px + env(safe-area-inset-top))}
 .picks{display:flex;gap:6px;flex:none}.picks button{min-height:44px;min-width:50px;padding:4px 12px;border-radius:12px;font-size:15px;box-shadow:inset 0 0 0 1.3px var(--lit)}[data-theme=light] .picks button{box-shadow:inset 0 0 0 1.3px #9fb0cc}.picks [aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:600;box-shadow:none}
 .upd{display:flex;align-items:center;gap:8px}.upd svg{width:20px;height:20px;margin:0;stroke-width:2}.btn.danger{margin-top:26px;color:var(--out);background:none;box-shadow:inset 0 0 0 1.5px var(--out)}.foot{margin-top:24px;line-height:1.8}
 .sig{display:flex;align-items:center;justify-content:center;gap:12px;margin:18px 0 8px;color:var(--ink);font-size:16px;font-weight:600}.sig img{width:58px;height:58px;border-radius:50%}
+.tree{position:relative}.tree>svg{position:absolute;inset:0;width:100%;height:100%;margin:0;overflow:visible;pointer-events:none;stroke:var(--lit);stroke-width:1.6}
+.tree .chips{position:relative;column-gap:9px}.tree .kids{row-gap:16px;margin-top:20px!important}.tree .roots{row-gap:14px}
+.tr .it.kid{position:relative;padding-right:44px}.tr .it.kid::before{content:"";position:absolute;right:14px;top:-34px;height:57px;width:22px;border:solid var(--lit);border-width:0 1.6px 1.6px 0;border-bottom-right-radius:9px}[data-theme=light] .tr .it.kid::before{border-color:#9fb0cc}.tr .it:not(.kid) .t{font-weight:600}
+.tr .it:not(.kid)+.it.kid::before{top:-9px;height:32px}.tr .it:not(.kid){padding-right:4px}
+:root{--gr1:#aebbd2;--gr2:#fff}:root[data-theme=dark]{--gr1:#050b16;--gr2:#22365a}
+.tree>svg .lo,[data-theme=light] .tree>svg .lo{stroke:var(--gr1);stroke-width:1.2}.tree>svg .hi{stroke:var(--gr2);stroke-width:1.2;transform:translate(1px,1px)}
+.tr .it.kid::before,[data-theme=light] .tr .it.kid::before{border-color:var(--gr1);border-width:0 1.2px 1.2px 0;filter:drop-shadow(1px 1px 0 var(--gr2))}
 </style>
 </head>
 <body>
@@ -127,7 +134,7 @@ body:has(#dim) #toast{bottom:auto;top:calc(12px + env(safe-area-inset-top))}
 <script>
 'use strict';
 /* قاصة: المنطق الأساسي (حسابات، تشفير، ملفات). لا يلمس الشاشة. */
-const APP_VERSION = 'v5';
+const APP_VERSION = 'v6';
 const KDF_ITERATIONS = 600000; // توصية OWASP لـ PBKDF2-HMAC-SHA256
 const MAX_AMOUNT = 999999999999;
 const MONTHS = ['كانون الثاني', 'شباط', 'آذار', 'نيسان', 'أيار', 'حزيران', 'تموز', 'آب', 'أيلول', 'تشرين الأول', 'تشرين الثاني', 'كانون الأول'];
@@ -506,7 +513,7 @@ function rangeOf(prefix) {
 }
 function newLog(o) { return { q: '', kind: 'exp', node: '', ...rangeOf(dayStr().slice(0, 7)), max: 60, open: new Set(), ...o }; }
 /* 🔹 نهاية المقطع: rangeOf / newLog */
-const S = { all: { boxes: new Map(), nodes: new Map(), tx: new Map() }, zero: false, tab: 'rec', nodes: [], tx: [], set: { ...DEFAULTS }, ym: dayStr().slice(0, 7), year: dayStr().slice(0, 4), monthMode: 'sum', yearMode: 'months', open: new Set(), log: newLog(), treeKind: 'exp', db: null, memory: false, waiting: null };
+const S = { all: { boxes: new Map(), nodes: new Map(), tx: new Map() }, zero: false, root: '', tab: 'rec', nodes: [], tx: [], set: { ...DEFAULTS }, ym: dayStr().slice(0, 7), year: dayStr().slice(0, 4), monthMode: 'sum', yearMode: 'months', open: new Set(), log: newLog(), treeKind: 'exp', db: null, memory: false, waiting: null };
 let R = null;
 
 /* 🔹 الوظيفة: إنشاء عنصر في الصفحة بأمان، دون innerHTML.
@@ -638,7 +645,7 @@ function scope() {
 }
 async function useBox(id) {
   if (!await saveSet({ box: id })) return;
-  R = null; S.log = newLog(); S.open.clear(); S.treeKind = 'exp'; render();
+  R = null; S.root = ''; S.log = newLog(); S.open.clear(); S.treeKind = 'exp'; render();
 }
 /* 🔹 نهاية المقطع: scope / box / useBox */
 
@@ -709,7 +716,7 @@ function render() {
   const view = h('main', { id: 'view', class: S.tab === 'rec' ? 'rec' : '', 'data-tab': S.tab }, S.tab !== 'rec' && topBar(S.tab === 'log' && btn('تصدير', () => exportSheet((S.log.from || S.ym).slice(0, 7)), 'sm')), { rec: viewRec, log: viewLog, month: viewMonth, year: viewYear, menu: viewMenu, tree: viewTree }[S.tab]());
   const cur = S.tab === 'tree' ? 'menu' : S.tab;
   app.replaceChildren(view, h('nav', null, TABS.map(([k, t]) => h('button', { 'aria-current': k === cur ? 'page' : null, onclick: () => { if (k === 'log') S.log = newLog(); if (R?.edit) R = null; go(k); } }, icon(k), t))));
-  if (S.tab === 'rec' && R) paintAmount();
+  if (S.tab === 'rec' && R) { paintAmount(); drawTree(); }
   view.scrollTop = top;
   const u = view.querySelector('.up'); if (u) u.scrollTop = up;
 }
@@ -824,7 +831,7 @@ function banner() {
 /* 🔹 الوظيفة: بيانات نموذج التسجيل، فارغة أو معبأة من عملية للتعديل.
    🔹 الاستخدام: R = blank('exp') أو R = fromTx(t)
    🔹 الجزء الذي يستخدمه: شاشة التسجيل. */
-const blank = kind => ({ edit: null, kind, str: '', sel: false, usd: false, rate: S.set.lastRate, root: '', kid: '', date: dayStr(), note: '' });
+const blank = kind => ({ edit: null, kind, str: '', sel: false, usd: false, rate: S.set.lastRate, root: S.nodes.some(n => n.id === S.root && n.kind === kind && !n.hidden) ? S.root : '', kid: '', date: dayStr(), note: '' });
 function fromTx(t) {
   const n = nodeOf(t.node);
   return { edit: t, kind: t.kind, str: t.usd ? unparseAmount(t.usd, 2) : unparseAmount(t.amount, shiftOf(false)), sel: true, usd: !!t.usd, rate: t.rate || S.set.lastRate, root: n.parent || n.id, kid: n.parent ? n.id : '', date: t.date, note: t.note };
@@ -874,6 +881,48 @@ function dateRow() {
 }
 /* 🔹 نهاية المقطع: dateRow */
 
+/* 🔹 الوظيفة: رسم خطوط محفورة خفيفة من الجذر المختار إلى فروعه.
+   🔹 الاستخدام: drawTree() بعد رسم شاشة التسجيل أو تغيير حجمها
+   🔹 الجزء الذي يستخدمه: render. */
+function drawTree() {
+  const tree = document.querySelector('.tree'), root = tree?.querySelector('.roots [aria-pressed=true]'), kids = [...(tree?.querySelectorAll('.kids .chip') || [])];
+  tree?.querySelector('svg')?.remove();
+  if (!root || !kids.length) return;
+  const o = tree.getBoundingClientRect(), R4 = e => { const r = e.getBoundingClientRect(); return { l: r.left - o.left, r: r.right - o.left, t: r.top - o.top, b: r.bottom - o.top, x: (r.left + r.right) / 2 - o.left, y: (r.top + r.bottom) / 2 - o.top }; };
+  // خط بزوايا مستديرة يمر بالنقاط المعطاة
+  const path = pts => {
+    pts = pts.filter((p, i) => !i || Math.abs(p[0] - pts[i - 1][0]) + Math.abs(p[1] - pts[i - 1][1]) > .5);
+    let d = 'M' + pts[0];
+    for (let i = 1; i < pts.length; i++) {
+      const [a, b, c] = [pts[i - 1], pts[i], pts[i + 1]];
+      if (!c) { d += 'L' + b; continue; }
+      const la = Math.hypot(b[0] - a[0], b[1] - a[1]), lc = Math.hypot(c[0] - b[0], c[1] - b[1]), r = Math.min(7, la / 2, lc / 2);
+      d += 'L' + [b[0] + (a[0] - b[0]) / la * r, b[1] + (a[1] - b[1]) / la * r] + 'Q' + b + ' ' + [b[0] + (c[0] - b[0]) / lc * r, b[1] + (c[1] - b[1]) / lc * r];
+    }
+    return d;
+  };
+  const s = R4(root), svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), lines = [];
+  const all = [...tree.querySelectorAll('.chip')].map(R4), tops = [...new Set(all.map(k => Math.round(k.t)))].sort((a, b) => a - b);
+  for (const e of kids) {
+    const k = R4(e);
+    const pts = [[s.x, s.b]]; let x = s.x;
+    // ينزل المسار صفاً صفاً، ويمر من الفراغ بين زرين إن وُجد صف في الطريق
+    for (const t of tops.filter(t => t > s.t + 2 && t <= Math.round(k.t))) {
+      const above = Math.max(...all.filter(a => a.t < t - 2).map(a => a.b)), bus = (above + t) / 2, last = t === Math.round(k.t);
+      pts.push([x, bus]);
+      if (last) { pts.push([k.x, bus], [k.x, k.t]); break; }
+      const row = all.filter(a => Math.abs(a.t - t) < 2).sort((a, b) => a.l - b.l), gaps = row.slice(1).map((a, i) => (row[i].r + a.l) / 2).concat(row[0].l > 12 ? [row[0].l - 5] : []);
+      x = gaps.sort((a, b) => Math.abs(a - x) - Math.abs(b - x))[0] ?? x;
+      pts.push([x, bus]);
+    }
+    lines.push(path(pts));
+  }
+  // خطان: حافة مضيئة خافتة تحت خط داكن، فيبدو محفوراً
+  for (const cls of ['hi', 'lo']) { const p = document.createElementNS(svg.namespaceURI, 'path'); p.setAttribute('d', lines.join('')); p.setAttribute('class', cls); svg.append(p); }
+  svg.setAttribute('aria-hidden', 'true'); tree.prepend(svg);
+}
+/* 🔹 نهاية المقطع: drawTree */
+
 /* 🔹 الوظيفة: شاشة التسجيل والتعديل: المبلغ، ثم التاريخ والملاحظة، ثم الجذر والفرع، ثم حفظ.
    🔹 الاستخدام: go('rec')
    🔹 الجزء الذي يستخدمه: التبويب الأول، والضغط على عملية في السجل. */
@@ -892,8 +941,9 @@ function viewRec() {
         h('div', { class: 'row' }, h('div', { id: 'sub', class: 'mu' }), h('div', { class: 'sg cur' }, h('button', { 'aria-pressed': String(!R.usd), onclick: () => { if (R.usd) { R.usd = false; R.str = ''; render(); } } }, 'دينار'), h('button', { 'aria-pressed': String(R.usd), onclick: currencySheet }, 'دولار')))),
       dateRow(), h('input', { class: 'fld gaps', placeholder: 'ملاحظة (اختيارية)', maxlength: 200, value: R.note, 'aria-label': 'ملاحظة', oninput: e => { R.note = e.target.value; } }),
       h('div', { class: 'gaps' }, line()),
-      roots.length ? h('div', { class: 'chips' }, roots.map(({ node }) => chip(node, node.id === R.root, () => { R.root = node.id; R.kid = ''; render(); document.querySelector('.up .sub:last-child')?.scrollIntoView({ block: 'nearest' }); }))) : h('div', { class: 'gap' }, btn(R.kind === 'inc' ? 'إضافة مصدر وارد' : 'إضافة جذر', () => { S.treeKind = R.kind; go('tree'); }, 'wide')),
-      kids.length ? h('div', { class: 'chips' }, kids.map(n => chip(n, n.id === R.kid, () => { R.kid = n.id; render(); }, 'sub'))) : null),
+      roots.length ? h('div', { class: 'tree' }, h('div', { class: 'chips roots' }, roots.map(({ node }) => chip(node, node.id === R.root, () => { R.root = node.id; R.kid = ''; render(); document.querySelector('.up .sub:last-child')?.scrollIntoView({ block: 'nearest' }); }))),
+        kids.length ? h('div', { class: 'chips kids' }, kids.map(n => chip(n, n.id === R.kid, () => { R.kid = n.id; render(); }, 'sub'))) : null)
+        : h('div', { class: 'gap' }, btn(R.kind === 'inc' ? 'إضافة مصدر وارد' : 'إضافة جذر', () => { S.treeKind = R.kind; go('tree'); }, 'wide'))),
     h('div', { class: 'k' }, ['1', '2', '3', '4', '5', '6', '7', '8', '9', '.', '0', 'del'].map(k => h('button', { 'aria-label': k === 'del' ? 'مسح' : k === '.' ? 'فاصلة' : k, onclick: () => press(k) }, k === 'del' ? '⌫' : k))),
     h('div', { class: 'row gaps' }, R.edit && btn('حذف', () => removeTx(R.edit), 'del'), btn(R.edit ? 'حفظ التعديل' : (R.kind === 'exp' ? 'حفظ المصروف' : 'حفظ الوارد') + (many ? ' في ' + box().name : ''), saveRec, 'grow ' + R.kind))
   ];
@@ -934,7 +984,9 @@ async function saveRec() {
   saving = false;
   if (!ok) return;
   const edit = !!R.edit;
-  R = edit ? null : blank(R.kind); // يعود التاريخ إلى اليوم
+  // يبقى الجذر مفتوحاً بفروعه للتسجيل التالي، ويُلغى تحديد الفرع، ويعود التاريخ إلى اليوم
+  if (!edit) S.root = kidsOf(R.root).some(k => !k.hidden) ? R.root : '';
+  R = edit ? null : blank(R.kind);
   if (edit) go('log'); else render();
   flash(edit ? 'تم حفظ التعديل' : 'تم الحفظ', fullName(nodeOf(t.node)), t.kind === 'inc' ? t.amount : -t.amount, t.kind === 'inc' ? 'in' : 'out', limitWarning(t));
 }
@@ -1188,7 +1240,7 @@ function viewTree() {
   const row = (n, kid) => h('button', { class: 'it' + (kid ? ' kid' : '') + (n.hidden ? ' off' : ''), onclick: () => nodeSheet(n) }, h('span', { class: 't' }, n.name + (n.hidden ? ' (مخفي)' : '')), h('span', { class: 'mu' }, 'تعديل'));
   for (const { node, kids } of treeOf(S.nodes, k)) out.push(line(), row(node), kids.map(x => row(x, true)), exp && h('button', { class: 'it kid', onclick: () => addSheet(node) }, h('span', { class: 'mu' }, '+ إضافة فروع')));
   return [h('div', { class: 'row' }, h('h1', null, 'التبويبات'), btn('تم', () => go(S.tx.length ? 'menu' : 'rec'), 'sm pri')), h('div', { class: 'gap' }), seg([['exp', 'المصروفات'], ['inc', 'الواردات']], k, x => { S.treeKind = x; render(); }),
-    h('div', { class: 'row gap' }, btn(exp ? '+ جذر' : '+ مصدر وارد', () => addSheet(null), 'grow pri'), exp && btn('لصق قائمة', pasteSheet, 'grow')), h('div', { class: 'gap' }), out.length ? out : h('p', { class: 'mu c' }, exp ? 'مثال: جذر «سيارة» وتحته «وقود» و«أخرى».' : 'مثال: راتب، حوافز، أخرى.')];
+    h('div', { class: 'row gap' }, btn(exp ? '+ جذر' : '+ مصدر وارد', () => addSheet(null), 'grow pri'), exp && btn('لصق قائمة', pasteSheet, 'grow')), h('div', { class: 'gap' }), out.length ? h('div', { class: 'tr' }, out) : h('p', { class: 'mu c' }, exp ? 'مثال: جذر «سيارة» وتحته «وقود» و«أخرى».' : 'مثال: راتب، حوافز، أخرى.')];
 }
 /* 🔹 نهاية المقطع: viewTree */
 
@@ -1376,6 +1428,7 @@ async function start() {
   render(); startWorker();
   let today = dayStr();
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', render);
+  addEventListener('resize', drawTree);
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) return;
     reg?.update().catch(() => { });
