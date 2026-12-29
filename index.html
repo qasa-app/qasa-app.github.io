@@ -1,0 +1,1096 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Gd0QPbe8WazAryUx7oH2tbz/I/wIfaFBaqhOpvRShwQ='; style-src 'sha256-e5nLhlnjxpYacmOkaq86nqKNfx89TXsF/fxaHZW0C4A='; img-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<meta name="format-detection" content="telephone=no">
+<meta name="theme-color" content="#e8eceb">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="قاصة">
+<title>قاصة</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<style>
+:root{--bg:#e8eceb;--sf:#f3f5f4;--ink:#1b2a2e;--mu:#526265;--cut:#b9c3c2;--lit:#fff;--ac:#1d5563;--in:#1a7046;--out:#b3322f;--warn:#835500;--on:#fff;--tab:66px;color-scheme:light}
+:root[data-theme=dark]{--bg:#152023;--sf:#1d2a2e;--ink:#e6eceb;--mu:#9db0b2;--cut:#0a1113;--lit:#34454a;--ac:#8cc3cf;--in:#62c793;--out:#f08a83;--warn:#e2b35c;--on:#10191b;color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:var(--bg)}
+body{font:16px/1.5 -apple-system,"SF Arabic","Segoe UI",Tahoma,sans-serif;color:var(--ink);-webkit-text-size-adjust:100%}
+button,input,textarea,select{font:inherit;color:inherit;letter-spacing:0}
+button{background:none;border:0;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+[hidden]{display:none!important}
+#app{height:100vh;height:100dvh;max-width:560px;margin:auto;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}
+#view{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:14px 18px 22px}
+#view.rec{overflow:hidden;display:flex;flex-direction:column;padding-bottom:10px}
+.up{flex:1;min-height:0;overflow-y:auto;margin:0 -4px;padding:2px 4px 8px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.mu{color:var(--mu);font-size:14px}.in{color:var(--in)}.out{color:var(--out)}.warn{color:var(--warn)}
+.n{direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums;font-weight:500;white-space:nowrap}
+.ln{border-top:1px solid var(--cut);box-shadow:inset 0 1px 0 var(--lit);height:2px;flex:none}
+h1{font-size:20px;font-weight:600}h2{font-size:16px;font-weight:600}
+.big{font-size:42px;font-weight:300;letter-spacing:-1px;line-height:1.2}
+.big.long{font-size:31px}
+.c{text-align:center}.gap{margin-top:14px}.gaps{margin-top:8px}
+.btn{min-height:46px;border-radius:13px;padding:8px 16px;font-weight:600;background:var(--sf);box-shadow:0 0 0 1px var(--cut),inset 0 1px 0 var(--lit),0 2px 3px #0002}
+.btn.pri{background:var(--ac);color:var(--on);box-shadow:0 2px 4px #0003}
+.btn.del{color:var(--out)}
+.btn.sm{min-height:44px;padding:6px 14px;font-size:15px}
+.btn:active,.chip:active,.k button:active{transform:scale(.97)}
+.btn:disabled{opacity:.45}
+.wide{width:100%}.grow{flex:1}
+.sg{display:flex;border-radius:12px;box-shadow:0 0 0 1px var(--cut),inset 0 1px 0 var(--lit);padding:4px;gap:4px}
+.sg button{flex:1;min-height:40px;border-radius:9px;color:var(--mu);font-weight:500}
+.sg [aria-pressed=true]{background:var(--ac);color:var(--on);font-weight:600}
+.sg .exp[aria-pressed=true]{background:var(--out)}.sg .inc[aria-pressed=true]{background:var(--in)}
+.chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:8px;margin-top:8px}
+.chip{min-height:44px;border-radius:11px;padding:4px 8px;font-size:15px;line-height:1.25;background:var(--sf);box-shadow:0 0 0 1px var(--cut),inset 0 1px 0 var(--lit);overflow-wrap:anywhere;position:relative;display:flex;align-items:center;justify-content:center;text-align:center}
+.chip[aria-pressed=true]{background:var(--ac);color:var(--on);font-weight:600;box-shadow:none}
+.chip.sub[aria-pressed=true]{background:var(--sf);color:var(--ac);box-shadow:0 0 0 2px var(--ac)}
+.date input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.amt{text-align:right;border-radius:10px;padding:0 4px;min-width:0}
+.amt.sel .n{background:color-mix(in srgb,currentColor 18%,transparent);border-radius:8px}
+.k{direction:ltr;display:grid;grid-template-columns:repeat(3,1fr);gap:7px;flex:none;padding-top:8px}
+.k button{height:46px;border-radius:12px;font-size:22px;background:var(--sf);box-shadow:0 0 0 1px var(--cut),inset 0 1px 0 var(--lit),0 2px 3px #0002}
+.fld{width:100%;min-height:46px;border-radius:12px;border:0;padding:9px 13px;background:var(--sf);box-shadow:0 0 0 1px var(--cut),inset 0 1px 0 var(--lit);-webkit-appearance:none;appearance:none}
+.fld::placeholder{color:var(--mu);opacity:1}
+textarea.fld{resize:none}label.lb{display:block;margin-top:12px}label.lb>span{display:block;font-size:14px;color:var(--mu);margin-bottom:4px}
+.it{width:100%;min-height:52px;display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:right;padding:8px 0}
+.it .t{font-weight:500;overflow-wrap:anywhere}.it.kid{min-height:46px;padding-right:18px}.it.kid .t{font-weight:400}
+.it.off{opacity:.55}
+.bar{height:5px;border-radius:3px;background:var(--cut);overflow:hidden;margin-bottom:8px}.bar b{display:block;height:100%;border-radius:3px;background:var(--ac)}
+.bar.near b{background:var(--warn)}.bar.over b{background:var(--out)}
+.day{padding:14px 0 6px}
+.cells{display:flex}.cells>div{flex:1;text-align:center;padding:9px 0}
+.yr{display:grid;grid-template-columns:1.15fr 1fr 1fr 1fr;gap:5px;align-items:center;width:100%;min-height:44px;font-size:13.5px;text-align:right}
+.yr>:not(:first-child){text-align:left}.yr.hd{min-height:30px;color:var(--mu)}
+.card{background:var(--sf);border-radius:16px;padding:15px;box-shadow:0 0 0 1px var(--cut),inset 0 1px 0 var(--lit)}
+.note{margin-bottom:12px;font-size:15px}
+nav{flex:none;display:flex;border-top:1px solid var(--cut);box-shadow:inset 0 1px 0 var(--lit);padding:6px 6px calc(4px + env(safe-area-inset-bottom))}
+nav button{flex:1;min-height:52px;font-size:12.5px;color:var(--mu)}nav [aria-current]{color:var(--ac);font-weight:600}
+svg{width:24px;height:24px;display:block;margin:0 auto 1px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+#dim{position:fixed;inset:0;background:#0008;display:flex;align-items:flex-end;justify-content:center;z-index:5}
+.sheet{background:var(--bg);width:100%;max-width:560px;max-height:88%;overflow-y:auto;border-radius:20px 20px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom))}
+.sheet p{margin-top:8px}
+#toast{position:fixed;left:18px;right:18px;max-width:524px;margin:auto;bottom:calc(var(--tab) + 14px + env(safe-area-inset-bottom));background:var(--ink);color:var(--bg);border-radius:13px;padding:6px 16px;min-height:48px;z-index:9;display:flex;justify-content:space-between;align-items:center;gap:12px}
+#toast button{font-weight:600;min-height:44px;padding:0 8px}
+.sig{direction:ltr;text-align:center;margin-top:26px;color:var(--mu);font-size:14px}
+.num{font-size:28px;font-weight:300;color:var(--ac);width:24px;flex:none;line-height:1.2}
+.step{display:flex;gap:14px;padding:14px 0}
+@media (max-height:700px){.k{gap:5px;padding-top:6px}.k button{height:40px}#view.rec{padding-top:8px}nav button{min-height:48px}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+'use strict';
+/* قاصة: المنطق الأساسي (حسابات، تشفير، ملفات). لا يلمس الشاشة. */
+const APP_VERSION = 'v1';
+const KDF_ITERATIONS = 600000; // توصية OWASP لـ PBKDF2-HMAC-SHA256
+const MAX_AMOUNT = 999999999999;
+const MONTHS = ['كانون الثاني', 'شباط', 'آذار', 'نيسان', 'أيار', 'حزيران', 'تموز', 'آب', 'أيلول', 'تشرين الأول', 'تشرين الثاني', 'كانون الأول'];
+const DAYS = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+
+/* 🔹 الوظيفة: عرض عدد صحيح بفواصل الآلاف، مع علامة + أو − عند الطلب.
+   🔹 الاستخدام: fmt(40000) أو fmt(-40000, true)
+   🔹 الجزء الذي يستخدمه: كل الشاشات. */
+function fmt(n, sign) {
+  const s = Math.abs(n).toString().replace(/\B(?=(\d{3})+$)/g, ',');
+  return (n < 0 ? '−' : sign && n > 0 ? '+' : '') + s;
+}
+/* 🔹 نهاية المقطع: fmt */
+
+/* 🔹 الوظيفة: تحويل النص المكتوب إلى عدد صحيح دون كسور عشرية، بإزاحة الخانات نصياً.
+   🔹 الاستخدام: parseAmount('0.25', 3) = 250، و parseAmount('12.5', 2) = 1250 سنتاً
+   🔹 الجزء الذي يستخدمه: شاشة التسجيل وحدود الموازنة وسعر الصرف. */
+function parseAmount(str, shift) {
+  const m = /^(\d*)(?:\.(\d*))?$/.exec(str);
+  if (!m || (!m[1] && !m[2])) return 0;
+  const frac = m[2] || '';
+  if (frac.length > shift) return NaN;
+  return Number((m[1] || '0') + frac.padEnd(shift, '0'));
+}
+/* 🔹 نهاية المقطع: parseAmount */
+
+/* 🔹 الوظيفة: عكس parseAmount، لإظهار مبلغ محفوظ في لوحة الأرقام عند التعديل.
+   🔹 الاستخدام: unparseAmount(250, 3) = '0.25'
+   🔹 الجزء الذي يستخدمه: تعديل عملية. */
+function unparseAmount(n, shift) {
+  if (!shift) return String(n);
+  const s = String(n).padStart(shift + 1, '0');
+  const frac = s.slice(-shift).replace(/0+$/, '');
+  return s.slice(0, -shift) + (frac ? '.' + frac : '');
+}
+/* 🔹 نهاية المقطع: unparseAmount */
+
+/* 🔹 الوظيفة: تحويل سنتات الدولار إلى دينار صحيح، مع تقريب الجزء الأخير.
+   🔹 الاستخدام: usdToIqd(200000, 1565) = 3130000 (أي 2,000 دولار)
+   🔹 الجزء الذي يستخدمه: شاشة التسجيل. */
+function usdToIqd(cents, rate) { return Math.round(cents * rate / 100); }
+/* 🔹 نهاية المقطع: usdToIqd */
+
+/* 🔹 الوظيفة: تاريخ محلي بصيغة YYYY-MM-DD.
+   🔹 الاستخدام: dayStr() لليوم، أو dayStr(date)
+   🔹 الجزء الذي يستخدمه: التسجيل والنسخ الاحتياطي. */
+function dayStr(d = new Date()) {
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+/* 🔹 نهاية المقطع: dayStr */
+
+/* 🔹 الوظيفة: التحقق من أن النص تاريخ حقيقي.
+   🔹 الاستخدام: validDay('2027-02-30') = false
+   🔹 الجزء الذي يستخدمه: التسجيل واستعادة النسخة. */
+function validDay(s) {
+  const m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(s);
+  if (!m || +m[1] < 1970) return false;
+  return dayStr(new Date(+m[1], +m[2] - 1, +m[3])) === s;
+}
+/* 🔹 نهاية المقطع: validDay */
+
+/* 🔹 الوظيفة: الانتقال بين الأشهر مع عبور السنة.
+   🔹 الاستخدام: shiftMonth('2026-12', 1) = '2027-01'
+   🔹 الجزء الذي يستخدمه: شاشة الشهر. */
+function shiftMonth(ym, by) {
+  const [y, m] = ym.split('-').map(Number);
+  const t = y * 12 + m - 1 + by;
+  return Math.floor(t / 12) + '-' + String(t % 12 + 1).padStart(2, '0');
+}
+/* 🔹 نهاية المقطع: shiftMonth */
+
+/* 🔹 الوظيفة: أسماء عربية للشهر ولليوم.
+   🔹 الاستخدام: monthName('2027-01') و dayName('2027-01-01')
+   🔹 الجزء الذي يستخدمه: السجل والشهر والتصدير. */
+function monthName(ym) { return MONTHS[+ym.slice(5, 7) - 1] + ' ' + ym.slice(0, 4); }
+function dayName(s) {
+  const d = new Date(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8));
+  return DAYS[d.getDay()] + ' ' + d.getDate() + ' ' + MONTHS[d.getMonth()];
+}
+/* 🔹 نهاية المقطع: monthName / dayName */
+
+/* 🔹 الوظيفة: جمع الواردات والمصروفات والصافي، ومجموع كل فرع ثم كل جذر، لشهر أو سنة.
+   🔹 الاستخدام: totals(tx, nodes, '2027-01') أو totals(tx, nodes, '2027')
+   🔹 الجزء الذي يستخدمه: التسجيل والشهر والسنة والتصدير. */
+function totals(tx, nodes, prefix) {
+  const r = { inc: 0, exp: 0, net: 0, count: 0, own: new Map(), sum: new Map() };
+  for (const t of tx) {
+    if (!t.date.startsWith(prefix)) continue;
+    r[t.kind] += t.amount;
+    r.count++;
+    r.own.set(t.node, (r.own.get(t.node) || 0) + t.amount);
+  }
+  r.net = r.inc - r.exp;
+  for (const n of nodes) {
+    const v = r.own.get(n.id) || 0;
+    if (!v) continue;
+    r.sum.set(n.id, (r.sum.get(n.id) || 0) + v);
+    if (n.parent) r.sum.set(n.parent, (r.sum.get(n.parent) || 0) + v);
+  }
+  return r;
+}
+/* 🔹 نهاية المقطع: totals */
+
+/* 🔹 الوظيفة: حد الموازنة الساري لبند في شهر معيّن، وتعديله ابتداءً من شهر دون تغيير ما قبله.
+   🔹 الاستخدام: limitFor(node, '2027-01') و withLimit(node, '2027-01', 500000)
+   🔹 الجزء الذي يستخدمه: تبويب الموازنة. */
+function limitFor(node, ym) {
+  let v = 0, from = '';
+  for (const l of node.limits || []) if (l.from <= ym && l.from >= from) { v = l.v; from = l.from; }
+  return v;
+}
+function withLimit(node, ym, v) {
+  const limits = (node.limits || []).filter(l => l.from !== ym).concat({ from: ym, v });
+  return { ...node, limits: limits.sort((a, b) => a.from < b.from ? -1 : 1) };
+}
+/* 🔹 نهاية المقطع: limitFor / withLimit */
+
+/* 🔹 الوظيفة: حالة الحد: عادي، أو قريب (90% فأكثر)، أو متجاوز.
+   🔹 الاستخدام: limitState(320000, 350000) = 'near'
+   🔹 الجزء الذي يستخدمه: الموازنة، والتنبيه بعد الحفظ. */
+function limitState(spent, limit) {
+  if (!limit) return '';
+  return spent > limit ? 'over' : spent * 10 >= limit * 9 ? 'near' : 'ok';
+}
+/* 🔹 نهاية المقطع: limitState */
+
+/* 🔹 الوظيفة: تنظيف اسم يكتبه المستخدم.
+   🔹 الاستخدام: cleanName('  بيت  1 ') = 'بيت 1'
+   🔹 الجزء الذي يستخدمه: التبويبات. */
+function cleanName(s) { return String(s).replace(/[\u0000-\u001f\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 40); }
+/* 🔹 نهاية المقطع: cleanName */
+
+/* 🔹 الوظيفة: قراءة قائمة ملصوقة: السطر العادي جذر، والسطر الذي يبدأ بشرطة فرع تحته.
+   🔹 الاستخدام: parseTree('سيارة\n- وقود') = [{name:'سيارة', kids:['وقود']}]
+   🔹 الجزء الذي يستخدمه: «لصق قائمة» في التبويبات. */
+function parseTree(text) {
+  const out = [];
+  for (const line of text.split('\n')) {
+    const child = /^\s*[-–—−•*]/.test(line);
+    const name = cleanName(line.replace(/^\s*[-–—−•*]+/, ''));
+    if (!name) continue;
+    if (child && out.length) { const k = out[out.length - 1].kids; if (!k.includes(name)) k.push(name); }
+    else if (!out.some(r => r.name === name)) out.push({ name, kids: [] });
+  }
+  return out;
+}
+/* 🔹 نهاية المقطع: parseTree */
+
+/* 🔹 الوظيفة: تحويل البايتات إلى Base64 وبالعكس.
+   🔹 الاستخدام: b64(bytes) و unb64(text)
+   🔹 الجزء الذي يستخدمه: النسخة الاحتياطية. */
+function b64(u8) {
+  let s = '';
+  for (let i = 0; i < u8.length; i += 8192) s += String.fromCharCode(...u8.subarray(i, i + 8192));
+  return btoa(s);
+}
+function unb64(s) { return Uint8Array.from(atob(s), c => c.charCodeAt(0)); }
+/* 🔹 نهاية المقطع: b64 / unb64 */
+
+/* 🔹 الوظيفة: اشتقاق مفتاح AES-256 من كلمة المرور عبر Web Crypto. المفتاح غير قابل للاستخراج.
+   🔹 الاستخدام: await deriveKey(password, salt, iterations, 'encrypt')
+   🔹 الجزء الذي يستخدمه: encryptBackup و decryptBackup. */
+async function deriveKey(password, salt, iterations, use) {
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(password.normalize('NFC')), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations }, base, { name: 'AES-GCM', length: 256 }, false, [use]);
+}
+/* 🔹 نهاية المقطع: deriveKey */
+
+/* 🔹 الوظيفة: تشفير النسخة الاحتياطية بـ AES-GCM، مع salt و IV عشوائيين جديدين كل مرة.
+   🔹 الاستخدام: const text = await encryptBackup(data, password)
+   🔹 الجزء الذي يستخدمه: «حفظ نسخة». */
+async function encryptBackup(data, password) {
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const key = await deriveKey(password, salt, KDF_ITERATIONS, 'encrypt');
+  const plain = new TextEncoder().encode(JSON.stringify(data));
+  const enc = await crypto.subtle.encrypt({ name: 'AES-GCM', iv, additionalData: new TextEncoder().encode('qasa-backup-1') }, key, plain);
+  return JSON.stringify({ app: 'qasa', format: 1, kdf: 'PBKDF2-SHA256', iterations: KDF_ITERATIONS, cipher: 'AES-256-GCM', salt: b64(salt), iv: b64(iv), data: b64(new Uint8Array(enc)) });
+}
+/* 🔹 نهاية المقطع: encryptBackup */
+
+/* 🔹 الوظيفة: فك النسخة الاحتياطية وفحص محتواها. ترمي خطأ 'format' أو 'password'.
+   🔹 الاستخدام: const data = await decryptBackup(text, password)
+   🔹 الجزء الذي يستخدمه: «استعادة». */
+async function decryptBackup(text, password) {
+  let f, salt, iv, body;
+  try {
+    f = JSON.parse(text);
+    if (f.app !== 'qasa' || f.format !== 1 || !Number.isInteger(f.iterations) || f.iterations < 100000 || f.iterations > 5000000) throw 0;
+    salt = unb64(f.salt); iv = unb64(f.iv); body = unb64(f.data);
+    if (salt.length < 16 || iv.length !== 12) throw 0;
+  } catch { throw new Error('format'); }
+  const key = await deriveKey(password, salt, f.iterations, 'decrypt');
+  let plain;
+  try { plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv, additionalData: new TextEncoder().encode('qasa-backup-1') }, key, body); }
+  catch { throw new Error('password'); }
+  return validateData(JSON.parse(new TextDecoder().decode(plain)));
+}
+/* 🔹 نهاية المقطع: decryptBackup */
+
+/* 🔹 الوظيفة: فحص صارم لبيانات النسخة قبل قبولها، ونسخ الحقول المعروفة فقط.
+   🔹 الاستخدام: validateData(obj)، وترمي 'format' إن وُجد خلل
+   🔹 الجزء الذي يستخدمه: decryptBackup. */
+function validateData(d) {
+  const need = c => { if (!c) throw new Error('format'); };
+  const int = (v, max) => Number.isSafeInteger(v) && v > 0 && v <= max;
+  const id = v => typeof v === 'string' && /^[\w-]{1,60}$/.test(v);
+  need(d && Array.isArray(d.nodes) && Array.isArray(d.tx));
+  const seen = new Map();
+  const nodes = d.nodes.map(n => {
+    need(n && id(n.id) && !seen.has(n.id) && (n.kind === 'exp' || n.kind === 'inc') && typeof n.name === 'string' && cleanName(n.name) && Number.isFinite(n.order));
+    const limits = (n.limits || []).map(l => { need(/^\d{4}-(0[1-9]|1[0-2])$/.test(l.from) && (l.v === 0 || int(l.v, MAX_AMOUNT))); return { from: l.from, v: l.v }; });
+    const o = { id: n.id, kind: n.kind, parent: n.parent || null, name: cleanName(n.name), order: n.order, hidden: !!n.hidden, limits };
+    seen.set(o.id, o);
+    return o;
+  });
+  for (const n of nodes) if (n.parent) { const p = seen.get(n.parent); need(p && !p.parent && p.kind === n.kind && n.kind === 'exp'); }
+  const ids = new Set();
+  const tx = d.tx.map(t => {
+    need(t && id(t.id) && !ids.has(t.id) && seen.has(t.node) && seen.get(t.node).kind === t.kind && int(t.amount, MAX_AMOUNT) && validDay(t.date) && Number.isFinite(t.ts));
+    ids.add(t.id);
+    const o = { id: t.id, kind: t.kind, node: t.node, amount: t.amount, date: t.date, note: String(t.note || '').slice(0, 200), ts: t.ts };
+    if (t.usd !== undefined) { need(int(t.usd, MAX_AMOUNT) && int(t.rate, 10000000)); o.usd = t.usd; o.rate = t.rate; }
+    return o;
+  });
+  const s = d.settings || {};
+  return { nodes, tx, settings: { thousands: s.thousands !== false, theme: ['light', 'dark'].includes(s.theme) ? s.theme : 'auto', lastRate: int(s.lastRate, 10000000) ? s.lastRate : 0 } };
+}
+/* 🔹 نهاية المقطع: validateData */
+
+/* 🔹 الوظيفة: حزم ملفات داخل ZIP دون ضغط ودون مكتبة خارجية.
+   🔹 الاستخدام: zip([['a.xml', 'نص']]) تعيد Uint8Array
+   🔹 الجزء الذي يستخدمه: buildXlsx. */
+function zip(files) {
+  const table = Array.from({ length: 256 }, (_, n) => { for (let k = 0; k < 8; k++) n = n & 1 ? 0xedb88320 ^ (n >>> 1) : n >>> 1; return n >>> 0; });
+  const crc = u => { let c = ~0; for (const b of u) c = table[(c ^ b) & 255] ^ (c >>> 8); return ~c >>> 0; };
+  const enc = new TextEncoder(), parts = [], dir = [];
+  let at = 0;
+  for (const [name, text] of files) {
+    const nm = enc.encode(name), data = enc.encode(text);
+    const head = new DataView(new ArrayBuffer(26));
+    head.setUint16(0, 20, true); head.setUint16(2, 0x0800, true); head.setUint16(8, 0x21, true);
+    head.setUint32(10, crc(data), true); head.setUint32(14, data.length, true); head.setUint32(18, data.length, true); head.setUint16(22, nm.length, true);
+    const hb = new Uint8Array(head.buffer);
+    parts.push(new Uint8Array([80, 75, 3, 4]), hb, nm, data);
+    const tail = new DataView(new ArrayBuffer(14)); tail.setUint32(10, at, true);
+    dir.push(new Uint8Array([80, 75, 1, 2, 20, 0]), hb, new Uint8Array(tail.buffer), nm);
+    at += 30 + nm.length + data.length;
+  }
+  // بعد حقول الرأس المشتركة (26 بايت) يأتي: طول التعليق، القرص، الخصائص، ثم موضع الملف
+  const size = dir.reduce((a, b) => a + b.length, 0);
+  const end = new DataView(new ArrayBuffer(22));
+  end.setUint32(0, 0x06054b50, true); end.setUint16(8, files.length, true); end.setUint16(10, files.length, true); end.setUint32(12, size, true); end.setUint32(16, at, true);
+  const all = [...parts, ...dir, new Uint8Array(end.buffer)];
+  const out = new Uint8Array(all.reduce((a, b) => a + b.length, 0));
+  let p = 0; for (const a of all) { out.set(a, p); p += a.length; }
+  return out;
+}
+/* 🔹 نهاية المقطع: zip */
+
+/* 🔹 الوظيفة: إنشاء ملف Excel حقيقي من اليمين إلى اليسار. الخلية نص، أو عدد، أو {d: تاريخ}، أو {b: عنوان}، أو {c: سنتات}.
+   🔹 الاستخدام: buildXlsx([{name:'الملخص', widths:[20], rows:[[{b:'البند'}, 5]]}])
+   🔹 الجزء الذي يستخدمه: التصدير. */
+function buildXlsx(sheets) {
+  const esc = s => String(s).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\ufffe\uffff]/g, '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const X = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+  const M = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main', R = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships', P = 'http://schemas.openxmlformats.org/package/2006/';
+  const str = (ref, v, s) => `<c r="${ref}" s="${s}" t="inlineStr"><is><t xml:space="preserve">${esc(v)}</t></is></c>`;
+  const cell = (v, r, c) => {
+    const ref = String.fromCharCode(65 + c) + (r + 1);
+    if (v === null || v === undefined || v === '') return '';
+    if (typeof v === 'number') return `<c r="${ref}" s="1"><v>${v}</v></c>`;
+    if (typeof v === 'string') return str(ref, v, 0);
+    if (v.b !== undefined) return typeof v.b === 'number' ? `<c r="${ref}" s="5"><v>${v.b}</v></c>` : str(ref, v.b, 3);
+    if (v.c !== undefined) return `<c r="${ref}" s="4"><v>${v.c / 100}</v></c>`;
+    const serial = Math.round(Date.UTC(+v.d.slice(0, 4), +v.d.slice(5, 7) - 1, +v.d.slice(8)) / 86400000) + 25569;
+    return `<c r="${ref}" s="2"><v>${serial}</v></c>`;
+  };
+  const files = [
+    ['[Content_Types].xml', `${X}<Types xmlns="${P}content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('')}</Types>`],
+    ['_rels/.rels', `${X}<Relationships xmlns="${P}relationships"><Relationship Id="rId1" Type="${R}/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
+    ['xl/workbook.xml', `${X}<workbook xmlns="${M}" xmlns:r="${R}"><sheets>${sheets.map((s, i) => `<sheet name="${esc(s.name)}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join('')}</sheets></workbook>`],
+    ['xl/_rels/workbook.xml.rels', `${X}<Relationships xmlns="${P}relationships">${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="${R}/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`).join('')}<Relationship Id="rId${sheets.length + 1}" Type="${R}/styles" Target="styles.xml"/></Relationships>`],
+    ['xl/styles.xml', `${X}<styleSheet xmlns="${M}"><numFmts count="1"><numFmt numFmtId="164" formatCode="yyyy\\-mm\\-dd"/></numFmts><fonts count="2"><font><sz val="12"/><name val="Arial"/></font><font><b/><sz val="12"/><name val="Arial"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="6"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="3" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="4" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="3" fontId="1" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`]
+  ];
+  sheets.forEach((s, i) => files.push([`xl/worksheets/sheet${i + 1}.xml`, `${X}<worksheet xmlns="${M}"><sheetViews><sheetView rightToLeft="1" workbookViewId="0"/></sheetViews><cols>${s.widths.map((w, c) => `<col min="${c + 1}" max="${c + 1}" width="${w}" customWidth="1"/>`).join('')}</cols><sheetData>${s.rows.map((r, y) => `<row r="${y + 1}">${r.map((v, x) => cell(v, y, x)).join('')}</row>`).join('')}</sheetData></worksheet>`]));
+  return zip(files);
+}
+/* 🔹 نهاية المقطع: buildXlsx */
+
+/* 🔹 الوظيفة: ترتيب البنود كشجرة: الجذور ثم فروعها حسب ترتيب المستخدم.
+   🔹 الاستخدام: treeOf(nodes, 'exp') = [{node, kids:[...]}]
+   🔹 الجزء الذي يستخدمه: كل الشاشات والتصدير. */
+function treeOf(nodes, kind) {
+  const by = (a, b) => a.order - b.order;
+  return nodes.filter(n => n.kind === kind && !n.parent).sort(by).map(node => ({ node, kids: nodes.filter(k => k.parent === node.id).sort(by) }));
+}
+/* 🔹 نهاية المقطع: treeOf */
+
+/* 🔹 الوظيفة: تجهيز ورقتي التصدير (الملخص والعمليات) لشهر أو سنة.
+   🔹 الاستخدام: buildXlsx(exportSheets(tx, nodes, '2027-01'))
+   🔹 الجزء الذي يستخدمه: زر «تصدير». */
+function exportSheets(tx, nodes, prefix) {
+  const t = totals(tx, nodes, prefix), get = n => t.sum.get(n.id) || 0;
+  const map = new Map(nodes.map(n => [n.id, n]));
+  const sum = [[{ b: 'قاصة' }, { b: prefix.length === 7 ? monthName(prefix) : prefix }], []];
+  if (prefix.length === 4) {
+    sum.push(['الشهر', 'الواردات', 'المصروفات', 'الصافي'].map(b => ({ b })));
+    MONTHS.forEach((m, i) => { const r = totals(tx, nodes, prefix + '-' + String(i + 1).padStart(2, '0')); sum.push([m, r.inc, r.exp, r.net]); });
+    sum.push([{ b: 'المجموع' }, { b: t.inc }, { b: t.exp }, { b: t.net }], []);
+  }
+  sum.push([{ b: 'الواردات' }, { b: t.inc }]);
+  for (const { node } of treeOf(nodes, 'inc')) if (get(node)) sum.push(['    ' + node.name, get(node)]);
+  sum.push([], [{ b: 'المصروفات' }, { b: t.exp }]);
+  for (const { node, kids } of treeOf(nodes, 'exp')) {
+    if (!get(node)) continue;
+    sum.push([{ b: node.name }, { b: get(node) }]);
+    if (kids.length && t.own.get(node.id)) sum.push(['    بدون فرع', t.own.get(node.id)]);
+    for (const k of kids) if (get(k)) sum.push(['    ' + k.name, get(k)]);
+  }
+  sum.push([], [{ b: 'الصافي' }, { b: t.net }]);
+  const ops = [['التاريخ', 'النوع', 'الجذر', 'الفرع', 'المبلغ', 'دولار', 'سعر الصرف', 'ملاحظة'].map(b => ({ b }))];
+  for (const x of tx.filter(x => x.date.startsWith(prefix)).sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : a.ts - b.ts)) {
+    const n = map.get(x.node), p = n.parent ? map.get(n.parent) : n;
+    ops.push([{ d: x.date }, x.kind === 'inc' ? 'وارد' : 'مصروف', p.name, n.parent ? n.name : '', x.amount, x.usd ? { c: x.usd } : '', x.rate || '', x.note]);
+  }
+  return [{ name: 'الملخص', widths: [26, 18, 18, 18], rows: sum }, { name: 'العمليات', widths: [14, 10, 20, 20, 16, 12, 12, 32], rows: ops }];
+}
+/* 🔹 نهاية المقطع: exportSheets */
+/* قاصة: الواجهة والتخزين المحلي. كل نص يكتبه المستخدم يُعرض بـ textContent فقط. */
+const ICONS = {
+  rec: 'M12 7.5v9M7.5 12h9M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z', log: 'M5 4h14v16H5zM8 9h8M8 13h8M8 17h5',
+  month: 'M4 6h16v14H4zM4 10h16M8 4v4M16 4v4', year: 'M4 20h16M7 20v-6M12 20V6M17 20v-10', menu: 'M4 7h16M4 12h16M4 17h16'
+};
+const TABS = [['rec', 'تسجيل'], ['log', 'السجل'], ['month', 'الشهر'], ['year', 'السنة'], ['menu', 'القائمة']];
+const DEFAULTS = { thousands: true, theme: 'auto', lastRate: 0, lastBackup: 0, firstUse: 0, snooze: 0, welcomed: false };
+const S = { tab: 'rec', nodes: [], tx: [], set: { ...DEFAULTS }, ym: dayStr().slice(0, 7), year: dayStr().slice(0, 4), monthMode: 'sum', yearMode: 'months', open: new Set(), log: { q: '', kind: '', node: '', prefix: '', max: 150 }, treeKind: 'exp', db: null, memory: false, waiting: null };
+let R = null;
+
+/* 🔹 الوظيفة: إنشاء عنصر في الصفحة بأمان، دون innerHTML.
+   🔹 الاستخدام: h('button', {class:'btn', onclick: f}, 'نص')
+   🔹 الجزء الذي يستخدمه: كل الواجهة. */
+function h(tag, props, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(props || {})) {
+    if (v === undefined || v === null || v === false) continue;
+    if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+    else if (k === 'value') e.value = v;
+    else if (k === 'width') e.style.width = v;
+    else e.setAttribute(k, v === true ? '' : v);
+  }
+  for (const c of kids.flat(Infinity)) if (c !== null && c !== undefined && c !== false) e.append(c);
+  if (tag === 'button') e.type = 'button';
+  if (tag === 'input' || tag === 'textarea') if (e.type !== 'date' && e.type !== 'file') e.addEventListener('focus', () => setTimeout(() => e.select(), 0));
+  return e;
+}
+/* 🔹 نهاية المقطع: h */
+
+/* 🔹 الوظيفة: عناصر صغيرة متكررة: أيقونة، خط محفور، رقم، زر، مقطع اختيار.
+   🔹 الاستخدام: icon('log')، line()، num(5000,'in',true)، btn('حفظ', f)، seg([['a','نص']], 'a', f)
+   🔹 الجزء الذي يستخدمه: كل الشاشات. */
+function icon(k) {
+  const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true'); p.setAttribute('d', ICONS[k]); s.append(p);
+  return s;
+}
+const line = () => h('div', { class: 'ln' });
+const num = (v, cls, sign) => h('span', { class: 'n ' + (cls || '') }, fmt(v, sign));
+const net = v => num(v, v < 0 ? 'out' : v > 0 ? 'in' : '', true);
+const btn = (t, f, cls = '') => h('button', { class: 'btn ' + cls, onclick: f }, t);
+const big = (v, cls, sign) => h('div', { class: 'big n ' + (cls || '') + (Math.abs(v) >= 1e9 ? ' long' : '') }, fmt(v, sign));
+function seg(items, cur, f) {
+  return h('div', { class: 'sg' }, items.map(([k, t, c]) => h('button', { class: c, 'aria-pressed': String(k === cur), onclick: () => f(k) }, t)));
+}
+/* 🔹 نهاية المقطع: العناصر الصغيرة */
+
+/* 🔹 الوظيفة: فتح قاعدة IndexedDB على الجهاز. إن مُنعت، يعمل التطبيق للمعاينة دون حفظ.
+   🔹 الاستخدام: await openDb()
+   🔹 الجزء الذي يستخدمه: التشغيل. */
+function openDb() {
+  return new Promise(res => {
+    try {
+      const q = indexedDB.open('qasa', 1);
+      q.onupgradeneeded = () => { q.result.createObjectStore('nodes', { keyPath: 'id' }); q.result.createObjectStore('tx', { keyPath: 'id' }); q.result.createObjectStore('meta'); };
+      q.onsuccess = () => { S.db = q.result; S.db.onversionchange = () => S.db.close(); res(); };
+      q.onerror = q.onblocked = () => { S.memory = true; res(); };
+    } catch { S.memory = true; res(); }
+  });
+}
+/* 🔹 نهاية المقطع: openDb */
+
+/* 🔹 الوظيفة: كتابة عدة تغييرات معاً: إما أن تُحفظ كلها أو لا يُحفظ شيء.
+   🔹 الاستخدام: await write([['tx','put',t], ['nodes','delete',id], ['meta','put',v,'settings']])
+   🔹 الجزء الذي يستخدمه: كل عمليات الحفظ والحذف والاستعادة. */
+function write(ops) {
+  if (S.memory) return Promise.resolve();
+  return new Promise((res, rej) => {
+    const t = S.db.transaction(['nodes', 'tx', 'meta'], 'readwrite');
+    t.oncomplete = () => { if (chan) chan.postMessage(1); res(); };
+    t.onerror = t.onabort = () => rej(t.error || new Error('write'));
+    for (const [store, op, ...args] of ops) t.objectStore(store)[op](...args);
+  });
+}
+/* 🔹 نهاية المقطع: write */
+
+/* 🔹 الوظيفة: تنفيذ حفظ، وإبلاغ المستخدم بوضوح إن فشل.
+   🔹 الاستخدام: if (!await save(ops)) return;
+   🔹 الجزء الذي يستخدمه: كل الشاشات. */
+async function save(ops) {
+  try { await write(ops); return true; } catch { toast('تعذر الحفظ، ولم يتغير شيء. أعد المحاولة.'); return false; }
+}
+async function saveSet(patch) {
+  const next = { ...S.set, ...patch };
+  if (await save([['meta', 'put', next, 'settings']])) { S.set = next; return true; }
+  return false;
+}
+/* 🔹 نهاية المقطع: save / saveSet */
+
+/* 🔹 الوظيفة: قراءة كل البيانات من الجهاز إلى الذاكرة.
+   🔹 الاستخدام: await load()
+   🔹 الجزء الذي يستخدمه: التشغيل، والتزامن بين نافذتين. */
+function load() {
+  if (S.memory) return Promise.resolve();
+  return new Promise((res, rej) => {
+    const t = S.db.transaction(['nodes', 'tx', 'meta']);
+    const a = t.objectStore('nodes').getAll(), b = t.objectStore('tx').getAll(), c = t.objectStore('meta').get('settings');
+    t.oncomplete = () => { S.nodes = a.result; S.tx = b.result; S.set = { ...DEFAULTS, ...(c.result || {}) }; res(); };
+    t.onerror = () => rej(t.error);
+  });
+}
+let chan = null;
+try { chan = new BroadcastChannel('qasa'); chan.onmessage = () => load().then(() => { if (!document.getElementById('dim') && S.tab !== 'rec') render(); }); } catch { chan = null; }
+/* 🔹 نهاية المقطع: load */
+
+/* 🔹 الوظيفة: أدوات البنود: البحث بالمعرّف، والاسم الكامل مع الجذر، ومعرّف جديد.
+   🔹 الاستخدام: fullName(node) = 'بيت 1، أخرى'
+   🔹 الجزء الذي يستخدمه: كل الشاشات. */
+const nodeOf = id => S.nodes.find(n => n.id === id);
+const kidsOf = id => S.nodes.filter(n => n.parent === id);
+const fullName = n => n.parent ? nodeOf(n.parent).name + '، ' + n.name : n.name;
+const newId = () => Array.from(crypto.getRandomValues(new Uint8Array(12)), b => b.toString(16).padStart(2, '0')).join('');
+/* 🔹 نهاية المقطع: أدوات البنود */
+
+/* 🔹 الوظيفة: رسالة قصيرة أسفل الشاشة، مع زر اختياري مثل «تراجع».
+   🔹 الاستخدام: toast('حُذفت العملية', 'تراجع', f)
+   🔹 الجزء الذي يستخدمه: كل الشاشات. */
+let toastTimer;
+function toast(text, act, f) {
+  clearTimeout(toastTimer);
+  document.getElementById('toast')?.remove();
+  const e = h('div', { id: 'toast', role: 'status' }, h('span', null, text), act && h('button', { onclick: () => { e.remove(); f(); } }, act));
+  document.body.append(e);
+  toastTimer = setTimeout(() => e.remove(), act ? 8000 : 3200);
+}
+/* 🔹 نهاية المقطع: toast */
+
+/* 🔹 الوظيفة: نافذة سفلية للنماذج والتأكيد.
+   🔹 الاستخدام: const close = sheet('العنوان', el1, el2)
+   🔹 الجزء الذي يستخدمه: التبويبات والنسخ والحدود والتأكيد. */
+function sheet(title, ...kids) {
+  document.getElementById('dim')?.remove();
+  const close = () => dim.remove();
+  const dim = h('div', { id: 'dim', onclick: e => { if (e.target === dim) close(); } }, h('div', { class: 'sheet', role: 'dialog', 'aria-label': title }, h('h1', null, title), kids));
+  document.body.append(dim);
+  return close;
+}
+function ask(title, text, yes, f, danger) {
+  const close = sheet(title, h('p', null, text), h('div', { class: 'row gap' }, btn(yes, () => { close(); f(); }, 'grow ' + (danger ? 'del' : 'pri')), btn('إلغاء', () => close(), 'grow')));
+}
+const field = (label, input) => h('label', { class: 'lb' }, h('span', null, label), input);
+/* 🔹 نهاية المقطع: sheet / ask / field */
+
+/* 🔹 الوظيفة: رسم الشاشة الحالية وشريط التبويب.
+   🔹 الاستخدام: render()، أو go('month') للانتقال
+   🔹 الجزء الذي يستخدمه: كل التطبيق. */
+function render() {
+  document.documentElement.dataset.theme = S.set.theme === 'auto' ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : S.set.theme;
+  document.querySelector('meta[name=theme-color]').content = document.documentElement.dataset.theme === 'dark' ? '#152023' : '#e8eceb';
+  const app = document.getElementById('app'), old = document.getElementById('view');
+  const same = old && old.dataset.tab === S.tab, top = same ? old.scrollTop : 0, up = same ? old.querySelector('.up')?.scrollTop || 0 : 0;
+  if (!S.set.welcomed) { app.replaceChildren(h('main', { id: 'view' }, viewWelcome())); return; }
+  const view = h('main', { id: 'view', class: S.tab === 'rec' ? 'rec' : '', 'data-tab': S.tab }, { rec: viewRec, log: viewLog, month: viewMonth, year: viewYear, menu: viewMenu, tree: viewTree }[S.tab]());
+  const cur = S.tab === 'tree' ? 'menu' : S.tab;
+  app.replaceChildren(view, h('nav', null, TABS.map(([k, t]) => h('button', { 'aria-current': k === cur ? 'page' : null, onclick: () => { if (k === 'log') S.log = { q: '', kind: '', node: '', prefix: '', max: 150 }; if (R?.edit) R = null; go(k); } }, icon(k), t))));
+  view.scrollTop = top;
+  const u = view.querySelector('.up'); if (u) u.scrollTop = up;
+}
+function go(tab) { S.tab = tab; render(); }
+/* 🔹 نهاية المقطع: render / go */
+
+/* 🔹 الوظيفة: شاشة الترحيب: التثبيت، ومكان البيانات، والنسخة الاحتياطية.
+   🔹 الاستخدام: تظهر أول مرة فقط
+   🔹 الجزء الذي يستخدمه: render. */
+const installed = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+function viewWelcome() {
+  const step = (i, t, x) => h('div', { class: 'step' }, h('div', { class: 'num' }, i), h('div', null, h('h2', null, t), h('div', { class: 'mu' }, x)));
+  const start = async () => { if (await saveSet({ welcomed: true, firstUse: Date.now() })) { navigator.storage?.persist?.().catch(() => { }); render(); } };
+  const on = installed();
+  return h('div', null, h('div', { class: 'big gap' }, 'قاصة'), h('p', { class: 'mu gaps' }, 'وارداتك ومصروفاتك، على هاتفك فقط.'), h('div', { class: 'gap' }), line(),
+    step('1', on ? 'التطبيق مثبّت' : 'ثبّت التطبيق أولاً', on ? 'افتحه دائماً من هذه الأيقونة.' : 'من Safari اضغط «مشاركة»، ثم «إضافة إلى الشاشة الرئيسية»، وافتحه من الأيقونة. ما تسجله هنا في المتصفح لا ينتقل إلى التطبيق المثبّت.'), line(),
+    step('2', 'بياناتك هنا فقط', 'لا حساب ولا خادم. لا يصل إلى المصمم أي شيء مما تكتبه.'), line(),
+    step('3', 'احفظ نسخة احتياطية', 'حذف التطبيق أو بياناته يمسح كل شيء. النسخة المشفرة في «الملفات» هي طريق استعادتها.'), line(),
+    h('div', { class: 'gap' }, btn(on ? 'ابدأ' : 'المتابعة في المتصفح', start, 'wide ' + (on ? 'pri' : ''))), h('div', { class: 'gap' }, btn('استعادة نسخة احتياطية', restoreSheet, 'wide')));
+}
+/* 🔹 نهاية المقطع: viewWelcome */
+
+/* 🔹 الوظيفة: تنبيه واحد أعلى الشاشة: وضع المعاينة، أو تحديث، أو تذكير بالنسخة كل 7 أيام.
+   🔹 الاستخدام: banner() داخل أي شاشة
+   🔹 الجزء الذي يستخدمه: التسجيل والشهر والقائمة. */
+function backupDue(now = Date.now()) {
+  return S.tx.length > 0 && now - (S.set.lastBackup || S.set.firstUse) > 7 * 864e5 && now > S.set.snooze;
+}
+function banner() {
+  if (S.memory) return h('div', { class: 'card note warn' }, 'وضع المعاينة: لن يُحفظ ما تكتبه هنا.');
+  if (S.waiting) return h('div', { class: 'card note row' }, 'تتوفر نسخة جديدة', btn('تحديث', applyUpdate, 'pri sm'));
+  if (backupDue()) return h('div', { class: 'card note' }, h('div', null, 'حان وقت النسخة الاحتياطية'), h('div', { class: 'row gaps' }, btn('حفظ نسخة', backupSheet, 'pri sm grow'), btn('لاحقاً', async () => { await saveSet({ snooze: Date.now() + 864e5 }); render(); }, 'sm grow')));
+  return null;
+}
+/* 🔹 نهاية المقطع: banner */
+
+/* 🔹 الوظيفة: بيانات نموذج التسجيل، فارغة أو معبأة من عملية للتعديل.
+   🔹 الاستخدام: R = blank('exp') أو R = fromTx(t)
+   🔹 الجزء الذي يستخدمه: شاشة التسجيل. */
+const blank = (kind, date) => ({ edit: null, kind, str: '', sel: false, usd: false, rate: S.set.lastRate, root: '', kid: '', date: date || dayStr(), note: '' });
+function fromTx(t) {
+  const n = nodeOf(t.node);
+  return { edit: t, kind: t.kind, str: t.usd ? unparseAmount(t.usd, 2) : unparseAmount(t.amount, shiftOf(false)), sel: true, usd: !!t.usd, rate: t.rate || S.set.lastRate, root: n.parent || n.id, kid: n.parent ? n.id : '', date: t.date, note: t.note };
+}
+const shiftOf = usd => usd ? 2 : S.set.thousands ? 3 : 0;
+const amountOf = r => { const v = parseAmount(r.str, shiftOf(r.usd)); return r.usd ? usdToIqd(v, r.rate) : v; };
+/* 🔹 نهاية المقطع: بيانات التسجيل */
+
+/* 🔹 الوظيفة: ضغط زر في لوحة الأرقام. إن كان المبلغ محدداً، يُستبدل كاملاً.
+   🔹 الاستخدام: press('5')، press('.')، press('del')
+   🔹 الجزء الذي يستخدمه: لوحة الأرقام ولوحة المفاتيح. */
+function press(k) {
+  let s = R.str;
+  if (R.sel) { s = ''; R.sel = false; } else if (k === 'del') s = s.slice(0, -1);
+  if (k !== 'del') {
+    if (k === '.') { if (!shiftOf(R.usd) || s.includes('.')) return paintAmount(); s = (s || '0') + '.'; }
+    else s = (s === '0' ? '' : s) + k;
+    const v = parseAmount(s, shiftOf(R.usd));
+    if (Number.isNaN(v) || v > MAX_AMOUNT || (R.usd && usdToIqd(v, R.rate) > MAX_AMOUNT)) return paintAmount();
+  }
+  R.str = s; paintAmount();
+}
+/* 🔹 نهاية المقطع: press */
+
+/* 🔹 الوظيفة: تحديث المبلغ على الشاشة دون إعادة رسم الباقي.
+   🔹 الاستخدام: paintAmount()
+   🔹 الجزء الذي يستخدمه: press وشاشة التسجيل. */
+function paintAmount() {
+  const v = amountOf(R), e = document.getElementById('amt'), sub = document.getElementById('sub');
+  if (!e) return;
+  e.className = 'amt ' + (R.kind === 'exp' ? 'out' : 'in') + (R.sel && R.str ? ' sel' : '');
+  e.replaceChildren(big(R.kind === 'exp' ? -v : v, '', true));
+  sub.textContent = R.usd ? (R.str || '0') + ' دولار بسعر ' + fmt(R.rate) : S.set.thousands ? (R.str ? 'كتبت ' + R.str + '، بالآلاف' : 'الإدخال بالآلاف') : 'دينار';
+}
+/* 🔹 نهاية المقطع: paintAmount */
+
+/* 🔹 الوظيفة: شاشة التسجيل والتعديل: المبلغ، ثم الجذر، ثم الفرع، ثم حفظ.
+   🔹 الاستخدام: go('rec')
+   🔹 الجزء الذي يستخدمه: التبويب الأول، والضغط على عملية في السجل. */
+function viewRec() {
+  if (!R) R = blank('exp');
+  if (!S.nodes.length) return h('div', { class: 'up' }, banner(), h('h1', null, 'ابدأ بالتبويبات'), h('p', { class: 'mu gaps' }, 'أنشئ جذور مصروفاتك وفروعها ومصادر وارداتك، ثم سجّل أول عملية.'), h('div', { class: 'gap' }, btn('إنشاء التبويبات', () => go('tree'), 'pri wide')));
+  const tree = treeOf(S.nodes, R.kind), show = n => !n.hidden || n.id === R.root || n.id === R.kid;
+  const roots = tree.filter(t => show(t.node)), cur = tree.find(t => t.node.id === R.root), kids = cur ? cur.kids.filter(show) : [];
+  const chip = (n, on, f, cls = '') => h('button', { class: 'chip ' + cls, 'aria-pressed': String(on), onclick: f }, n.name);
+  const month = totals(S.tx, S.nodes, dayStr().slice(0, 7));
+  const date = h('input', { type: 'date', value: R.date, 'aria-label': 'التاريخ', onclick: e => { try { e.target.showPicker(); } catch { /* يفتحه النظام */ } }, onchange: e => { if (validDay(e.target.value)) { R.date = e.target.value; render(); } } });
+  setTimeout(paintAmount, 0);
+  return [
+    h('div', { class: 'up' }, R.edit ? h('div', { class: 'row' }, h('h1', null, 'تعديل العملية'), btn('إلغاء', () => { R = null; go('log'); }, 'sm')) : [banner(), h('div', { class: 'row' }, h('span', { class: 'mu' }, 'صافي الشهر'), net(month.net))],
+      h('div', { class: 'gaps' }, line()), h('div', { class: 'gaps' }), seg([['exp', '− مصروف', 'exp'], ['inc', '+ وارد', 'inc']], R.kind, k => { if (k !== R.kind) { R.kind = k; R.root = R.kid = ''; render(); } }),
+      h('div', { class: 'row gaps' }, h('div', null, h('button', { id: 'amt', class: 'amt', 'aria-label': 'المبلغ', onclick: () => { R.sel = true; paintAmount(); } }), h('div', { id: 'sub', class: 'mu' })), h('button', { class: 'chip', onclick: currencySheet }, R.usd ? 'دولار' : 'دينار')),
+      roots.length ? h('div', { class: 'chips' }, roots.map(({ node }) => chip(node, node.id === R.root, () => { R.root = node.id; R.kid = ''; render(); document.querySelector('.up .sub:last-child')?.scrollIntoView({ block: 'nearest' }); }))) : h('div', { class: 'gap' }, btn(R.kind === 'inc' ? 'إضافة مصدر وارد' : 'إضافة جذر', () => { S.treeKind = R.kind; go('tree'); }, 'wide')),
+      kids.length ? h('div', { class: 'chips' }, kids.map(n => chip(n, n.id === R.kid, () => { R.kid = n.id; render(); }, 'sub'))) : null,
+      h('div', { class: 'row gaps' }, h('div', { class: 'chip date ' + (R.date === dayStr() ? '' : 'warn') }, R.date === dayStr() ? 'اليوم' : dayName(R.date), date), h('input', { class: 'fld grow', placeholder: 'ملاحظة', maxlength: 200, value: R.note, 'aria-label': 'ملاحظة', oninput: e => { R.note = e.target.value; } }))),
+    h('div', { class: 'k' }, ['1', '2', '3', '4', '5', '6', '7', '8', '9', '.', '0', 'del'].map(k => h('button', { 'aria-label': k === 'del' ? 'مسح' : k === '.' ? 'فاصلة' : k, onclick: () => press(k) }, k === 'del' ? '⌫' : k))),
+    h('div', { class: 'row gaps' }, R.edit && btn('حذف', () => removeTx(R.edit), 'del'), btn('حفظ', saveRec, 'pri grow'))
+  ];
+}
+/* 🔹 نهاية المقطع: viewRec */
+
+/* 🔹 الوظيفة: اختيار العملة، وكتابة سعر الدولار الواحد يدوياً.
+   🔹 الاستخدام: زر «دينار/دولار» في التسجيل
+   🔹 الجزء الذي يستخدمه: viewRec. */
+function currencySheet() {
+  const rate = h('input', { class: 'fld', inputmode: 'numeric', dir: 'ltr', value: R.rate || '', placeholder: '1500' });
+  const set = usd => { if (usd !== R.usd) R.str = ''; R.usd = usd; close(); render(); };
+  const close = sheet('العملة', field('سعر الدولار الواحد بالدينار', rate), h('div', { class: 'row gap' }, btn('دولار', () => {
+    const v = parseAmount(digits(rate.value), 0);
+    if (!(v > 0 && v <= 10000000)) return toast('اكتب سعر الصرف');
+    if (usdToIqd(parseAmount(R.usd ? R.str : '', 2), v) > MAX_AMOUNT) return toast('المبلغ كبير جداً');
+    R.rate = v; set(true);
+  }, 'pri grow'), btn('دينار', () => set(false), 'grow')));
+}
+const digits = s => s.replace(/[٠-٩]/g, c => c.charCodeAt(0) - 1632).replace(/[,،\s]/g, '');
+/* 🔹 نهاية المقطع: currencySheet */
+
+/* 🔹 الوظيفة: فحص العملية ثم حفظها، والتنبيه عند الاقتراب من الحد. تبقى الشاشة جاهزة للتالية.
+   🔹 الاستخدام: زر «حفظ»
+   🔹 الجزء الذي يستخدمه: viewRec. */
+let saving = false;
+async function saveRec() {
+  if (saving) return;
+  const amount = amountOf(R), root = nodeOf(R.root);
+  if (!(amount > 0)) return toast('اكتب المبلغ');
+  if (!root) return toast(R.kind === 'exp' ? 'اختر الجذر' : 'اختر مصدر الوارد');
+  if (!R.kid && kidsOf(R.root).some(k => !k.hidden) && !(R.edit && R.edit.node === R.root)) return toast('اختر الفرع');
+  const t = { id: R.edit ? R.edit.id : newId(), kind: R.kind, node: R.kid || R.root, amount, date: R.date, note: R.note.trim(), ts: R.edit ? R.edit.ts : Date.now() };
+  if (R.usd) { t.usd = parseAmount(R.str, 2); t.rate = R.rate; }
+  const set = R.usd ? { ...S.set, lastRate: R.rate } : S.set;
+  saving = true;
+  const ok = await save([['tx', 'put', t], ['meta', 'put', set, 'settings']]);
+  saving = false;
+  if (!ok) return;
+  S.set = set;
+  S.tx = S.tx.filter(x => x.id !== t.id).concat(t);
+  const edit = !!R.edit;
+  R = edit ? null : blank(R.kind, R.date);
+  toast(limitWarning(t) || (edit ? 'حُفظ التعديل' : 'حُفظت: ' + fullName(nodeOf(t.node)) + ' ' + fmt(t.amount)));
+  if (edit) go('log'); else render();
+}
+function limitWarning(t) {
+  if (t.kind !== 'exp') return '';
+  const ym = t.date.slice(0, 7), sums = totals(S.tx, S.nodes, ym).sum, n = nodeOf(t.node);
+  for (const x of [n, n.parent && nodeOf(n.parent)]) {
+    if (!x) continue;
+    const lim = limitFor(x, ym), spent = sums.get(x.id) || 0, st = limitState(spent, lim);
+    if (st === 'over') return 'حُفظت. ' + fullName(x) + ' تجاوز الحد بـ ' + fmt(spent - lim);
+    if (st === 'near') return 'حُفظت. ' + fullName(x) + ' اقترب من الحد، بقي ' + fmt(lim - spent);
+  }
+  return '';
+}
+/* 🔹 نهاية المقطع: saveRec / limitWarning */
+
+/* 🔹 الوظيفة: حذف عملية مع إمكانية التراجع 8 ثوانٍ.
+   🔹 الاستخدام: removeTx(t)
+   🔹 الجزء الذي يستخدمه: تعديل العملية. */
+async function removeTx(t) {
+  if (!await save([['tx', 'delete', t.id]])) return;
+  S.tx = S.tx.filter(x => x.id !== t.id); R = null; go('log');
+  toast('حُذفت العملية', 'تراجع', async () => {
+    if (!nodeOf(t.node)) return toast('حُذف بند هذه العملية، فلا يمكن استرجاعها');
+    if (await save([['tx', 'put', t]])) { S.tx = S.tx.filter(x => x.id !== t.id).concat(t); render(); }
+  });
+}
+/* 🔹 نهاية المقطع: removeTx */
+
+/* 🔹 الوظيفة: السجل مرتباً بالأيام، مع بحث وتصفية.
+   🔹 الاستخدام: go('log')، أو openLog(node, '2027-01') لعرض بند محدد
+   🔹 الجزء الذي يستخدمه: التبويب الثاني، والضغط على فرع في الشهر أو السنة. */
+function openLog(node, prefix) { S.log = { q: '', kind: '', node, prefix, max: 150 }; go('log'); }
+function viewLog() {
+  const f = S.log, list = h('div');
+  const paint = () => list.replaceChildren(...logList());
+  const search = h('input', { class: 'fld gap', type: 'search', placeholder: 'بحث في الاسم أو الملاحظة أو المبلغ', value: f.q, 'aria-label': 'بحث', oninput: e => { f.q = e.target.value; f.max = 150; paint(); } });
+  paint();
+  return [h('div', { class: 'row' }, h('h1', null, 'السجل'), btn('تصدير', () => exportSheet(f.prefix || S.ym), 'sm')), search, h('div', { class: 'gaps' }),
+    seg([['', 'الكل'], ['inc', 'وارد'], ['exp', 'مصروف']], f.kind, k => { f.kind = k; if (f.node && k && nodeOf(f.node).kind !== k) f.node = ''; render(); }),
+    f.node || f.prefix ? h('button', { class: 'chip gaps', 'aria-label': 'إلغاء التصفية', onclick: () => { f.node = f.prefix = ''; render(); } }, [f.node && fullName(nodeOf(f.node)), f.prefix && (f.prefix.length === 7 ? monthName(f.prefix) : f.prefix)].filter(Boolean).join('، ') + '  ✕') : null, list];
+}
+function logList() {
+  const f = S.log, q = digits(f.q).toLowerCase() && f.q.trim().toLowerCase(), qn = digits(f.q);
+  const rows = S.tx.filter(t => (!f.kind || t.kind === f.kind) && t.date.startsWith(f.prefix) && (!f.node || t.node === f.node || nodeOf(t.node).parent === f.node)
+    && (!q || fullName(nodeOf(t.node)).toLowerCase().includes(q) || t.note.toLowerCase().includes(q) || (/^\d+$/.test(qn) && String(t.amount).includes(qn))));
+  if (!rows.length) return [h('p', { class: 'mu gap c' }, S.tx.length ? 'لا نتائج' : 'لا عمليات بعد')];
+  rows.sort((a, b) => a.date === b.date ? b.ts - a.ts : a.date < b.date ? 1 : -1);
+  const sums = new Map(), out = [];
+  for (const t of rows) sums.set(t.date, (sums.get(t.date) || 0) + (t.kind === 'inc' ? t.amount : -t.amount));
+  let day = '';
+  for (const t of rows.slice(0, f.max)) {
+    if (t.date !== day) { day = t.date; out.push(h('div', { class: 'row day' }, h('span', { class: 'mu' }, day === dayStr() ? 'اليوم' : dayName(day) + (day.slice(0, 4) === dayStr().slice(0, 4) ? '' : ' ' + day.slice(0, 4))), net(sums.get(day)))); }
+    const sub = [t.usd && unparseAmount(t.usd, 2) + ' دولار بسعر ' + fmt(t.rate), t.note].filter(Boolean).join('، ');
+    out.push(line(), h('button', { class: 'it', onclick: () => { R = fromTx(t); go('rec'); } }, h('span', null, h('div', { class: 't' }, fullName(nodeOf(t.node))), sub && h('div', { class: 'mu' }, sub)), num(t.kind === 'inc' ? t.amount : -t.amount, t.kind === 'inc' ? 'in' : 'out', true)));
+  }
+  if (rows.length > f.max) out.push(h('div', { class: 'gap' }, btn('عرض المزيد', () => { f.max += 300; render(); }, 'wide')));
+  return out;
+}
+/* 🔹 نهاية المقطع: السجل */
+
+/* 🔹 الوظيفة: سهما التنقل بين الأشهر أو السنوات، والوارد والمصروف والصافي.
+   🔹 الاستخدام: pager('كانون الثاني 2027', back, next) و head(t, 'صافي الشهر')
+   🔹 الجزء الذي يستخدمه: الشهر والسنة. */
+function pager(title, back, next) {
+  return h('div', { class: 'row' }, h('button', { class: 'btn sm', 'aria-label': 'السابق', onclick: back }, h('span', { dir: 'ltr' }, '›')), h('h1', null, title), h('button', { class: 'btn sm', 'aria-label': 'التالي', onclick: next }, h('span', { dir: 'ltr' }, '‹')));
+}
+function head(t, label) {
+  return [h('div', { class: 'c gaps' }, h('div', { class: 'mu' }, label), big(t.net, t.net < 0 ? 'out' : t.net > 0 ? 'in' : '', true)), line(),
+    h('div', { class: 'cells' }, h('div', null, h('div', { class: 'mu' }, 'الواردات'), num(t.inc, 'in', true)), h('div', null, h('div', { class: 'mu' }, 'المصروفات'), num(-t.exp, 'out'))), line()];
+}
+/* 🔹 نهاية المقطع: pager / head */
+
+/* 🔹 الوظيفة: قائمة الجذور بمجاميعها، وتفتح الفروع بالضغط، والفرع يفتح عملياته.
+   🔹 الاستخدام: breakdown(totals(...), '2027-01')
+   🔹 الجزء الذي يستخدمه: ملخص الشهر، وبنود السنة. */
+function breakdown(t, prefix) {
+  const out = [], get = n => t.sum.get(n.id) || 0;
+  for (const kind of ['exp', 'inc']) {
+    const tree = treeOf(S.nodes, kind).filter(x => get(x.node) || !x.node.hidden);
+    if (!tree.length) continue;
+    out.push(h('div', { class: 'row gap' }, h('h2', null, kind === 'exp' ? 'المصروفات' : 'الواردات'), num(t[kind])));
+    for (const { node, kids } of tree) {
+      const open = S.open.has(node.id), v = get(node);
+      out.push(line(), h('button', { class: 'it', 'aria-expanded': kids.length ? String(open) : null, onclick: () => { if (!kids.length) return openLog(node.id, prefix); open ? S.open.delete(node.id) : S.open.add(node.id); render(); } }, h('span', { class: 't' }, node.name + (kids.length ? (open ? '  ▴' : '  ▾') : '')), num(v)));
+      if (v) out.push(h('div', { class: 'bar' }, h('b', { width: (v / t[kind] * 100).toFixed(1) + '%' })));
+      if (!open) continue;
+      if (t.own.get(node.id)) out.push(h('div', { class: 'it kid' }, h('span', { class: 't' }, 'بدون فرع'), num(t.own.get(node.id))));
+      for (const k of kids) if (get(k) || !k.hidden) out.push(h('button', { class: 'it kid', onclick: () => openLog(k.id, prefix) }, h('span', { class: 't' }, k.name), num(get(k))));
+    }
+  }
+  return out;
+}
+/* 🔹 نهاية المقطع: breakdown */
+
+/* 🔹 الوظيفة: شاشة الشهر بتبويبي الملخص والموازنة. كل شهر مستقل دون ترحيل.
+   🔹 الاستخدام: go('month')
+   🔹 الجزء الذي يستخدمه: التبويب الثالث. */
+function viewMonth() {
+  const t = totals(S.tx, S.nodes, S.ym), move = by => () => { S.ym = shiftMonth(S.ym, by); render(); };
+  return [banner(), pager(monthName(S.ym), move(-1), move(1)), h('div', { class: 'gaps' }), seg([['sum', 'الملخص'], ['plan', 'الموازنة']], S.monthMode, m => { S.monthMode = m; render(); }),
+    S.monthMode === 'sum' ? [head(t, 'صافي الشهر'), breakdown(t, S.ym)] : planList(t)];
+}
+/* 🔹 نهاية المقطع: viewMonth */
+
+/* 🔹 الوظيفة: الموازنة: المخطط والمصروف والمتبقي لكل بند، والضغط يعدّل الحد.
+   🔹 الاستخدام: planList(totals)
+   🔹 الجزء الذي يستخدمه: viewMonth. */
+function planList(t) {
+  const out = [h('p', { class: 'mu gaps' }, 'اضغط على بند لوضع حد شهري له. الحد اختياري.')];
+  const row = (n, kid) => {
+    const lim = limitFor(n, S.ym), v = t.sum.get(n.id) || 0, st = limitState(v, lim), cls = { near: 'warn', over: 'out' }[st] || '';
+    out.push(h('button', { class: 'it' + (kid ? ' kid' : ''), onclick: () => limitSheet(n) }, h('span', null, h('div', { class: 't' }, n.name), h('div', { class: 'mu' }, lim ? [num(v), ' من ', num(lim)] : 'بلا حد'), cls && h('div', { class: 'mu ' + cls }, st === 'near' ? 'اقترب من الحد' : 'تجاوز الحد')),
+      lim ? h('span', null, h('span', { class: 'mu' }, v > lim ? 'زيادة ' : 'بقي '), num(Math.abs(lim - v), cls)) : num(v)));
+    if (lim) out.push(h('div', { class: 'bar ' + st }, h('b', { width: Math.min(100, v / lim * 100).toFixed(1) + '%' })));
+  };
+  const tree = treeOf(S.nodes, 'exp');
+  if (!tree.length) return [h('p', { class: 'mu gap' }, 'أنشئ التبويبات أولاً من القائمة.')];
+  for (const { node, kids } of tree) {
+    if (node.hidden && !t.sum.get(node.id)) continue;
+    out.push(line()); row(node);
+    for (const k of kids) if (!k.hidden || t.sum.get(k.id)) row(k, true);
+  }
+  return out;
+}
+function limitSheet(n) {
+  const cur = limitFor(n, S.ym), sh = shiftOf(false);
+  const inp = h('input', { class: 'fld', inputmode: 'decimal', dir: 'ltr', value: cur ? unparseAmount(cur, sh) : '', placeholder: '0' });
+  const put = async v => {
+    if (Number.isNaN(v) || v > MAX_AMOUNT) return toast('المبلغ غير صحيح');
+    const next = withLimit(n, S.ym, v);
+    if (await save([['nodes', 'put', next]])) { S.nodes = S.nodes.map(x => x.id === n.id ? next : x); close(); render(); }
+  };
+  const close = sheet('حد ' + fullName(n), field(sh ? 'الحد الشهري بالآلاف (500 تعني 500,000)' : 'الحد الشهري', inp), h('p', { class: 'mu' }, 'يسري من ' + monthName(S.ym) + '، ولا يغيّر الأشهر السابقة.'),
+    h('div', { class: 'row gap' }, btn('حفظ', () => { const s = digits(inp.value).replace('٫', '.'); put(s && !/^\d*\.?\d*$/.test(s) ? NaN : parseAmount(s, sh)); }, 'pri grow'), cur ? btn('إزالة الحد', () => put(0), 'del grow') : btn('إلغاء', () => close(), 'grow')));
+}
+/* 🔹 نهاية المقطع: الموازنة */
+
+/* 🔹 الوظيفة: شاشة السنة: جدول الأشهر الـ12 ومجموعها، أو مجاميع البنود طوال السنة.
+   🔹 الاستخدام: go('year')
+   🔹 الجزء الذي يستخدمه: التبويب الرابع. */
+function viewYear() {
+  const t = totals(S.tx, S.nodes, S.year), move = by => () => { S.year = String(+S.year + by); render(); };
+  const top = [pager(S.year, move(-1), move(1)), h('div', { class: 'gaps' }), seg([['months', 'الأشهر'], ['items', 'البنود']], S.yearMode, m => { S.yearMode = m; render(); }), head(t, 'صافي السنة')];
+  if (S.yearMode === 'items') return [...top, breakdown(t, S.year)];
+  const rows = MONTHS.map((m, i) => {
+    const ym = S.year + '-' + String(i + 1).padStart(2, '0'), r = totals(S.tx, S.nodes, ym);
+    return [line(), h('button', { class: 'yr' + (r.count ? '' : ' mu'), onclick: () => { S.ym = ym; S.monthMode = 'sum'; go('month'); } }, h('span', null, m), num(r.inc), num(r.exp), net(r.net))];
+  });
+  return [...top, h('div', { class: 'yr hd gaps' }, ['الشهر', 'الواردات', 'المصروفات', 'الصافي'].map(x => h('span', null, x))), rows, line(), h('div', { class: 'yr' }, h('h2', null, 'المجموع'), num(t.inc), num(t.exp), net(t.net))];
+}
+/* 🔹 نهاية المقطع: viewYear */
+
+/* 🔹 الوظيفة: القائمة: التبويبات، النسخ، التصدير، الإعدادات، التحديث، التوقيع.
+   🔹 الاستخدام: go('menu')
+   🔹 الجزء الذي يستخدمه: التبويب الخامس. */
+function viewMenu() {
+  const item = (t, s, f) => [h('button', { class: 'it', onclick: f }, h('span', { class: 't' }, t), h('span', { class: 'mu' }, s || '›')), line()];
+  const days = S.set.lastBackup ? Math.floor((Date.now() - S.set.lastBackup) / 864e5) : -1;
+  const theme = { auto: 'تلقائي', light: 'فاتح', dark: 'داكن' };
+  return [h('h1', null, 'القائمة'), h('div', { class: 'gap' }), S.memory ? banner() : null,
+    h('div', { class: 'card' }, h('div', { class: 'row' }, h('h2', null, 'النسخة الاحتياطية'), h('span', { class: 'mu ' + (days < 0 || days > 7 ? 'warn' : '') }, days < 0 ? 'لا توجد نسخة بعد' : days === 0 ? 'آخر نسخة اليوم' : 'آخر نسخة قبل ' + days + ' يوم')), h('div', { class: 'row gap' }, btn('حفظ نسخة', backupSheet, 'pri grow'), btn('استعادة', restoreSheet, 'grow'))),
+    h('div', { class: 'gaps' }), item('التبويبات', '', () => go('tree')), item('حدود الموازنة', '', () => { S.monthMode = 'plan'; go('month'); }), item('تصدير إلى Excel', '', () => exportSheet(S.ym)),
+    item('الإدخال بالآلاف', S.set.thousands ? 'مفعّل' : 'متوقف', async () => { await saveSet({ thousands: !S.set.thousands }); R = null; render(); }),
+    item('المظهر', theme[S.set.theme], async () => { await saveSet({ theme: { auto: 'light', light: 'dark', dark: 'auto' }[S.set.theme] }); render(); }),
+    item('حذف كل البيانات', '', wipeSheet),
+    h('div', { class: 'row gaps' }, h('div', null, h('div', { class: 't' }, 'الإصدار ', h('span', { class: 'n' }, APP_VERSION)), h('div', { class: 'mu' }, S.waiting ? 'تتوفر نسخة جديدة' : 'يعمل دون إنترنت')), btn('تحديث', applyUpdate, S.waiting ? 'pri' : '')),
+    h('div', { class: 'sig' }, 'Eng.Harith Albayati')];
+}
+/* 🔹 نهاية المقطع: viewMenu */
+
+/* 🔹 الوظيفة: شاشة التبويبات: الجذور وفروعها، ومصادر الوارد.
+   🔹 الاستخدام: go('tree')
+   🔹 الجزء الذي يستخدمه: القائمة، وأول استخدام. */
+function viewTree() {
+  const k = S.treeKind, exp = k === 'exp', out = [];
+  const row = (n, kid) => h('button', { class: 'it' + (kid ? ' kid' : '') + (n.hidden ? ' off' : ''), onclick: () => nodeSheet(n) }, h('span', { class: 't' }, n.name + (n.hidden ? ' (مخفي)' : '')), h('span', { class: 'mu' }, 'تعديل'));
+  for (const { node, kids } of treeOf(S.nodes, k)) out.push(line(), row(node), kids.map(x => row(x, true)), exp && h('button', { class: 'it kid', onclick: () => addSheet(node) }, h('span', { class: 'mu' }, '+ إضافة فروع')));
+  return [h('div', { class: 'row' }, h('h1', null, 'التبويبات'), btn('تم', () => go(S.tx.length ? 'menu' : 'rec'), 'sm pri')), h('div', { class: 'gap' }), seg([['exp', 'المصروفات'], ['inc', 'الواردات']], k, x => { S.treeKind = x; render(); }),
+    h('div', { class: 'row gap' }, btn(exp ? '+ جذر' : '+ مصدر وارد', () => addSheet(null), 'grow pri'), exp && btn('لصق قائمة', pasteSheet, 'grow')), h('div', { class: 'gap' }), out.length ? out : h('p', { class: 'mu c' }, exp ? 'مثال: جذر «سيارة» وتحته «وقود» و«أخرى».' : 'مثال: راتب، حوافز، أخرى.')];
+}
+/* 🔹 نهاية المقطع: viewTree */
+
+/* 🔹 الوظيفة: إضافة بنود دفعة واحدة، وتجاهل المكرر تحت الجذر نفسه.
+   🔹 الاستخدام: await addNodes('exp', [{name:'سيارة', kids:['وقود']}])، أو مع parentId لإضافة فروع
+   🔹 الجزء الذي يستخدمه: addSheet و pasteSheet. */
+async function addNodes(kind, tree, parentId = null) {
+  const add = [];
+  const all = () => S.nodes.concat(add);
+  const put = (name, parent) => {
+    const sib = all().filter(n => n.kind === kind && n.parent === parent), old = sib.find(n => n.name === name);
+    if (old) return old;
+    const n = { id: newId(), kind, parent, name, order: sib.reduce((m, x) => Math.max(m, x.order), -1) + 1, hidden: false, limits: [] };
+    add.push(n); return n;
+  };
+  for (const r of tree) { const n = put(r.name, parentId); if (!parentId && kind === 'exp') for (const k of r.kids) put(k, n.id); }
+  if (!add.length) { toast('لا يوجد اسم جديد لإضافته'); return false; }
+  if (!await save(add.map(n => ['nodes', 'put', n]))) return false;
+  S.nodes = S.nodes.concat(add); render(); toast('أُضيف ' + add.length);
+  return true;
+}
+function addSheet(parent) {
+  const inp = h('textarea', { class: 'fld', rows: 4, placeholder: 'كل اسم في سطر' });
+  const close = sheet(parent ? 'فروع ' + parent.name : S.treeKind === 'exp' ? 'جذور جديدة' : 'مصادر وارد جديدة', field('يمكنك كتابة عدة أسماء، كل اسم في سطر', inp),
+    h('div', { class: 'row gap' }, btn('إضافة', async () => { const names = inp.value.split('\n').map(x => cleanName(x)).filter(Boolean); if (!names.length) return toast('اكتب اسماً'); if (await addNodes(S.treeKind, names.map(name => ({ name, kids: [] })), parent ? parent.id : null)) close(); }, 'pri grow'), btn('إلغاء', () => close(), 'grow')));
+  inp.focus();
+}
+function pasteSheet() {
+  const inp = h('textarea', { class: 'fld', rows: 10, placeholder: 'سيارة\n- وقود\n- أخرى' });
+  const close = sheet('لصق قائمة', field('السطر العادي جذر، والسطر الذي يبدأ بشرطة فرع تحته', inp), h('div', { class: 'row gap' }, btn('إضافة', async () => { const t = parseTree(inp.value); if (!t.length) return toast('القائمة فارغة'); if (await addNodes('exp', t)) close(); }, 'pri grow'), btn('إلغاء', () => close(), 'grow')));
+}
+/* 🔹 نهاية المقطع: إضافة البنود */
+
+/* 🔹 الوظيفة: تعديل بند: الاسم، ونقل الفرع، والترتيب، والإخفاء، والحذف. البند الذي فيه عمليات يُخفى ولا يُحذف.
+   🔹 الاستخدام: nodeSheet(node)
+   🔹 الجزء الذي يستخدمه: viewTree. */
+function nodeSheet(n) {
+  const sibs = p => S.nodes.filter(x => x.kind === n.kind && x.parent === p).sort((a, b) => a.order - b.order);
+  const name = h('input', { class: 'fld', value: n.name, maxlength: 40 });
+  const sel = n.parent && h('select', { class: 'fld' }, treeOf(S.nodes, 'exp').map(({ node }) => h('option', { value: node.id, selected: node.id === n.parent }, node.name)));
+  const ids = [n.id, ...kidsOf(n.id).map(k => k.id)], used = S.tx.some(t => ids.includes(t.node));
+  const apply = async list => { if (!await save(list.map(x => ['nodes', 'put', x]))) return false; const m = new Map(list.map(x => [x.id, x])); S.nodes = S.nodes.map(x => m.get(x.id) || x); render(); return true; };
+  const ok = async () => {
+    const nm = cleanName(name.value), parent = sel ? sel.value : n.parent;
+    if (!nm) return toast('اكتب الاسم');
+    if (sibs(parent).some(x => x.id !== n.id && x.name === nm)) return toast('الاسم موجود هنا');
+    const order = parent === n.parent ? n.order : sibs(parent).reduce((m, x) => Math.max(m, x.order), -1) + 1;
+    if (await apply([{ ...nodeOf(n.id), name: nm, parent, order }])) close();
+  };
+  const move = by => async () => {
+    const l = sibs(n.parent), i = l.findIndex(x => x.id === n.id), j = i + by;
+    if (j < 0 || j >= l.length) return;
+    [l[i], l[j]] = [l[j], l[i]];
+    await apply(l.map((x, order) => ({ ...x, order })));
+  };
+  const hide = async () => { if (await apply([{ ...nodeOf(n.id), hidden: !n.hidden }])) close(); };
+  const del = () => ask('حذف ' + n.name + '؟', kidsOf(n.id).length ? 'سيُحذف الجذر وكل فروعه. لا توجد عمليات مسجلة تحته.' : 'لا توجد عمليات مسجلة تحته.', 'حذف', async () => {
+    if (S.tx.some(t => ids.includes(t.node))) return toast('سُجلت عمليات تحته، فلا يمكن حذفه');
+    if (await save(ids.map(id => ['nodes', 'delete', id]))) { S.nodes = S.nodes.filter(x => !ids.includes(x.id)); if (R && ids.includes(R.root)) R = null; else if (R && ids.includes(R.kid)) R.kid = ''; render(); }
+  }, true);
+  const close = sheet(n.parent ? 'تعديل فرع' : n.kind === 'exp' ? 'تعديل جذر' : 'تعديل مصدر', field('الاسم', name), sel && field('تحت الجذر', sel),
+    h('div', { class: 'row gap' }, btn('حفظ', ok, 'pri grow'), btn('إلغاء', () => close(), 'grow')), h('div', { class: 'row gap' }, btn('▴ أعلى', move(-1), 'grow'), btn('▾ أسفل', move(1), 'grow')),
+    h('div', { class: 'row gap' }, btn(n.hidden ? 'إظهار' : 'إخفاء', hide, 'grow'), !used && btn('حذف', del, 'del grow')), used && h('p', { class: 'mu' }, 'فيه عمليات مسجلة، لذلك يُخفى من التسجيل ويبقى في التقارير، ولا يُحذف.'));
+}
+/* 🔹 نهاية المقطع: nodeSheet */
+
+/* 🔹 الوظيفة: تسليم ملف عبر قائمة المشاركة في الآيفون، أو بالتنزيل إن لم تتوفر.
+   🔹 الاستخدام: fileSheet('العنوان', name, data, type, onDone)
+   🔹 الجزء الذي يستخدمه: النسخ الاحتياطي والتصدير. */
+function fileSheet(title, name, data, type, text, onDone) {
+  const file = new File([data], name, { type });
+  const go = async () => {
+    try {
+      if (navigator.canShare?.({ files: [file] }) && /iP(hone|ad|od)|Macintosh|Android/.test(navigator.userAgent)) await navigator.share({ files: [file] });
+      else { const a = h('a', { href: URL.createObjectURL(file), download: name }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); }
+    } catch (e) { return toast(e.name === 'AbortError' ? 'أُلغي الحفظ' : 'تعذر فتح المشاركة'); }
+    close(); if (onDone) await onDone();
+  };
+  const close = sheet(title, h('p', null, text), h('p', { class: 'mu' }, h('span', { class: 'n' }, name)), h('div', { class: 'row gap' }, btn('حفظ في الملفات أو مشاركة', go, 'pri grow'), btn('إلغاء', () => close())));
+}
+/* 🔹 نهاية المقطع: fileSheet */
+
+/* 🔹 الوظيفة: إنشاء نسخة احتياطية مشفرة بكلمة مرور لا تُحفظ في أي مكان.
+   🔹 الاستخدام: backupSheet()
+   🔹 الجزء الذي يستخدمه: القائمة والتذكير. */
+function backupSheet() {
+  const pw = () => h('input', { class: 'fld', type: 'password', autocomplete: 'new-password' }), a = pw(), b = pw();
+  const go = btn('إنشاء النسخة', async () => {
+    if (a.value.length < 10) return toast('اكتب 10 أحرف على الأقل');
+    if (a.value !== b.value) return toast('الكلمتان غير متطابقتين');
+    go.disabled = true; go.textContent = 'جارٍ التشفير…';
+    try {
+      const { thousands, theme, lastRate } = S.set;
+      const text = await encryptBackup({ nodes: S.nodes, tx: S.tx, settings: { thousands, theme, lastRate } }, a.value);
+      a.value = b.value = '';
+      fileSheet('النسخة جاهزة', 'qasa-backup-' + dayStr() + '.json', text, 'application/json', 'اختر «حفظ في الملفات».', async () => { await saveSet({ lastBackup: Date.now(), snooze: 0 }); render(); toast('سُلّمت النسخة. تأكد أنها في «الملفات»'); });
+    } catch { go.disabled = false; go.textContent = 'إنشاء النسخة'; toast('تعذر التشفير'); }
+  }, 'pri grow');
+  const close = sheet('نسخة احتياطية', field('كلمة مرور النسخة (10 أحرف على الأقل)', a), field('أعد كتابتها', b), h('p', { class: 'warn' }, 'إن نسيت الكلمة فلن يستطيع أحد فتح النسخة.'), h('div', { class: 'row gap' }, go, btn('إلغاء', () => close())));
+}
+/* 🔹 نهاية المقطع: backupSheet */
+
+/* 🔹 الوظيفة: استعادة نسخة: اختيار الملف، ثم الكلمة، ثم عرض محتواها قبل الاستبدال.
+   🔹 الاستخدام: restoreSheet()
+   🔹 الجزء الذي يستخدمه: القائمة والترحيب. */
+function restoreSheet() {
+  const file = h('input', { class: 'fld', type: 'file' }), pw = h('input', { class: 'fld', type: 'password', autocomplete: 'off' });
+  const go = btn('فتح النسخة', async () => {
+    if (!file.files[0]) return toast('اختر ملف النسخة');
+    if (file.files[0].size > 60e6) return toast('الملف ليس نسخة من قاصة');
+    go.disabled = true; go.textContent = 'جارٍ الفتح…';
+    try {
+      const d = await decryptBackup(await file.files[0].text(), pw.value);
+      const last = d.tx.reduce((m, t) => t.date > m ? t.date : m, '');
+      ask('استعادة النسخة؟', 'فيها ' + fmt(d.tx.length) + ' عملية' + (last ? '، آخرها ' + dayName(last) + ' ' + last.slice(0, 4) : '') + '. ستحل محل البيانات الحالية (' + fmt(S.tx.length) + ' عملية).', 'استعادة', async () => {
+        const set = { ...S.set, ...d.settings, welcomed: true, firstUse: S.set.firstUse || Date.now() };
+        if (!await save([['nodes', 'clear'], ['tx', 'clear'], ...d.nodes.map(n => ['nodes', 'put', n]), ...d.tx.map(t => ['tx', 'put', t]), ['meta', 'put', set, 'settings']])) return;
+        S.nodes = d.nodes; S.tx = d.tx; S.set = set; S.open.clear(); S.log = { q: '', kind: '', node: '', prefix: '', max: 150 }; R = null; go2(); toast('تمت الاستعادة');
+      });
+    } catch (e) { go.disabled = false; go.textContent = 'فتح النسخة'; toast(e.message === 'password' ? 'كلمة المرور خاطئة، أو الملف تالف' : 'الملف ليس نسخة صالحة من قاصة'); }
+  }, 'pri grow');
+  const go2 = () => { S.tab = 'month'; render(); };
+  const close = sheet('استعادة نسخة', field('ملف النسخة', file), field('كلمة مرور النسخة', pw), h('div', { class: 'row gap' }, go, btn('إلغاء', () => close())));
+}
+/* 🔹 نهاية المقطع: restoreSheet */
+
+/* 🔹 الوظيفة: تصدير شهر أو سنة إلى Excel (الملخص والعمليات).
+   🔹 الاستخدام: exportSheet('2027-01')
+   🔹 الجزء الذي يستخدمه: السجل والقائمة. */
+function exportSheet(prefix) {
+  const ym = prefix.length === 7 ? prefix : S.ym, y = prefix.slice(0, 4);
+  const make = p => () => fileSheet('الملف جاهز', 'qasa-' + p + '.xlsx', buildXlsx(exportSheets(S.tx, S.nodes, p)), 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'ملف Excel غير مشفر، ويقرؤه كل من يصل إليه.');
+  const close = sheet('تصدير إلى Excel', h('div', { class: 'row gap' }, btn(monthName(ym), make(ym), 'grow'), btn('سنة ' + y, make(y), 'grow')), h('div', { class: 'gap' }, btn('إلغاء', () => close(), 'wide')));
+}
+/* 🔹 نهاية المقطع: exportSheet */
+
+/* 🔹 الوظيفة: حذف كل شيء بعد كتابة كلمة «حذف».
+   🔹 الاستخدام: wipeSheet()
+   🔹 الجزء الذي يستخدمه: القائمة، مثلاً بعد انتهاء التجربة. */
+function wipeSheet() {
+  const inp = h('input', { class: 'fld', placeholder: 'حذف' });
+  const wipe = keep => async () => {
+    if (inp.value.trim() !== 'حذف') return toast('اكتب كلمة: حذف');
+    if (!await save([['tx', 'clear'], ...(keep ? [] : [['nodes', 'clear']])])) return;
+    S.tx = []; if (!keep) S.nodes = []; R = null; S.open.clear(); close(); render(); toast('تم الحذف');
+  };
+  const close = sheet('حذف البيانات', h('p', null, 'الحذف نهائي ولا يمكن التراجع عنه. احفظ نسخة احتياطية أولاً إن كنت تحتاجها.'), field('اكتب كلمة «حذف» للتأكيد', inp), h('div', { class: 'gap' }, btn('حذف العمليات فقط، مع إبقاء التبويبات', wipe(true), 'del wide')), h('div', { class: 'gap' }, btn('حذف العمليات والتبويبات', wipe(false), 'del wide')), h('div', { class: 'gap' }, btn('إلغاء', () => close(), 'wide')));
+}
+/* 🔹 نهاية المقطع: wipeSheet */
+
+/* 🔹 الوظيفة: العمل دون إنترنت، واكتشاف نسخة جديدة، وتطبيقها بزر «تحديث» دون لمس البيانات.
+   🔹 الاستخدام: startWorker() عند التشغيل، و applyUpdate() من الزر
+   🔹 الجزء الذي يستخدمه: التشغيل والقائمة والتنبيه. */
+let reg = null, wantReload = false;
+async function startWorker() {
+  if (!('serviceWorker' in navigator) || !/^https?:$/.test(location.protocol)) return;
+  try {
+    navigator.serviceWorker.addEventListener('controllerchange', () => { if (wantReload) location.reload(); });
+    reg = await navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' });
+    const found = w => { if (!w) return; const check = () => { if (w.state === 'installed' && navigator.serviceWorker.controller) { S.waiting = w; if (!document.getElementById('dim') && !(R && (R.str || R.note))) render(); } }; w.addEventListener('statechange', check); check(); };
+    found(reg.waiting); reg.addEventListener('updatefound', () => found(reg.installing));
+  } catch { reg = null; }
+}
+async function applyUpdate() {
+  if (S.waiting) { wantReload = true; S.waiting.postMessage('skipWaiting'); return; }
+  if (!reg) return location.reload();
+  toast('جارٍ البحث عن نسخة جديدة');
+  try {
+    await reg.update();
+    const w = reg.installing || reg.waiting;
+    if (!w) return toast('لديك أحدث نسخة: ' + APP_VERSION);
+    await new Promise(r => { const f = () => { if (w.state !== 'installing') r(); }; w.addEventListener('statechange', f); f(); });
+    if (w.state === 'redundant') return toast('لم يكتمل التنزيل. أعد المحاولة بعد دقائق');
+    wantReload = true; w.postMessage('skipWaiting');
+  } catch { toast('تعذر الاتصال. تطبيقك يعمل وبياناتك كما هي'); }
+}
+/* 🔹 نهاية المقطع: التحديث */
+
+/* 🔹 الوظيفة: تشغيل التطبيق، وأحداث النظام: لوحة مفاتيح خارجية، المظهر، العودة إلى التطبيق.
+   🔹 الاستخدام: تعمل تلقائياً عند الفتح
+   🔹 الجزء الذي يستخدمه: كل التطبيق. */
+async function start() {
+  await openDb();
+  try { await load(); } catch { document.getElementById('app').replaceChildren(h('main', { id: 'view' }, h('h1', null, 'تعذرت قراءة البيانات'), h('p', { class: 'gaps' }, 'لم يُحذف شيء. أغلق التطبيق وافتحه من جديد.'))); return; }
+  render(); startWorker();
+  let today = dayStr();
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', render);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) return;
+    reg?.update().catch(() => { });
+    if (dayStr() !== today) { if (R && !R.edit && R.date === today) R.date = dayStr(); if (S.ym === today.slice(0, 7)) { S.ym = dayStr().slice(0, 7); S.year = S.ym.slice(0, 4); } today = dayStr(); if (!document.getElementById('dim')) render(); }
+  });
+  document.addEventListener('keydown', e => {
+    if (S.tab !== 'rec' || !document.getElementById('amt') || document.getElementById('dim') || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+    if (/^[0-9.]$/.test(e.key)) press(e.key); else if (e.key === 'Backspace') press('del');
+  });
+}
+start();
+/* 🔹 نهاية المقطع: start */
+</script>
+</body>
+</html>
