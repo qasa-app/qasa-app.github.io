@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-brXC1/by1zSJdBlASrYUr856xh5ovHW1UOouvBNvctM='; style-src 'sha256-qRYSJ5rrE1s/w9sR1uvC4o/0W6cDts5tA7a2xvYyw9Y='; img-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-420OxVtilF4ZHQzEGh1kqVOt8IGCMjjsHZoDneUUgAo='; style-src 'sha256-x01Mih2S6svUD/Hew5JBPxnyoGGBfVnuxy31IbGtvGo='; img-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex">
@@ -109,6 +109,17 @@ body:has(#dim) #toast{bottom:auto;top:calc(12px + env(safe-area-inset-top))}
 .sec .t,.sec .n{font-weight:600;font-size:17px}.none{padding:14px 0}
 [data-theme=light] .chip{box-shadow:inset 0 0 0 1.3px #9fb0cc}[data-theme=light] .chip[aria-pressed=true]{box-shadow:none}[data-theme=light] .chip.sub[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--ac)}[data-theme=light] .chip.past{box-shadow:inset 0 0 0 2px var(--warn)}
 .boxrow .chip{padding:4px 16px}.days .it.kid{padding-right:48px}.days .it.kid .t{font-weight:400}
+#dim.drop{align-items:flex-start;justify-content:flex-start;padding-inline:18px;background:#03081380}#dim.drop .sheet{width:min(300px,100%);border-radius:18px;padding:4px 14px;background:var(--sf);box-shadow:0 0 0 1px var(--lit),0 18px 44px #000a}#dim.drop h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.drop .boxrow,[data-theme=light] .drop .boxrow,[data-theme=light] .drop .boxrow.cur,.drop .boxrow.cur{box-shadow:none;border-radius:0;padding:0;margin:0}.drop .cur .t{font-weight:600}.tick{color:var(--ac);font-weight:700}.lnk{color:var(--mu);font-size:14px;min-height:48px;padding:0 4px 0 2px}.new{color:var(--ac);font-weight:600;justify-content:flex-start}
+[data-theme=light] #dim.drop .sheet{box-shadow:0 0 0 1px var(--cut),0 18px 44px #0004}
+#flash{position:fixed;z-index:8;left:50%;top:44%;transform:translate(-50%,-50%);width:210px;padding:16px 16px 18px;border-radius:22px;text-align:center;background:var(--sf);box-shadow:0 0 0 2px var(--c),0 20px 60px #000b;pointer-events:none;animation:pop .14s ease-out;--c:var(--mu)}
+#flash.out{--c:var(--out)}#flash.in{--c:var(--in)}#flash .ok{width:46px;height:46px;border-radius:50%;margin:0 auto 6px;background:var(--c);color:var(--sf);font-size:26px;line-height:46px;font-weight:700}#flash .n{font-size:20px;font-weight:600}#flash.gone .n{color:var(--mu);text-decoration:line-through}#flash .nm{overflow-wrap:anywhere;line-height:1.35;margin-top:2px}#flash .warn{margin-top:6px;font-size:14px;line-height:1.4}#flash.out,#flash.in{color:var(--ink)}
+@keyframes pop{from{opacity:0;transform:translate(-50%,-50%) scale(.9)}}@media (prefers-reduced-motion:reduce){#flash{animation:none}}
+.btn.key{background:var(--key);box-shadow:inset 0 0 0 1.3px var(--lit)}[data-theme=light] .btn.key{box-shadow:inset 0 0 0 1.3px #9fb0cc}.opt .btn{min-width:96px;min-height:44px;padding:6px 16px}
+.opt{min-height:64px;padding:8px 0}.opt .t{font-weight:500}.part{display:flex;align-items:center;gap:9px;margin:24px 0 4px;color:var(--ac);font-size:15px}.ver{color:var(--ac)}
+.picks{display:flex;gap:6px;flex:none}.picks button{min-height:44px;min-width:50px;padding:4px 12px;border-radius:12px;font-size:15px;box-shadow:inset 0 0 0 1.3px var(--lit)}[data-theme=light] .picks button{box-shadow:inset 0 0 0 1.3px #9fb0cc}.picks [aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:600;box-shadow:none}
+.upd{display:flex;align-items:center;gap:8px}.upd svg{width:20px;height:20px;margin:0;stroke-width:2}.btn.danger{margin-top:26px;color:var(--out);background:none;box-shadow:inset 0 0 0 1.5px var(--out)}.foot{margin-top:24px;line-height:1.8}
+.sig{display:flex;align-items:center;justify-content:center;gap:12px;margin:18px 0 8px;color:var(--ink);font-size:16px;font-weight:600}.sig img{width:58px;height:58px;border-radius:50%}
 </style>
 </head>
 <body>
@@ -116,7 +127,7 @@ body:has(#dim) #toast{bottom:auto;top:calc(12px + env(safe-area-inset-top))}
 <script>
 'use strict';
 /* قاصة: المنطق الأساسي (حسابات، تشفير، ملفات). لا يلمس الشاشة. */
-const APP_VERSION = 'v4';
+const APP_VERSION = 'v5';
 const KDF_ITERATIONS = 600000; // توصية OWASP لـ PBKDF2-HMAC-SHA256
 const MAX_AMOUNT = 999999999999;
 const MONTHS = ['كانون الثاني', 'شباط', 'آذار', 'نيسان', 'أيار', 'حزيران', 'تموز', 'آب', 'أيلول', 'تشرين الأول', 'تشرين الثاني', 'كانون الأول'];
@@ -479,7 +490,7 @@ function exportSheets(tx, nodes, prefix, box) {
 /* قاصة: الواجهة والتخزين المحلي. كل نص يكتبه المستخدم يُعرض بـ textContent فقط. */
 const ICONS = {
   rec: 'M12 7.5v9M7.5 12h9M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z', log: 'M5 4h14v16H5zM8 9h8M8 13h8M8 17h5', box: 'M4 8l2-4h12l2 4v12H4zM4 8h16M10 12h4',
-  month: 'M4 6h16v14H4zM4 10h16M8 4v4M16 4v4', year: 'M4 20h16M7 20v-6M12 20V6M17 20v-10', menu: 'M4 7h16M4 12h16M4 17h16'
+  month: 'M4 6h16v14H4zM4 10h16M8 4v4M16 4v4', year: 'M4 20h16M7 20v-6M12 20V6M17 20v-10', reload: 'M20 11a8 8 0 1 0-2.3 6.3M20 4v7h-7', menu: 'M4 7h16M4 12h16M4 17h16'
 };
 const TABS = [['rec', 'تسجيل'], ['log', 'السجل'], ['month', 'الشهر'], ['year', 'السنة'], ['menu', 'القائمة']];
 /* لون لكل صندوق: [على الكحلي، على الفاتح]. لا أحمر ولا أخضر لأنهما للمصروف والوارد */
@@ -654,12 +665,25 @@ function toast(text, act, f) {
 }
 /* 🔹 نهاية المقطع: toast */
 
+/* 🔹 الوظيفة: مربع صغير وسط الشاشة لتأكيد الحفظ أو الحذف. يختفي وحده ولا يمنع اللمس تحته.
+   🔹 الاستخدام: flash('تم الحفظ', 'سيارة، وقود', -40000, 'out', 'تنبيه اختياري')
+   🔹 الجزء الذي يستخدمه: حفظ العملية وتعديلها وحذفها. */
+let flashTimer;
+function flash(title, name, amount, cls, warn) {
+  clearTimeout(flashTimer);
+  document.getElementById('flash')?.remove(); document.getElementById('toast')?.remove();
+  const e = h('div', { id: 'flash', class: cls, role: 'status' }, h('div', { class: 'ok' }, '✓'), h('h2', null, title), h('div', { class: 'nm' }, name), num(amount, cls, true), warn && h('div', { class: 'warn' }, warn));
+  document.body.append(e);
+  flashTimer = setTimeout(() => e.remove(), warn ? 2500 : 1000);
+}
+/* 🔹 نهاية المقطع: flash */
+
 /* 🔹 الوظيفة: نافذة سفلية للنماذج والتأكيد.
    🔹 الاستخدام: const close = sheet('العنوان', el1, el2)
    🔹 الجزء الذي يستخدمه: التبويبات والنسخ والحدود والتأكيد. */
 function sheet(title, ...kids) {
   document.getElementById('dim')?.remove();
-  document.getElementById('toast')?.remove();
+  document.getElementById('toast')?.remove(); document.getElementById('flash')?.remove();
   const close = () => dim.remove();
   const dim = h('div', { id: 'dim', onclick: e => { if (e.target === dim) close(); } }, h('div', { class: 'sheet', role: 'dialog', 'aria-label': title }, h('h1', null, title), kids));
   document.body.append(dim);
@@ -701,14 +725,16 @@ function topBar(extra) {
 }
 /* 🔹 نهاية المقطع: topBar */
 
-/* 🔹 الوظيفة: قائمة الصناديق: تبديل، وتعديل، وصندوق جديد.
+/* 🔹 الوظيفة: قائمة الصناديق المنسدلة تحت اسم الصندوق: تبديل، وتعديل، وصندوق جديد. الضغط خارجها يغلقها.
    🔹 الاستخدام: boxesSheet()
    🔹 الجزء الذي يستخدمه: الشريط العلوي والقائمة. */
 function boxesSheet() {
-  const cur = box().id;
-  const close = sheet('الصناديق', h('p', { class: 'mu' }, 'كل صندوق معزول بتبويباته وعملياته وتقاريره.'), h('div', { class: 'gap' }),
-    boxes().map(b => h('div', { class: 'row boxrow' + (b.id === cur ? ' cur' : '') }, h('button', { class: 'it grow', 'aria-pressed': String(b.id === cur), onclick: () => { close(); if (b.id !== cur) useBox(b.id); } }, dot(b), h('span', { class: 't grow' }, b.name), b.id === cur && h('span', { class: 'mu' }, 'مفتوح')), h('button', { class: 'chip', onclick: () => boxSheet(b) }, 'تعديل'))),
-    h('div', { class: 'row gap' }, btn('+ صندوق جديد', () => boxSheet(null), 'pri grow'), btn('إغلاق', () => close(), 'grow')));
+  const cur = box().id, pill = document.querySelector('.pill');
+  if (S.tab !== 'rec') document.getElementById('view').scrollTop = 0;
+  const close = sheet('الصناديق', boxes().map(b => [h('div', { class: 'row boxrow' + (b.id === cur ? ' cur' : '') }, h('button', { class: 'it grow', 'aria-pressed': String(b.id === cur), onclick: () => { close(); if (b.id !== cur) useBox(b.id); } }, dot(b), h('span', { class: 't grow' }, b.name), b.id === cur && h('span', { class: 'tick' }, '✓')), h('button', { class: 'lnk', 'aria-label': 'تعديل ' + b.name, onclick: () => boxSheet(b) }, 'تعديل')), line()]),
+    h('button', { class: 'it new', onclick: () => boxSheet(null) }, '+ صندوق جديد'));
+  const dim = document.getElementById('dim'); dim.className = 'drop';
+  dim.style.setProperty('padding-top', Math.max(8, (pill ? pill.getBoundingClientRect().bottom : 60) + 6) + 'px');
 }
 /* 🔹 نهاية المقطع: boxesSheet */
 
@@ -909,8 +935,8 @@ async function saveRec() {
   if (!ok) return;
   const edit = !!R.edit;
   R = edit ? null : blank(R.kind); // يعود التاريخ إلى اليوم
-  toast(limitWarning(t) || (edit ? 'حُفظ التعديل' : 'حُفظت: ' + fullName(nodeOf(t.node)) + ' ' + fmt(t.amount)));
   if (edit) go('log'); else render();
+  flash(edit ? 'تم حفظ التعديل' : 'تم الحفظ', fullName(nodeOf(t.node)), t.kind === 'inc' ? t.amount : -t.amount, t.kind === 'inc' ? 'in' : 'out', limitWarning(t));
 }
 function limitWarning(t) {
   if (t.kind !== 'exp') return '';
@@ -918,8 +944,8 @@ function limitWarning(t) {
   for (const x of [n, n.parent && nodeOf(n.parent)]) {
     if (!x) continue;
     const lim = limitFor(x, ym), spent = sums.get(x.id) || 0, st = limitState(spent, lim);
-    if (st === 'over') return 'حُفظت. ' + fullName(x) + ' تجاوز الحد بـ ' + fmt(spent - lim);
-    if (st === 'near') return 'حُفظت. ' + fullName(x) + ' اقترب من الحد، بقي ' + fmt(lim - spent);
+    if (st === 'over') return fullName(x) + ' تجاوز الحد بـ ' + fmt(spent - lim);
+    if (st === 'near') return fullName(x) + ' اقترب من الحد، بقي ' + fmt(lim - spent);
   }
   return '';
 }
@@ -931,7 +957,7 @@ function limitWarning(t) {
 function removeTx(t) {
   ask('حذف هذه العملية؟', fullName(nodeOf(t.node)) + '، ' + fmt(t.amount) + ' دينار، ' + dayName(t.date) + '. لا يمكن التراجع بعد الحذف.', 'نعم، احذف', async () => {
     if (!await save([['tx', 'delete', t.id]])) return;
-    R = null; go('log'); toast('حُذفت العملية');
+    const name = fullName(nodeOf(t.node)); R = null; go('log'); flash('تم الحذف', name, t.kind === 'inc' ? t.amount : -t.amount, 'gone');
   }, true);
 }
 /* 🔹 نهاية المقطع: removeTx */
@@ -1132,17 +1158,25 @@ function viewYear() {
    🔹 الاستخدام: go('menu')
    🔹 الجزء الذي يستخدمه: التبويب الخامس. */
 function viewMenu() {
-  const item = (t, s, f) => [h('button', { class: 'it', onclick: f }, h('span', { class: 't' }, t), h('span', { class: 'mu' }, s || '›')), line()];
-  const days = S.set.lastBackup ? Math.floor((Date.now() - S.set.lastBackup) / 864e5) : -1;
-  const theme = { auto: 'تلقائي', light: 'فاتح', dark: 'كحلي' };
-  return [h('h1', null, 'القائمة'), h('div', { class: 'gap' }), S.memory ? banner() : null,
-    h('div', { class: 'card' }, h('div', { class: 'row' }, h('h2', null, 'النسخة الاحتياطية'), h('span', { class: 'mu ' + (days < 0 || days > 7 ? 'warn' : '') }, days < 0 ? 'لا توجد نسخة بعد' : days === 0 ? 'آخر نسخة اليوم' : 'آخر نسخة قبل ' + days + ' يوم')), h('div', { class: 'row gap' }, btn('حفظ نسخة', backupSheet, 'pri grow'), btn('استعادة', restoreSheet, 'grow'))),
-    h('div', { class: 'gaps' }), item('الصناديق', String(boxes().length), boxesSheet), item('التبويبات', '', () => go('tree')), item('حدود الموازنة', '', () => { S.monthMode = 'plan'; go('month'); }), item('تصدير إلى Excel', '', () => exportSheet(S.ym)),
-    item('الإدخال بالآلاف في هذا الصندوق', box().thousands ? 'مفعّل' : 'متوقف', async () => { await save([['boxes', 'put', { ...box(), thousands: !box().thousands }]]); R = null; render(); }),
-    item('المظهر', theme[S.set.theme], async () => { await saveSet({ theme: { auto: 'light', light: 'dark', dark: 'auto' }[S.set.theme] }); render(); }),
-    item('حذف البيانات', '', wipeSheet),
-    h('div', { class: 'row gaps' }, h('div', null, h('div', { class: 't' }, 'الإصدار ', h('span', { class: 'n' }, APP_VERSION)), h('div', { class: 'mu' }, S.waiting ? 'تتوفر نسخة جديدة' : 'يعمل دون إنترنت')), btn('تحديث', applyUpdate, S.waiting ? 'pri' : '')),
-    h('div', { class: 'sig' }, 'Eng.Harith Albayati')];
+  const days = S.set.lastBackup ? Math.floor((Date.now() - S.set.lastBackup) / 864e5) : -1, b = box();
+  const opt = (t, sub, ctl) => [h('div', { class: 'row opt' }, h('div', null, h('div', { class: 't' }, t), sub && h('div', { class: 'mu' }, sub)), ctl), line()];
+  const pick = (items, cur, f, label) => h('div', { class: 'picks', role: 'group', 'aria-label': label }, items.map(([k, t]) => h('button', { 'aria-pressed': String(k === cur), onclick: () => { if (k !== cur) f(k); } }, t)));
+  const small = (t, f, cls = '') => btn(t, f, 'key ' + cls);
+  const offline = !!navigator.serviceWorker?.controller;
+  return [S.memory ? banner() : null,
+    h('div', { class: 'card' }, h('div', { class: 'row' }, h('h2', null, 'النسخة الاحتياطية'), h('span', { class: 'mu ' + (days < 0 || days > 7 ? 'warn' : '') }, days < 0 ? 'لا توجد نسخة بعد' : days === 0 ? 'آخر نسخة اليوم' : 'آخر نسخة قبل ' + days + ' يوم')), h('div', { class: 'row gap' }, btn('حفظ نسخة', backupSheet, 'pri grow'), btn('استعادة', restoreSheet, 'key grow'))),
+    h('h2', { class: 'part' }, dot(b), 'صندوق ' + b.name),
+    opt('التبويبات', 'الجذور والفروع والواردات', small('تعديل', () => go('tree'))),
+    opt('حدود الموازنة', 'حد شهري اختياري لكل بند', small('تعديل', () => { S.monthMode = 'plan'; go('month'); })),
+    opt('الإدخال بالآلاف', b.thousands ? 'تكتب 40 فتُسجَّل 40,000' : 'تكتب المبلغ كاملاً', pick([[true, 'نعم'], [false, 'لا']], b.thousands, async v => { await save([['boxes', 'put', { ...box(), thousands: v }]]); R = null; render(); }, 'الإدخال بالآلاف')),
+    opt('ملف Excel', 'لشهر أو سنة', small('تصدير', () => exportSheet(S.ym))),
+    h('h2', { class: 'part' }, 'التطبيق'),
+    opt('الصناديق', 'العدد: ' + boxes().length, small('إدارة', boxesSheet)),
+    opt('المظهر', '', pick([['dark', 'كحلي'], ['light', 'فاتح'], ['auto', 'تلقائي']], S.set.theme, async v => { await saveSet({ theme: v }); render(); }, 'المظهر')),
+    opt('تحديث التطبيق', h('span', { class: 'ver' }, 'الإصدار ', h('span', { class: 'n' }, APP_VERSION), S.waiting ? '، تتوفر نسخة جديدة' : ''), h('button', { class: 'btn pri upd', onclick: applyUpdate }, icon('reload'), 'تحديث')),
+    btn('حذف بيانات الصندوق', wipeSheet, 'wide danger'),
+    h('p', { class: 'mu c foot' }, 'بياناتك محفوظة على هذا الجهاز', offline && h('br'), offline && 'جاهز للعمل دون إنترنت ✓'),
+    h('div', { class: 'sig' }, h('img', { src: 'logo.svg', alt: '', width: false }), h('span', null, 'Eng.Harith Albayati'))];
 }
 /* 🔹 نهاية المقطع: viewMenu */
 
