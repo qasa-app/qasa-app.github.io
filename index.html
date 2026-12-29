@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Gd0QPbe8WazAryUx7oH2tbz/I/wIfaFBaqhOpvRShwQ='; style-src 'sha256-e5nLhlnjxpYacmOkaq86nqKNfx89TXsF/fxaHZW0C4A='; img-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-BbLAm0pXisEurbIOHH+SB1k3bQrgKjgZ7UTvMKeaBps='; style-src 'sha256-VYDshJPFCNqkV6rP+2JA2HoF9LLIke84cyxiN6kH4H4='; img-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex">
@@ -48,14 +48,19 @@ h1{font-size:20px;font-weight:600}h2{font-size:16px;font-weight:600}
 .sg [aria-pressed=true]{background:var(--ac);color:var(--on);font-weight:600}
 .sg .exp[aria-pressed=true]{background:var(--out)}.sg .inc[aria-pressed=true]{background:var(--in)}
 .chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:8px;margin-top:8px}
-.chip{min-height:44px;border-radius:11px;padding:4px 8px;font-size:15px;line-height:1.25;background:var(--sf);box-shadow:0 0 0 1px var(--cut),inset 0 1px 0 var(--lit);overflow-wrap:anywhere;position:relative;display:flex;align-items:center;justify-content:center;text-align:center}
+.chip{min-height:46px;border-radius:11px;padding:4px 6px;font-size:15.5px;line-height:1.25;background:var(--sf);box-shadow:0 0 0 1px var(--cut),inset 0 1px 0 var(--lit);overflow-wrap:anywhere;position:relative;display:flex;align-items:center;justify-content:center;text-align:center}
 .chip[aria-pressed=true]{background:var(--ac);color:var(--on);font-weight:600;box-shadow:none}
 .chip.sub[aria-pressed=true]{background:var(--sf);color:var(--ac);box-shadow:0 0 0 2px var(--ac)}
 .date input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
-.amt{text-align:right;border-radius:10px;padding:0 4px;min-width:0}
+.money{margin-top:8px;background:var(--sf);border-radius:16px;padding:6px 14px 10px;border:2px solid var(--out)}.money.inc{border-color:var(--in)}
+.money .big{font-size:44px;font-weight:600;text-align:right}.money .big.long{font-size:32px}
+.amt{display:block;width:100%;text-align:right;border-radius:10px}.amt.zero{color:var(--mu)}
+.sg.cur{padding:3px;flex:none}.sg.cur button{min-height:36px;min-width:62px;font-size:15px}
+.btn.exp{background:var(--out);color:var(--on);box-shadow:0 2px 4px #0003}.btn.inc{background:var(--in);color:var(--on);box-shadow:0 2px 4px #0003}
+.dates{gap:7px}.dates .date{font-weight:600;font-size:15.5px}.date.past{box-shadow:0 0 0 2px var(--warn);color:var(--warn)}.arr{width:44px;flex:none;font-size:22px}
 .amt.sel .n{background:color-mix(in srgb,currentColor 18%,transparent);border-radius:8px}
-.k{direction:ltr;display:grid;grid-template-columns:repeat(3,1fr);gap:7px;flex:none;padding-top:8px}
-.k button{height:46px;border-radius:12px;font-size:22px;background:var(--sf);box-shadow:0 0 0 1px var(--cut),inset 0 1px 0 var(--lit),0 2px 3px #0002}
+.k{direction:ltr;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;flex:none;padding-top:8px}
+.k button{height:40px;border-radius:12px;font-size:22px;background:var(--sf);box-shadow:0 0 0 1px var(--cut),inset 0 1px 0 var(--lit),0 2px 3px #0002}
 .fld{width:100%;min-height:46px;border-radius:12px;border:0;padding:9px 13px;background:var(--sf);box-shadow:0 0 0 1px var(--cut),inset 0 1px 0 var(--lit);-webkit-appearance:none;appearance:none}
 .fld::placeholder{color:var(--mu);opacity:1}
 textarea.fld{resize:none}label.lb{display:block;margin-top:12px}label.lb>span{display:block;font-size:14px;color:var(--mu);margin-bottom:4px}
@@ -81,7 +86,10 @@ svg{width:24px;height:24px;display:block;margin:0 auto 1px;fill:none;stroke:curr
 .sig{direction:ltr;text-align:center;margin-top:26px;color:var(--mu);font-size:14px}
 .num{font-size:28px;font-weight:300;color:var(--ac);width:24px;flex:none;line-height:1.2}
 .step{display:flex;gap:14px;padding:14px 0}
-@media (max-height:700px){.k{gap:5px;padding-top:6px}.k button{height:40px}#view.rec{padding-top:8px}nav button{min-height:48px}}
+@media (max-height:700px){.k{gap:5px;padding-top:6px}.k button{height:38px}#view.rec{padding-top:8px}nav button{min-height:48px}}
+body:has(#dim) #toast{bottom:auto;top:calc(12px + env(safe-area-inset-top))}
+.up .gaps{margin-top:6px}.up .chips{margin-top:7px;gap:7px}
+#view.rec{padding-top:6px;padding-bottom:6px}.rec .up{padding-bottom:2px}.rec .row.mu{line-height:1.2}.rec .chip,.rec .fld{min-height:44px}.rec .k button{height:38px}.rec .money{padding:2px 14px 8px}.rec .money .big{line-height:1.12}.rec .sg.cur button{min-height:32px}.rec .sg:not(.cur) button{min-height:38px}
 </style>
 </head>
 <body>
@@ -89,7 +97,7 @@ svg{width:24px;height:24px;display:block;margin:0 auto 1px;fill:none;stroke:curr
 <script>
 'use strict';
 /* قاصة: المنطق الأساسي (حسابات، تشفير، ملفات). لا يلمس الشاشة. */
-const APP_VERSION = 'v1';
+const APP_VERSION = 'v2';
 const KDF_ITERATIONS = 600000; // توصية OWASP لـ PBKDF2-HMAC-SHA256
 const MAX_AMOUNT = 999999999999;
 const MONTHS = ['كانون الثاني', 'شباط', 'آذار', 'نيسان', 'أيار', 'حزيران', 'تموز', 'آب', 'أيلول', 'تشرين الأول', 'تشرين الثاني', 'كانون الأول'];
@@ -574,6 +582,7 @@ function render() {
   const view = h('main', { id: 'view', class: S.tab === 'rec' ? 'rec' : '', 'data-tab': S.tab }, { rec: viewRec, log: viewLog, month: viewMonth, year: viewYear, menu: viewMenu, tree: viewTree }[S.tab]());
   const cur = S.tab === 'tree' ? 'menu' : S.tab;
   app.replaceChildren(view, h('nav', null, TABS.map(([k, t]) => h('button', { 'aria-current': k === cur ? 'page' : null, onclick: () => { if (k === 'log') S.log = { q: '', kind: '', node: '', prefix: '', max: 150 }; if (R?.edit) R = null; go(k); } }, icon(k), t))));
+  if (S.tab === 'rec' && R) paintAmount();
   view.scrollTop = top;
   const u = view.querySelector('.up'); if (u) u.scrollTop = up;
 }
@@ -613,7 +622,7 @@ function banner() {
 /* 🔹 الوظيفة: بيانات نموذج التسجيل، فارغة أو معبأة من عملية للتعديل.
    🔹 الاستخدام: R = blank('exp') أو R = fromTx(t)
    🔹 الجزء الذي يستخدمه: شاشة التسجيل. */
-const blank = (kind, date) => ({ edit: null, kind, str: '', sel: false, usd: false, rate: S.set.lastRate, root: '', kid: '', date: date || dayStr(), note: '' });
+const blank = kind => ({ edit: null, kind, str: '', sel: false, usd: false, rate: S.set.lastRate, root: '', kid: '', date: dayStr(), note: '' });
 function fromTx(t) {
   const n = nodeOf(t.node);
   return { edit: t, kind: t.kind, str: t.usd ? unparseAmount(t.usd, 2) : unparseAmount(t.amount, shiftOf(false)), sel: true, usd: !!t.usd, rate: t.rate || S.set.lastRate, root: n.parent || n.id, kid: n.parent ? n.id : '', date: t.date, note: t.note };
@@ -644,13 +653,26 @@ function press(k) {
 function paintAmount() {
   const v = amountOf(R), e = document.getElementById('amt'), sub = document.getElementById('sub');
   if (!e) return;
-  e.className = 'amt ' + (R.kind === 'exp' ? 'out' : 'in') + (R.sel && R.str ? ' sel' : '');
+  e.className = 'amt ' + (v ? R.kind === 'exp' ? 'out' : 'in' : 'zero') + (R.sel && R.str ? ' sel' : '');
   e.replaceChildren(big(R.kind === 'exp' ? -v : v, '', true));
   sub.textContent = R.usd ? (R.str || '0') + ' دولار بسعر ' + fmt(R.rate) : S.set.thousands ? (R.str ? 'كتبت ' + R.str + '، بالآلاف' : 'الإدخال بالآلاف') : 'دينار';
 }
 /* 🔹 نهاية المقطع: paintAmount */
 
-/* 🔹 الوظيفة: شاشة التسجيل والتعديل: المبلغ، ثم الجذر، ثم الفرع، ثم حفظ.
+/* 🔹 الوظيفة: سطر اليوم والتاريخ: تاريخ اليوم تلقائياً، وسهمان لليوم السابق والتالي، والضغط يفتح التقويم.
+   🔹 الاستخدام: dateRow()
+   🔹 الجزء الذي يستخدمه: viewRec. */
+function dateRow() {
+  const today = R.date === dayStr();
+  const set = d => { if (validDay(d)) { R.date = d; render(); } };
+  const move = by => () => set(dayStr(new Date(+R.date.slice(0, 4), +R.date.slice(5, 7) - 1, +R.date.slice(8) + by)));
+  const input = h('input', { type: 'date', value: R.date, 'aria-label': 'التاريخ', onclick: e => { try { e.target.showPicker(); } catch { /* يفتحه النظام */ } }, onchange: e => set(e.target.value) });
+  const arrow = (t, label, by) => h('button', { class: 'chip arr', 'aria-label': label, onclick: move(by) }, h('span', { dir: 'ltr' }, t));
+  return h('div', { class: 'row gaps dates' }, arrow('›', 'اليوم السابق', -1), h('div', { class: 'chip date grow' + (today ? '' : ' past') }, dayName(R.date) + ' ' + R.date.slice(0, 4), input), arrow('‹', 'اليوم التالي', 1), !today && h('button', { class: 'chip', onclick: () => set(dayStr()) }, 'اليوم'));
+}
+/* 🔹 نهاية المقطع: dateRow */
+
+/* 🔹 الوظيفة: شاشة التسجيل والتعديل: المبلغ، ثم التاريخ والملاحظة، ثم الجذر والفرع، ثم حفظ.
    🔹 الاستخدام: go('rec')
    🔹 الجزء الذي يستخدمه: التبويب الأول، والضغط على عملية في السجل. */
 function viewRec() {
@@ -660,33 +682,33 @@ function viewRec() {
   const roots = tree.filter(t => show(t.node)), cur = tree.find(t => t.node.id === R.root), kids = cur ? cur.kids.filter(show) : [];
   const chip = (n, on, f, cls = '') => h('button', { class: 'chip ' + cls, 'aria-pressed': String(on), onclick: f }, n.name);
   const month = totals(S.tx, S.nodes, dayStr().slice(0, 7));
-  const date = h('input', { type: 'date', value: R.date, 'aria-label': 'التاريخ', onclick: e => { try { e.target.showPicker(); } catch { /* يفتحه النظام */ } }, onchange: e => { if (validDay(e.target.value)) { R.date = e.target.value; render(); } } });
-  setTimeout(paintAmount, 0);
   return [
-    h('div', { class: 'up' }, R.edit ? h('div', { class: 'row' }, h('h1', null, 'تعديل العملية'), btn('إلغاء', () => { R = null; go('log'); }, 'sm')) : [banner(), h('div', { class: 'row' }, h('span', { class: 'mu' }, 'صافي الشهر'), net(month.net))],
-      h('div', { class: 'gaps' }, line()), h('div', { class: 'gaps' }), seg([['exp', '− مصروف', 'exp'], ['inc', '+ وارد', 'inc']], R.kind, k => { if (k !== R.kind) { R.kind = k; R.root = R.kid = ''; render(); } }),
-      h('div', { class: 'row gaps' }, h('div', null, h('button', { id: 'amt', class: 'amt', 'aria-label': 'المبلغ', onclick: () => { R.sel = true; paintAmount(); } }), h('div', { id: 'sub', class: 'mu' })), h('button', { class: 'chip', onclick: currencySheet }, R.usd ? 'دولار' : 'دينار')),
+    h('div', { class: 'up' }, R.edit ? h('div', { class: 'row' }, h('h1', null, 'تعديل العملية'), btn('إلغاء', () => { R = null; go('log'); }, 'sm')) : [banner(), h('div', { class: 'row mu' }, 'صافي الشهر', net(month.net))],
+      h('div', { class: 'gaps' }), seg([['exp', '− مصروف', 'exp'], ['inc', '+ وارد', 'inc']], R.kind, k => { if (k !== R.kind) { R.kind = k; R.root = R.kid = ''; render(); } }),
+      h('div', { class: 'money ' + R.kind }, h('button', { id: 'amt', class: 'amt', 'aria-label': 'المبلغ', onclick: () => { R.sel = true; paintAmount(); } }),
+        h('div', { class: 'row' }, h('div', { id: 'sub', class: 'mu' }), h('div', { class: 'sg cur' }, h('button', { 'aria-pressed': String(!R.usd), onclick: () => { if (R.usd) { R.usd = false; R.str = ''; render(); } } }, 'دينار'), h('button', { 'aria-pressed': String(R.usd), onclick: currencySheet }, 'دولار')))),
+      dateRow(), h('input', { class: 'fld gaps', placeholder: 'ملاحظة (اختيارية)', maxlength: 200, value: R.note, 'aria-label': 'ملاحظة', oninput: e => { R.note = e.target.value; } }),
+      h('div', { class: 'gaps' }, line()),
       roots.length ? h('div', { class: 'chips' }, roots.map(({ node }) => chip(node, node.id === R.root, () => { R.root = node.id; R.kid = ''; render(); document.querySelector('.up .sub:last-child')?.scrollIntoView({ block: 'nearest' }); }))) : h('div', { class: 'gap' }, btn(R.kind === 'inc' ? 'إضافة مصدر وارد' : 'إضافة جذر', () => { S.treeKind = R.kind; go('tree'); }, 'wide')),
-      kids.length ? h('div', { class: 'chips' }, kids.map(n => chip(n, n.id === R.kid, () => { R.kid = n.id; render(); }, 'sub'))) : null,
-      h('div', { class: 'row gaps' }, h('div', { class: 'chip date ' + (R.date === dayStr() ? '' : 'warn') }, R.date === dayStr() ? 'اليوم' : dayName(R.date), date), h('input', { class: 'fld grow', placeholder: 'ملاحظة', maxlength: 200, value: R.note, 'aria-label': 'ملاحظة', oninput: e => { R.note = e.target.value; } }))),
+      kids.length ? h('div', { class: 'chips' }, kids.map(n => chip(n, n.id === R.kid, () => { R.kid = n.id; render(); }, 'sub'))) : null),
     h('div', { class: 'k' }, ['1', '2', '3', '4', '5', '6', '7', '8', '9', '.', '0', 'del'].map(k => h('button', { 'aria-label': k === 'del' ? 'مسح' : k === '.' ? 'فاصلة' : k, onclick: () => press(k) }, k === 'del' ? '⌫' : k))),
-    h('div', { class: 'row gaps' }, R.edit && btn('حذف', () => removeTx(R.edit), 'del'), btn('حفظ', saveRec, 'pri grow'))
+    h('div', { class: 'row gaps' }, R.edit && btn('حذف', () => removeTx(R.edit), 'del'), btn(R.edit ? 'حفظ التعديل' : R.kind === 'exp' ? 'حفظ المصروف' : 'حفظ الوارد', saveRec, 'grow ' + R.kind))
   ];
 }
 /* 🔹 نهاية المقطع: viewRec */
 
 /* 🔹 الوظيفة: اختيار العملة، وكتابة سعر الدولار الواحد يدوياً.
-   🔹 الاستخدام: زر «دينار/دولار» في التسجيل
+   🔹 الاستخدام: زر «دولار» في التسجيل
    🔹 الجزء الذي يستخدمه: viewRec. */
 function currencySheet() {
   const rate = h('input', { class: 'fld', inputmode: 'numeric', dir: 'ltr', value: R.rate || '', placeholder: '1500' });
   const set = usd => { if (usd !== R.usd) R.str = ''; R.usd = usd; close(); render(); };
-  const close = sheet('العملة', field('سعر الدولار الواحد بالدينار', rate), h('div', { class: 'row gap' }, btn('دولار', () => {
+  const close = sheet('المبلغ بالدولار', field('سعر الدولار الواحد بالدينار', rate), h('div', { class: 'row gap' }, btn('اعتماد', () => {
     const v = parseAmount(digits(rate.value), 0);
     if (!(v > 0 && v <= 10000000)) return toast('اكتب سعر الصرف');
     if (usdToIqd(parseAmount(R.usd ? R.str : '', 2), v) > MAX_AMOUNT) return toast('المبلغ كبير جداً');
     R.rate = v; set(true);
-  }, 'pri grow'), btn('دينار', () => set(false), 'grow')));
+  }, 'pri grow'), btn('إلغاء', () => close(), 'grow')));
 }
 const digits = s => s.replace(/[٠-٩]/g, c => c.charCodeAt(0) - 1632).replace(/[,،\s]/g, '');
 /* 🔹 نهاية المقطع: currencySheet */
@@ -711,7 +733,7 @@ async function saveRec() {
   S.set = set;
   S.tx = S.tx.filter(x => x.id !== t.id).concat(t);
   const edit = !!R.edit;
-  R = edit ? null : blank(R.kind, R.date);
+  R = edit ? null : blank(R.kind); // يعود التاريخ إلى اليوم
   toast(limitWarning(t) || (edit ? 'حُفظ التعديل' : 'حُفظت: ' + fullName(nodeOf(t.node)) + ' ' + fmt(t.amount)));
   if (edit) go('log'); else render();
 }
