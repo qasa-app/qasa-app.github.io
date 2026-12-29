@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Ih5qmznY7HUx7WOhsc2cLHSoJglpqzdkK3q3UfXrw7o='; style-src 'sha256-U+Vge0cpW+MuTLBhT1OffI01o8T7Mb4jGxsO9emk3n0='; img-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-cbPnzuZHjbuXK/kotjBPqrXz52acvgCmSHJNboahorw='; style-src 'sha256-74fGQy8FO5sI5GRix92fAOJuMSJ8SG9VTQ6+KvEpNdU='; img-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex">
@@ -127,6 +127,7 @@ body:has(#dim) #toast{bottom:auto;top:calc(12px + env(safe-area-inset-top))}
 :root{--gr1:#aebbd2;--gr2:#fff}:root[data-theme=dark]{--gr1:#050b16;--gr2:#22365a}
 .tree>svg .lo,[data-theme=light] .tree>svg .lo{stroke:var(--gr1);stroke-width:1.2}.tree>svg .hi{stroke:var(--gr2);stroke-width:1.2;transform:translate(1px,1px)}
 .tr .it.kid::before,[data-theme=light] .tr .it.kid::before{border-color:var(--gr1);border-width:0 1.2px 1.2px 0;filter:drop-shadow(1px 1px 0 var(--gr2))}
+.note1{flex:none;margin-top:6px}
 </style>
 </head>
 <body>
@@ -134,7 +135,7 @@ body:has(#dim) #toast{bottom:auto;top:calc(12px + env(safe-area-inset-top))}
 <script>
 'use strict';
 /* قاصة: المنطق الأساسي (حسابات، تشفير، ملفات). لا يلمس الشاشة. */
-const APP_VERSION = 'v6';
+const APP_VERSION = 'v7';
 const KDF_ITERATIONS = 600000; // توصية OWASP لـ PBKDF2-HMAC-SHA256
 const MAX_AMOUNT = 999999999999;
 const MONTHS = ['كانون الثاني', 'شباط', 'آذار', 'نيسان', 'أيار', 'حزيران', 'تموز', 'آب', 'أيلول', 'تشرين الأول', 'تشرين الثاني', 'كانون الأول'];
@@ -463,6 +464,20 @@ function treeOf(nodes, kind) {
 }
 /* 🔹 نهاية المقطع: treeOf */
 
+/* 🔹 الوظيفة: ترتيب الشجرة من الأعلى مجموعاً إلى الأدنى: الجذور، ثم الفروع داخل كل جذر. المتساوي يبقى بترتيب المستخدم.
+   🔹 الاستخدام: sortTree(treeOf(nodes, 'exp'), n => totals.sum.get(n.id) || 0)
+   🔹 الجزء الذي يستخدمه: الشهر والسنة والموازنة والتصدير. */
+function sortTree(tree, get) {
+  return tree.map(t => ({ node: t.node, kids: [...t.kids].sort((a, b) => get(b) - get(a)) })).sort((a, b) => get(b.node) - get(a.node));
+}
+/* 🔹 نهاية المقطع: sortTree */
+
+/* 🔹 الوظيفة: ترتيب عمليات اليوم: المصروفات ثم الواردات، وكل مجموعة من الأعلى إلى الأدنى، والأحدث أولاً عند التساوي.
+   🔹 الاستخدام: list.sort(byAmount)
+   🔹 الجزء الذي يستخدمه: السجل. */
+const byAmount = (a, b) => a.kind !== b.kind ? (a.kind === 'exp' ? -1 : 1) : b.amount - a.amount || b.ts - a.ts;
+/* 🔹 نهاية المقطع: byAmount */
+
 /* 🔹 الوظيفة: تجهيز ورقتي التصدير (الملخص والعمليات) لشهر أو سنة.
    🔹 الاستخدام: buildXlsx(exportSheets(tx, nodes, '2027-01'))
    🔹 الجزء الذي يستخدمه: زر «تصدير». */
@@ -476,9 +491,9 @@ function exportSheets(tx, nodes, prefix, box) {
     sum.push([{ b: 'المجموع' }, { b: t.inc }, { b: t.exp }, { b: t.net }], []);
   }
   sum.push([{ b: 'الواردات' }, { b: t.inc }]);
-  for (const { node } of treeOf(nodes, 'inc')) if (get(node)) sum.push(['    ' + node.name, get(node)]);
+  for (const { node } of sortTree(treeOf(nodes, 'inc'), get)) if (get(node)) sum.push(['    ' + node.name, get(node)]);
   sum.push([], [{ b: 'المصروفات' }, { b: t.exp }]);
-  for (const { node, kids } of treeOf(nodes, 'exp')) {
+  for (const { node, kids } of sortTree(treeOf(nodes, 'exp'), get)) {
     if (!get(node)) continue;
     sum.push([{ b: node.name }, { b: get(node) }]);
     if (kids.length && t.own.get(node.id)) sum.push(['    بدون فرع', t.own.get(node.id)]);
@@ -923,7 +938,7 @@ function drawTree() {
 }
 /* 🔹 نهاية المقطع: drawTree */
 
-/* 🔹 الوظيفة: شاشة التسجيل والتعديل: المبلغ، ثم التاريخ والملاحظة، ثم الجذر والفرع، ثم حفظ.
+/* 🔹 الوظيفة: شاشة التسجيل والتعديل: المبلغ، ثم التاريخ، ثم الجذر والفرع، ثم الملاحظة، ثم حفظ.
    🔹 الاستخدام: go('rec')
    🔹 الجزء الذي يستخدمه: التبويب الأول، والضغط على عملية في السجل. */
 function viewRec() {
@@ -939,11 +954,12 @@ function viewRec() {
       h('div', { class: 'gaps' }), seg([['exp', '− مصروف', 'exp'], ['inc', '+ وارد', 'inc']], R.kind, k => { if (k !== R.kind) { R.kind = k; R.root = R.kid = ''; render(); } }),
       h('div', { class: 'money ' + R.kind }, h('button', { id: 'amt', class: 'amt', 'aria-label': 'المبلغ', onclick: () => { R.sel = true; paintAmount(); } }),
         h('div', { class: 'row' }, h('div', { id: 'sub', class: 'mu' }), h('div', { class: 'sg cur' }, h('button', { 'aria-pressed': String(!R.usd), onclick: () => { if (R.usd) { R.usd = false; R.str = ''; render(); } } }, 'دينار'), h('button', { 'aria-pressed': String(R.usd), onclick: currencySheet }, 'دولار')))),
-      dateRow(), h('input', { class: 'fld gaps', placeholder: 'ملاحظة (اختيارية)', maxlength: 200, value: R.note, 'aria-label': 'ملاحظة', oninput: e => { R.note = e.target.value; } }),
+      dateRow(),
       h('div', { class: 'gaps' }, line()),
       roots.length ? h('div', { class: 'tree' }, h('div', { class: 'chips roots' }, roots.map(({ node }) => chip(node, node.id === R.root, () => { R.root = node.id; R.kid = ''; render(); document.querySelector('.up .sub:last-child')?.scrollIntoView({ block: 'nearest' }); }))),
         kids.length ? h('div', { class: 'chips kids' }, kids.map(n => chip(n, n.id === R.kid, () => { R.kid = n.id; render(); }, 'sub'))) : null)
         : h('div', { class: 'gap' }, btn(R.kind === 'inc' ? 'إضافة مصدر وارد' : 'إضافة جذر', () => { S.treeKind = R.kind; go('tree'); }, 'wide'))),
+    h('input', { class: 'fld note1', placeholder: 'ملاحظة (اختيارية)', maxlength: 200, value: R.note, 'aria-label': 'ملاحظة', oninput: e => { R.note = e.target.value; } }),
     h('div', { class: 'k' }, ['1', '2', '3', '4', '5', '6', '7', '8', '9', '.', '0', 'del'].map(k => h('button', { 'aria-label': k === 'del' ? 'مسح' : k === '.' ? 'فاصلة' : k, onclick: () => press(k) }, k === 'del' ? '⌫' : k))),
     h('div', { class: 'row gaps' }, R.edit && btn('حذف', () => removeTx(R.edit), 'del'), btn(R.edit ? 'حفظ التعديل' : (R.kind === 'exp' ? 'حفظ المصروف' : 'حفظ الوارد') + (many ? ' في ' + box().name : ''), saveRec, 'grow ' + R.kind))
   ];
@@ -1087,7 +1103,7 @@ function logList() {
     out.push(h('div', { class: 'card days gaps' }, h('button', { class: 'it dayh', 'aria-expanded': String(open), onclick: () => { open ? f.open.delete(day) : f.open.add(day); render(); } },
       h('span', { class: 'arw' }, open ? '▴' : '▾'), h('span', { class: 'grow' }, h('div', { class: 't' }, day === dayStr() ? 'اليوم' : dayName(day)), h('div', { class: 'mu' }, d.list.length === 1 ? 'عملية واحدة' : 'العمليات: ' + d.list.length)),
       h('span', { class: 'sums' }, d.exp ? h('div', null, num(-d.exp, 'out')) : null, d.inc ? h('div', null, num(d.inc, 'in', true)) : null)),
-      open && d.list.map(t => {
+      open && [...d.list].sort(byAmount).map(t => {
         const n = nodeOf(t.node), sub = [n.parent && nodeOf(n.parent).name, t.usd && unparseAmount(t.usd, 2) + ' دولار', t.note].filter(Boolean).join('، ');
         return [line(), h('button', { class: 'it op', onclick: () => txSheet(t) }, h('span', null, h('div', { class: 't' }, n.name), sub && h('div', { class: 'mu' }, sub)), signed(t))];
       })));
@@ -1128,7 +1144,7 @@ function breakdown(t, prefix) {
   const out = [], get = n => t.sum.get(n.id) || 0, flip = k => () => { S.open.has(k) ? S.open.delete(k) : S.open.add(k); render(); };
   const arw = open => h('span', { class: 'arw' }, open ? '▴' : '▾');
   for (const [kind, title, cls] of [['exp', 'المصروفات', 'out'], ['inc', 'الواردات', 'in']]) {
-    const open = S.open.has(kind), tree = treeOf(S.nodes, kind), card = h('div', { class: 'card days gap' });
+    const open = S.open.has(kind), tree = sortTree(treeOf(S.nodes, kind), get), card = h('div', { class: 'card days gap' });
     out.push(card);
     card.append(h('button', { class: 'it sec', 'aria-expanded': String(open), onclick: flip(kind) }, arw(open), h('span', { class: 't grow' }, title), num(kind === 'exp' ? -t.exp : t.inc, cls, kind === 'inc')));
     if (!open) continue;
@@ -1169,7 +1185,7 @@ function planList(t) {
       lim ? h('span', null, h('span', { class: 'mu' }, v > lim ? 'زيادة ' : 'بقي '), num(Math.abs(lim - v), cls)) : num(v)));
     if (lim) out.push(h('div', { class: 'bar ' + st }, h('b', { width: Math.min(100, v / lim * 100).toFixed(1) + '%' })));
   };
-  const tree = treeOf(S.nodes, 'exp');
+  const tree = sortTree(treeOf(S.nodes, 'exp'), n => t.sum.get(n.id) || 0);
   if (!tree.length) return [h('p', { class: 'mu gap' }, 'أنشئ التبويبات أولاً من القائمة.')];
   for (const { node, kids } of tree) {
     if (node.hidden && !t.sum.get(node.id)) continue;
@@ -1429,6 +1445,8 @@ async function start() {
   let today = dayStr();
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', render);
   addEventListener('resize', drawTree);
+  // بعد إغلاق لوحة مفاتيح الآيفون نعيد الصفحة إلى مكانها
+  document.addEventListener('focusout', () => setTimeout(() => { if (!/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName || '')) scrollTo(0, 0); }, 60));
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) return;
     reg?.update().catch(() => { });
