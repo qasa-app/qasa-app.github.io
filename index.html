@@ -2,12 +2,12 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-BbLAm0pXisEurbIOHH+SB1k3bQrgKjgZ7UTvMKeaBps='; style-src 'sha256-VYDshJPFCNqkV6rP+2JA2HoF9LLIke84cyxiN6kH4H4='; img-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-myxY2kbS+3S+4rOJyLWT5IHGZOdqz5OjSym1dLAfhRU='; style-src 'sha256-QI1J96buq7F5ZF3PEp3fqredAQ0kicA/PzbDwlrSCX0='; img-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex">
 <meta name="format-detection" content="telephone=no">
-<meta name="theme-color" content="#e8eceb">
+<meta name="theme-color" content="#0e1a2f">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="قاصة">
 <title>قاصة</title>
@@ -15,8 +15,8 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-180.png">
 <style>
-:root{--bg:#e8eceb;--sf:#f3f5f4;--ink:#1b2a2e;--mu:#526265;--cut:#b9c3c2;--lit:#fff;--ac:#1d5563;--in:#1a7046;--out:#b3322f;--warn:#835500;--on:#fff;--tab:66px;color-scheme:light}
-:root[data-theme=dark]{--bg:#152023;--sf:#1d2a2e;--ink:#e6eceb;--mu:#9db0b2;--cut:#0a1113;--lit:#34454a;--ac:#8cc3cf;--in:#62c793;--out:#f08a83;--warn:#e2b35c;--on:#10191b;color-scheme:dark}
+:root{--bg:#e9eef6;--sf:#fff;--ink:#0e1a2f;--mu:#4c5d7c;--cut:#c2cde0;--lit:#fff;--ac:#1d3a6b;--in:#157347;--out:#b8322f;--warn:#8a5200;--on:#fff;--key:#fff;--tab:66px;color-scheme:light}
+:root[data-theme=dark]{--bg:#0e1a2f;--sf:#15243f;--ink:#f3f6fb;--mu:#a3b2cd;--cut:#070f1d;--lit:#344b74;--ac:#ff9f1c;--in:#5fe08f;--out:#ff8a80;--warn:#ffc15e;--on:#14110a;--key:#233a61;color-scheme:dark}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;overflow:hidden;background:var(--bg)}
 body{font:16px/1.5 -apple-system,"SF Arabic","Segoe UI",Tahoma,sans-serif;color:var(--ink);-webkit-text-size-adjust:100%}
@@ -57,7 +57,7 @@ h1{font-size:20px;font-weight:600}h2{font-size:16px;font-weight:600}
 .amt{display:block;width:100%;text-align:right;border-radius:10px}.amt.zero{color:var(--mu)}
 .sg.cur{padding:3px;flex:none}.sg.cur button{min-height:36px;min-width:62px;font-size:15px}
 .btn.exp{background:var(--out);color:var(--on);box-shadow:0 2px 4px #0003}.btn.inc{background:var(--in);color:var(--on);box-shadow:0 2px 4px #0003}
-.dates{gap:7px}.dates .date{font-weight:600;font-size:15.5px}.date.past{box-shadow:0 0 0 2px var(--warn);color:var(--warn)}.arr{width:44px;flex:none;font-size:22px}
+.dates{gap:7px}.dates .date{font-weight:600;font-size:15.5px}.arr{width:44px;flex:none;font-size:22px}
 .amt.sel .n{background:color-mix(in srgb,currentColor 18%,transparent);border-radius:8px}
 .k{direction:ltr;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;flex:none;padding-top:8px}
 .k button{height:40px;border-radius:12px;font-size:22px;background:var(--sf);box-shadow:0 0 0 1px var(--cut),inset 0 1px 0 var(--lit),0 2px 3px #0002}
@@ -90,6 +90,16 @@ svg{width:24px;height:24px;display:block;margin:0 auto 1px;fill:none;stroke:curr
 body:has(#dim) #toast{bottom:auto;top:calc(12px + env(safe-area-inset-top))}
 .up .gaps{margin-top:6px}.up .chips{margin-top:7px;gap:7px}
 #view.rec{padding-top:6px;padding-bottom:6px}.rec .up{padding-bottom:2px}.rec .row.mu{line-height:1.2}.rec .chip,.rec .fld{min-height:44px}.rec .k button{height:38px}.rec .money{padding:2px 14px 8px}.rec .money .big{line-height:1.12}.rec .sg.cur button{min-height:32px}.rec .sg:not(.cur) button{min-height:38px}
+.k button{background:var(--key)}
+.pick{flex:1;min-width:0;min-height:54px;border-radius:13px;padding:5px 13px;text-align:right;background:var(--sf);box-shadow:0 0 0 1px var(--cut),inset 0 1px 0 var(--lit)}.pick span{display:block}.pick .mu{font-size:12.5px}.pick .t{font-weight:600;font-size:15px;overflow-wrap:anywhere;line-height:1.3}.pick.on{box-shadow:0 0 0 2px var(--ac)}
+.cells.sum{background:var(--sf);border-radius:14px;box-shadow:0 0 0 1px var(--cut),inset 0 1px 0 var(--lit)}.cells.sum .n{font-size:15px;font-weight:600}
+.card.days{padding:2px 14px}.day{padding:16px 4px 7px}.day h2{font-size:15px}.days .it .t{font-weight:600}
+.three{grid-template-columns:repeat(3,1fr)}.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.two .fld{min-width:0;text-align:right}
+.kv{padding:11px 0}#dim{background:#030813b3}#dim.mid{align-items:center;padding:22px}#dim.mid .sheet{border-radius:20px;padding-bottom:20px;box-shadow:0 0 0 1px var(--lit),0 20px 60px #0008}
+.dayh{gap:12px}.arw{color:var(--ac);width:18px;text-align:center;flex:none}.sums{text-align:left}.sums .n{font-weight:600}.op{padding-right:30px!important}.op .t{font-weight:500!important}
+.chip{background:none;border-radius:99px;box-shadow:inset 0 0 0 1.3px var(--lit)}.chip[aria-pressed=true]{background:var(--ac);box-shadow:none;color:var(--on)}.chip.sub[aria-pressed=true]{background:none;color:var(--ac);box-shadow:inset 0 0 0 2px var(--ac)}
+[data-theme=dark] #toast{background:#f3f6fb;color:#0e1a2f}[data-theme=dark] nav{background:var(--sf)}
+.chip.past{box-shadow:inset 0 0 0 2px var(--warn);color:var(--warn)}
 </style>
 </head>
 <body>
@@ -97,7 +107,7 @@ body:has(#dim) #toast{bottom:auto;top:calc(12px + env(safe-area-inset-top))}
 <script>
 'use strict';
 /* قاصة: المنطق الأساسي (حسابات، تشفير، ملفات). لا يلمس الشاشة. */
-const APP_VERSION = 'v2';
+const APP_VERSION = 'v3';
 const KDF_ITERATIONS = 600000; // توصية OWASP لـ PBKDF2-HMAC-SHA256
 const MAX_AMOUNT = 999999999999;
 const MONTHS = ['كانون الثاني', 'شباط', 'آذار', 'نيسان', 'أيار', 'حزيران', 'تموز', 'آب', 'أيلول', 'تشرين الأول', 'تشرين الثاني', 'كانون الأول'];
@@ -433,8 +443,18 @@ const ICONS = {
   month: 'M4 6h16v14H4zM4 10h16M8 4v4M16 4v4', year: 'M4 20h16M7 20v-6M12 20V6M17 20v-10', menu: 'M4 7h16M4 12h16M4 17h16'
 };
 const TABS = [['rec', 'تسجيل'], ['log', 'السجل'], ['month', 'الشهر'], ['year', 'السنة'], ['menu', 'القائمة']];
-const DEFAULTS = { thousands: true, theme: 'auto', lastRate: 0, lastBackup: 0, firstUse: 0, snooze: 0, welcomed: false };
-const S = { tab: 'rec', nodes: [], tx: [], set: { ...DEFAULTS }, ym: dayStr().slice(0, 7), year: dayStr().slice(0, 4), monthMode: 'sum', yearMode: 'months', open: new Set(), log: { q: '', kind: '', node: '', prefix: '', max: 150 }, treeKind: 'exp', db: null, memory: false, waiting: null };
+const DEFAULTS = { thousands: true, theme: 'dark', look: 3, lastRate: 0, lastBackup: 0, firstUse: 0, snooze: 0, welcomed: false };
+/* 🔹 الوظيفة: حدود فترة (شهر أو سنة)، وحالة فلاتر السجل. الافتراضي هذا الشهر.
+   🔹 الاستخدام: rangeOf('2027-01')، newLog()، newLog({ node })
+   🔹 الجزء الذي يستخدمه: السجل. */
+function rangeOf(prefix) {
+  if (!prefix) return { from: '', to: '' };
+  if (prefix.length === 4) return { from: prefix + '-01-01', to: prefix + '-12-31' };
+  return { from: prefix + '-01', to: dayStr(new Date(+prefix.slice(0, 4), +prefix.slice(5), 0)) };
+}
+function newLog(o) { return { q: '', kind: 'exp', node: '', ...rangeOf(dayStr().slice(0, 7)), max: 60, open: new Set([dayStr()]), ...o }; }
+/* 🔹 نهاية المقطع: rangeOf / newLog */
+const S = { tab: 'rec', nodes: [], tx: [], set: { ...DEFAULTS }, ym: dayStr().slice(0, 7), year: dayStr().slice(0, 4), monthMode: 'sum', yearMode: 'months', open: new Set(), log: newLog(), treeKind: 'exp', db: null, memory: false, waiting: null };
 let R = null;
 
 /* 🔹 الوظيفة: إنشاء عنصر في الصفحة بأمان، دون innerHTML.
@@ -524,7 +544,7 @@ function load() {
   return new Promise((res, rej) => {
     const t = S.db.transaction(['nodes', 'tx', 'meta']);
     const a = t.objectStore('nodes').getAll(), b = t.objectStore('tx').getAll(), c = t.objectStore('meta').get('settings');
-    t.oncomplete = () => { S.nodes = a.result; S.tx = b.result; S.set = { ...DEFAULTS, ...(c.result || {}) }; res(); };
+    t.oncomplete = () => { S.nodes = a.result; S.tx = b.result; S.set = { ...DEFAULTS, ...(c.result || {}) }; if (c.result && !c.result.look) S.set.theme = 'dark'; res(); };
     t.onerror = () => rej(t.error);
   });
 }
@@ -550,7 +570,7 @@ function toast(text, act, f) {
   document.getElementById('toast')?.remove();
   const e = h('div', { id: 'toast', role: 'status' }, h('span', null, text), act && h('button', { onclick: () => { e.remove(); f(); } }, act));
   document.body.append(e);
-  toastTimer = setTimeout(() => e.remove(), act ? 8000 : 3200);
+  toastTimer = setTimeout(() => e.remove(), act ? 8000 : 2200);
 }
 /* 🔹 نهاية المقطع: toast */
 
@@ -559,13 +579,15 @@ function toast(text, act, f) {
    🔹 الجزء الذي يستخدمه: التبويبات والنسخ والحدود والتأكيد. */
 function sheet(title, ...kids) {
   document.getElementById('dim')?.remove();
+  document.getElementById('toast')?.remove();
   const close = () => dim.remove();
   const dim = h('div', { id: 'dim', onclick: e => { if (e.target === dim) close(); } }, h('div', { class: 'sheet', role: 'dialog', 'aria-label': title }, h('h1', null, title), kids));
   document.body.append(dim);
   return close;
 }
 function ask(title, text, yes, f, danger) {
-  const close = sheet(title, h('p', null, text), h('div', { class: 'row gap' }, btn(yes, () => { close(); f(); }, 'grow ' + (danger ? 'del' : 'pri')), btn('إلغاء', () => close(), 'grow')));
+  const close = sheet(title, h('p', null, text), h('div', { class: 'row gap' }, btn(yes, () => { close(); f(); }, 'grow ' + (danger ? 'exp' : 'pri')), btn('إلغاء', () => close(), 'grow')));
+  document.getElementById('dim').className = 'mid';
 }
 const field = (label, input) => h('label', { class: 'lb' }, h('span', null, label), input);
 /* 🔹 نهاية المقطع: sheet / ask / field */
@@ -575,13 +597,13 @@ const field = (label, input) => h('label', { class: 'lb' }, h('span', null, labe
    🔹 الجزء الذي يستخدمه: كل التطبيق. */
 function render() {
   document.documentElement.dataset.theme = S.set.theme === 'auto' ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : S.set.theme;
-  document.querySelector('meta[name=theme-color]').content = document.documentElement.dataset.theme === 'dark' ? '#152023' : '#e8eceb';
+  document.querySelector('meta[name=theme-color]').content = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();
   const app = document.getElementById('app'), old = document.getElementById('view');
   const same = old && old.dataset.tab === S.tab, top = same ? old.scrollTop : 0, up = same ? old.querySelector('.up')?.scrollTop || 0 : 0;
   if (!S.set.welcomed) { app.replaceChildren(h('main', { id: 'view' }, viewWelcome())); return; }
   const view = h('main', { id: 'view', class: S.tab === 'rec' ? 'rec' : '', 'data-tab': S.tab }, { rec: viewRec, log: viewLog, month: viewMonth, year: viewYear, menu: viewMenu, tree: viewTree }[S.tab]());
   const cur = S.tab === 'tree' ? 'menu' : S.tab;
-  app.replaceChildren(view, h('nav', null, TABS.map(([k, t]) => h('button', { 'aria-current': k === cur ? 'page' : null, onclick: () => { if (k === 'log') S.log = { q: '', kind: '', node: '', prefix: '', max: 150 }; if (R?.edit) R = null; go(k); } }, icon(k), t))));
+  app.replaceChildren(view, h('nav', null, TABS.map(([k, t]) => h('button', { 'aria-current': k === cur ? 'page' : null, onclick: () => { if (k === 'log') S.log = newLog(); if (R?.edit) R = null; go(k); } }, icon(k), t))));
   if (S.tab === 'rec' && R) paintAmount();
   view.scrollTop = top;
   const u = view.querySelector('.up'); if (u) u.scrollTop = up;
@@ -750,50 +772,111 @@ function limitWarning(t) {
 }
 /* 🔹 نهاية المقطع: saveRec / limitWarning */
 
-/* 🔹 الوظيفة: حذف عملية مع إمكانية التراجع 8 ثوانٍ.
+/* 🔹 الوظيفة: نافذة تأكيد وسط الشاشة، ثم حذف فوري عند التأكيد.
    🔹 الاستخدام: removeTx(t)
-   🔹 الجزء الذي يستخدمه: تعديل العملية. */
-async function removeTx(t) {
-  if (!await save([['tx', 'delete', t.id]])) return;
-  S.tx = S.tx.filter(x => x.id !== t.id); R = null; go('log');
-  toast('حُذفت العملية', 'تراجع', async () => {
-    if (!nodeOf(t.node)) return toast('حُذف بند هذه العملية، فلا يمكن استرجاعها');
-    if (await save([['tx', 'put', t]])) { S.tx = S.tx.filter(x => x.id !== t.id).concat(t); render(); }
-  });
+   🔹 الجزء الذي يستخدمه: تفاصيل العملية، وشاشة التعديل. */
+function removeTx(t) {
+  ask('حذف هذه العملية؟', fullName(nodeOf(t.node)) + '، ' + fmt(t.amount) + ' دينار، ' + dayName(t.date) + '. لا يمكن التراجع بعد الحذف.', 'نعم، احذف', async () => {
+    if (!await save([['tx', 'delete', t.id]])) return;
+    S.tx = S.tx.filter(x => x.id !== t.id); R = null; go('log'); toast('حُذفت العملية');
+  }, true);
 }
 /* 🔹 نهاية المقطع: removeTx */
 
 /* 🔹 الوظيفة: السجل مرتباً بالأيام، مع بحث وتصفية.
    🔹 الاستخدام: go('log')، أو openLog(node, '2027-01') لعرض بند محدد
    🔹 الجزء الذي يستخدمه: التبويب الثاني، والضغط على فرع في الشهر أو السنة. */
-function openLog(node, prefix) { S.log = { q: '', kind: '', node, prefix, max: 150 }; go('log'); }
+function openLog(node, prefix) { S.log = newLog({ node, kind: nodeOf(node).kind, ...rangeOf(prefix) }); go('log'); }
 function viewLog() {
-  const f = S.log, list = h('div');
+  const f = S.log, list = h('div'), def = newLog();
   const paint = () => list.replaceChildren(...logList());
-  const search = h('input', { class: 'fld gap', type: 'search', placeholder: 'بحث في الاسم أو الملاحظة أو المبلغ', value: f.q, 'aria-label': 'بحث', oninput: e => { f.q = e.target.value; f.max = 150; paint(); } });
+  const pick = (label, value, on, open) => h('button', { class: 'pick' + (on ? ' on' : ''), onclick: open }, h('span', { class: 'mu' }, label), h('span', { class: 't' }, value + '  ▾'));
+  const ranged = f.from !== def.from || f.to !== def.to;
   paint();
-  return [h('div', { class: 'row' }, h('h1', null, 'السجل'), btn('تصدير', () => exportSheet(f.prefix || S.ym), 'sm')), search, h('div', { class: 'gaps' }),
-    seg([['', 'الكل'], ['inc', 'وارد'], ['exp', 'مصروف']], f.kind, k => { f.kind = k; if (f.node && k && nodeOf(f.node).kind !== k) f.node = ''; render(); }),
-    f.node || f.prefix ? h('button', { class: 'chip gaps', 'aria-label': 'إلغاء التصفية', onclick: () => { f.node = f.prefix = ''; render(); } }, [f.node && fullName(nodeOf(f.node)), f.prefix && (f.prefix.length === 7 ? monthName(f.prefix) : f.prefix)].filter(Boolean).join('، ') + '  ✕') : null, list];
+  return [h('div', { class: 'row' }, h('h1', null, 'السجل'), btn('تصدير', () => exportSheet((f.from || S.ym).slice(0, 7)), 'sm')),
+    h('div', { class: 'gaps' }), seg([['exp', 'المصروفات', 'exp'], ['inc', 'الواردات', 'inc'], ['', 'الكل']], f.kind, k => { f.kind = k; if (f.node && k && nodeOf(f.node).kind !== k) f.node = ''; f.max = 60; render(); }),
+    h('div', { class: 'row gaps' }, pick('الفترة', rangeName(f), ranged, periodSheet), pick('البند', f.node ? fullName(nodeOf(f.node)) : 'الكل', !!f.node, itemSheet)),
+    h('div', { class: 'row gaps' }, h('input', { class: 'fld grow', type: 'search', placeholder: 'بحث في الاسم أو الملاحظة أو المبلغ', value: f.q, 'aria-label': 'بحث', oninput: e => { f.q = e.target.value; f.max = 60; paint(); } }), (f.node || f.q || ranged) && h('button', { class: 'chip', onclick: () => { S.log = newLog({ kind: f.kind }); render(); } }, 'مسح الفلاتر')), list];
 }
+/* 🔹 نهاية المقطع: viewLog */
+
+/* 🔹 الوظيفة: اسم الفترة المختارة بالكلمات.
+   🔹 الاستخدام: rangeName(S.log)
+   🔹 الجزء الذي يستخدمه: زر «الفترة». */
+function rangeName(f) {
+  if (!f.from && !f.to) return 'كل الفترات';
+  const now = dayStr(), short = s => +s.slice(8) + ' ' + monthName(s.slice(0, 7));
+  if (f.from === f.to) return f.from === now ? 'اليوم' : dayName(f.from);
+  for (const p of [f.from.slice(0, 7), f.from.slice(0, 4)]) if (p) { const r = rangeOf(p); if (r.from === f.from && r.to === f.to) return p.length === 7 ? monthName(p) : 'سنة ' + p; }
+  return [f.from && 'من ' + short(f.from), f.to && 'إلى ' + short(f.to)].filter(Boolean).join(' ');
+}
+/* 🔹 نهاية المقطع: rangeName */
+
+/* 🔹 الوظيفة: فلتر التاريخ: فترات جاهزة، أو من تاريخ إلى تاريخ.
+   🔹 الاستخدام: periodSheet()
+   🔹 الجزء الذي يستخدمه: viewLog. */
+function periodSheet() {
+  const f = S.log, n = new Date(), ago = d => dayStr(new Date(n.getFullYear(), n.getMonth(), n.getDate() - d)), ym = dayStr().slice(0, 7);
+  const set = r => { Object.assign(f, r, { max: 60 }); close(); render(); };
+  const opts = [['اليوم', { from: ago(0), to: ago(0) }], ['أمس', { from: ago(1), to: ago(1) }], ['آخر 7 أيام', { from: ago(6), to: ago(0) }], ['هذا الشهر', rangeOf(ym)], ['الشهر الماضي', rangeOf(shiftMonth(ym, -1))], ['هذه السنة', rangeOf(ym.slice(0, 4))], ['كل الفترات', rangeOf('')]];
+  const a = h('input', { class: 'fld', type: 'date', value: f.from }), b = h('input', { class: 'fld', type: 'date', value: f.to });
+  const close = sheet('الفترة', h('div', { class: 'chips three gap' }, opts.map(([t, r]) => h('button', { class: 'chip', 'aria-pressed': String(r.from === f.from && r.to === f.to), onclick: () => set(r) }, t))),
+    h('div', { class: 'two' }, field('من تاريخ', a), field('إلى تاريخ', b)),
+    h('div', { class: 'row gap' }, btn('تطبيق', () => { if (a.value && b.value && a.value > b.value) return toast('تاريخ البداية بعد تاريخ النهاية'); set({ from: a.value, to: b.value }); }, 'pri grow'), btn('إلغاء', () => close(), 'grow')));
+}
+/* 🔹 نهاية المقطع: periodSheet */
+
+/* 🔹 الوظيفة: فلتر البند: جذر كامل، أو فرع واحد، أو مصدر وارد.
+   🔹 الاستخدام: itemSheet()
+   🔹 الجزء الذي يستخدمه: viewLog. */
+function itemSheet() {
+  const f = S.log, set = id => { f.node = id; f.max = 60; close(); render(); };
+  const chip = (id, t) => h('button', { class: 'chip', 'aria-pressed': String(f.node === id), onclick: () => set(id) }, t);
+  const parts = [h('div', { class: 'chips three gap' }, chip('', 'كل البنود'))], inc = treeOf(S.nodes, 'inc');
+  if (f.kind !== 'inc') for (const { node, kids } of treeOf(S.nodes, 'exp')) parts.push(h('div', { class: 'gap' }, line()), h('div', { class: 'chips three' }, chip(node.id, node.name + (kids.length ? ' (الكل)' : '')), kids.map(k => chip(k.id, k.name))));
+  if (f.kind !== 'exp' && inc.length) parts.push(h('div', { class: 'gap' }, line()), h('div', { class: 'mu gaps' }, 'الواردات'), h('div', { class: 'chips three' }, inc.map(({ node }) => chip(node.id, node.name))));
+  const close = sheet('البند', parts, h('div', { class: 'gap' }, btn('إلغاء', () => close(), 'wide')));
+}
+/* 🔹 نهاية المقطع: itemSheet */
+
+/* 🔹 الوظيفة: نتائج السجل: ملخص الوارد والمصروف والصافي، ثم بطاقة لكل يوم بمجموعه، وسهم يفتح عملياته.
+   🔹 الاستخدام: logList()
+   🔹 الجزء الذي يستخدمه: viewLog. */
 function logList() {
-  const f = S.log, q = digits(f.q).toLowerCase() && f.q.trim().toLowerCase(), qn = digits(f.q);
-  const rows = S.tx.filter(t => (!f.kind || t.kind === f.kind) && t.date.startsWith(f.prefix) && (!f.node || t.node === f.node || nodeOf(t.node).parent === f.node)
+  const f = S.log, q = f.q.trim().toLowerCase(), qn = digits(f.q);
+  const rows = S.tx.filter(t => (!f.kind || t.kind === f.kind) && (!f.from || t.date >= f.from) && (!f.to || t.date <= f.to) && (!f.node || t.node === f.node || nodeOf(t.node).parent === f.node)
     && (!q || fullName(nodeOf(t.node)).toLowerCase().includes(q) || t.note.toLowerCase().includes(q) || (/^\d+$/.test(qn) && String(t.amount).includes(qn))));
-  if (!rows.length) return [h('p', { class: 'mu gap c' }, S.tx.length ? 'لا نتائج' : 'لا عمليات بعد')];
+  if (!rows.length) return [h('p', { class: 'mu gap c' }, S.tx.length ? 'لا عمليات بهذه الفلاتر' : 'لا عمليات بعد')];
   rows.sort((a, b) => a.date === b.date ? b.ts - a.ts : a.date < b.date ? 1 : -1);
-  const sums = new Map(), out = [];
-  for (const t of rows) sums.set(t.date, (sums.get(t.date) || 0) + (t.kind === 'inc' ? t.amount : -t.amount));
-  let day = '';
-  for (const t of rows.slice(0, f.max)) {
-    if (t.date !== day) { day = t.date; out.push(h('div', { class: 'row day' }, h('span', { class: 'mu' }, day === dayStr() ? 'اليوم' : dayName(day) + (day.slice(0, 4) === dayStr().slice(0, 4) ? '' : ' ' + day.slice(0, 4))), net(sums.get(day)))); }
-    const sub = [t.usd && unparseAmount(t.usd, 2) + ' دولار بسعر ' + fmt(t.rate), t.note].filter(Boolean).join('، ');
-    out.push(line(), h('button', { class: 'it', onclick: () => { R = fromTx(t); go('rec'); } }, h('span', null, h('div', { class: 't' }, fullName(nodeOf(t.node))), sub && h('div', { class: 'mu' }, sub)), num(t.kind === 'inc' ? t.amount : -t.amount, t.kind === 'inc' ? 'in' : 'out', true)));
+  const all = totals(rows, S.nodes, ''), days = new Map();
+  for (const t of rows) { const d = days.get(t.date) || { inc: 0, exp: 0, list: [] }; d[t.kind] += t.amount; d.list.push(t); days.set(t.date, d); }
+  const cell = (t, e) => h('div', null, h('div', { class: 'mu' }, t), e), show = k => !f.kind || f.kind === k;
+  const out = [h('div', { class: 'cells sum gap' }, show('inc') && cell('الواردات', num(all.inc, 'in', true)), show('exp') && cell('المصروفات', num(-all.exp, 'out')), !f.kind && cell('الصافي', net(all.net)), f.kind && cell('العمليات', num(rows.length)))];
+  for (const [day, d] of [...days].slice(0, f.max)) {
+    const open = f.open.has(day) || !!q;
+    out.push(h('div', { class: 'card days gaps' }, h('button', { class: 'it dayh', 'aria-expanded': String(open), onclick: () => { open ? f.open.delete(day) : f.open.add(day); render(); } },
+      h('span', { class: 'arw' }, open ? '▴' : '▾'), h('span', { class: 'grow' }, h('div', { class: 't' }, day === dayStr() ? 'اليوم' : dayName(day)), h('div', { class: 'mu' }, d.list.length === 1 ? 'عملية واحدة' : 'العمليات: ' + d.list.length)),
+      h('span', { class: 'sums' }, d.exp ? h('div', null, num(-d.exp, 'out')) : null, d.inc ? h('div', null, num(d.inc, 'in', true)) : null)),
+      open && d.list.map(t => {
+        const n = nodeOf(t.node), sub = [n.parent && nodeOf(n.parent).name, t.usd && unparseAmount(t.usd, 2) + ' دولار', t.note].filter(Boolean).join('، ');
+        return [line(), h('button', { class: 'it op', onclick: () => txSheet(t) }, h('span', null, h('div', { class: 't' }, n.name), sub && h('div', { class: 'mu' }, sub)), num(t.kind === 'inc' ? t.amount : -t.amount, t.kind === 'inc' ? 'in' : 'out', true))];
+      })));
   }
-  if (rows.length > f.max) out.push(h('div', { class: 'gap' }, btn('عرض المزيد', () => { f.max += 300; render(); }, 'wide')));
+  if (days.size > f.max) out.push(h('div', { class: 'gap' }, btn('عرض المزيد', () => { f.max += 120; render(); }, 'wide')));
   return out;
 }
-/* 🔹 نهاية المقطع: السجل */
+/* 🔹 نهاية المقطع: logList */
+
+/* 🔹 الوظيفة: نافذة تفاصيل العملية، وفيها تعديل وحذف.
+   🔹 الاستخدام: txSheet(t)
+   🔹 الجزء الذي يستخدمه: السجل. */
+function txSheet(t) {
+  const row = (a, b) => [h('div', { class: 'row kv' }, h('span', { class: 'mu' }, a), h('span', null, b)), line()];
+  const close = sheet(t.kind === 'inc' ? 'وارد' : 'مصروف', h('div', { class: 'c' }, big(t.kind === 'inc' ? t.amount : -t.amount, t.kind === 'inc' ? 'in' : 'out', true)),
+    row('البند', fullName(nodeOf(t.node))), row('التاريخ', dayName(t.date) + ' ' + t.date.slice(0, 4)), t.usd && row('الدولار', unparseAmount(t.usd, 2) + ' بسعر ' + fmt(t.rate)), t.note && row('الملاحظة', t.note),
+    h('div', { class: 'row gap' }, btn('تعديل', () => { close(); R = fromTx(t); go('rec'); }, 'pri grow'), btn('حذف', () => removeTx(t), 'del grow')), h('div', { class: 'gap' }, btn('إغلاق', () => close(), 'wide')));
+}
+/* 🔹 نهاية المقطع: txSheet */
 
 /* 🔹 الوظيفة: سهما التنقل بين الأشهر أو السنوات، والوارد والمصروف والصافي.
    🔹 الاستخدام: pager('كانون الثاني 2027', back, next) و head(t, 'صافي الشهر')
@@ -893,7 +976,7 @@ function viewYear() {
 function viewMenu() {
   const item = (t, s, f) => [h('button', { class: 'it', onclick: f }, h('span', { class: 't' }, t), h('span', { class: 'mu' }, s || '›')), line()];
   const days = S.set.lastBackup ? Math.floor((Date.now() - S.set.lastBackup) / 864e5) : -1;
-  const theme = { auto: 'تلقائي', light: 'فاتح', dark: 'داكن' };
+  const theme = { auto: 'تلقائي', light: 'فاتح', dark: 'كحلي' };
   return [h('h1', null, 'القائمة'), h('div', { class: 'gap' }), S.memory ? banner() : null,
     h('div', { class: 'card' }, h('div', { class: 'row' }, h('h2', null, 'النسخة الاحتياطية'), h('span', { class: 'mu ' + (days < 0 || days > 7 ? 'warn' : '') }, days < 0 ? 'لا توجد نسخة بعد' : days === 0 ? 'آخر نسخة اليوم' : 'آخر نسخة قبل ' + days + ' يوم')), h('div', { class: 'row gap' }, btn('حفظ نسخة', backupSheet, 'pri grow'), btn('استعادة', restoreSheet, 'grow'))),
     h('div', { class: 'gaps' }), item('التبويبات', '', () => go('tree')), item('حدود الموازنة', '', () => { S.monthMode = 'plan'; go('month'); }), item('تصدير إلى Excel', '', () => exportSheet(S.ym)),
@@ -1031,7 +1114,7 @@ function restoreSheet() {
       ask('استعادة النسخة؟', 'فيها ' + fmt(d.tx.length) + ' عملية' + (last ? '، آخرها ' + dayName(last) + ' ' + last.slice(0, 4) : '') + '. ستحل محل البيانات الحالية (' + fmt(S.tx.length) + ' عملية).', 'استعادة', async () => {
         const set = { ...S.set, ...d.settings, welcomed: true, firstUse: S.set.firstUse || Date.now() };
         if (!await save([['nodes', 'clear'], ['tx', 'clear'], ...d.nodes.map(n => ['nodes', 'put', n]), ...d.tx.map(t => ['tx', 'put', t]), ['meta', 'put', set, 'settings']])) return;
-        S.nodes = d.nodes; S.tx = d.tx; S.set = set; S.open.clear(); S.log = { q: '', kind: '', node: '', prefix: '', max: 150 }; R = null; go2(); toast('تمت الاستعادة');
+        S.nodes = d.nodes; S.tx = d.tx; S.set = set; S.open.clear(); S.log = newLog(); R = null; go2(); toast('تمت الاستعادة');
       });
     } catch (e) { go.disabled = false; go.textContent = 'فتح النسخة'; toast(e.message === 'password' ? 'كلمة المرور خاطئة، أو الملف تالف' : 'الملف ليس نسخة صالحة من قاصة'); }
   }, 'pri grow');
