@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-xg+wgC2xq/ChK6enUSzq80/8G6gEWdKX6MyZjJ/S+Gg='; style-src 'sha256-GTvNoWVgppX1VhL7k6KkQhlgH+/8P1/v+VLipPOtcLQ='; img-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-jwg6vOWRriD6L40ikRYXkWoIPko2BFaxkn9Lo7BdpLk='; style-src 'sha256-A17jHFgkCvmxapQrpcCpY+vFkFyw2b/P1keQmrK45Q8='; img-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex">
@@ -132,6 +132,7 @@ body:has(#dim) #toast{bottom:auto;top:calc(12px + env(safe-area-inset-top))}
 nav,[data-theme=dark] nav{margin:4px 12px max(8px,calc(env(safe-area-inset-bottom) - 12px));border:0;border-radius:24px;background:var(--key);box-shadow:0 0 0 1.3px var(--lit),0 10px 26px #0008;padding:6px;gap:3px}[data-theme=light] nav{box-shadow:0 0 0 1px var(--cut),0 8px 22px #0e1a2f2b}
 nav button{min-height:54px;font-size:13px;font-weight:600;border-radius:18px;color:var(--nv)}nav svg{width:26px;height:26px;stroke-width:1.7}nav [aria-current]{background:var(--ac);color:var(--on)}
 @media (max-height:700px){.rec .note1{height:46px;min-height:46px;margin-bottom:8px}.rec .k+.row{margin-top:8px}nav button{min-height:46px}}
+.fld.ro{color:var(--mu);display:flex;align-items:center}
 </style>
 </head>
 <body>
@@ -139,7 +140,7 @@ nav button{min-height:54px;font-size:13px;font-weight:600;border-radius:18px;col
 <script>
 'use strict';
 /* قاصة: المنطق الأساسي (حسابات، تشفير، ملفات). لا يلمس الشاشة. */
-const APP_VERSION = 'v8';
+const APP_VERSION = 'v9';
 const KDF_ITERATIONS = 600000; // توصية OWASP لـ PBKDF2-HMAC-SHA256
 const MAX_AMOUNT = 999999999999;
 const MONTHS = ['كانون الثاني', 'شباط', 'آذار', 'نيسان', 'أيار', 'حزيران', 'تموز', 'آب', 'أيلول', 'تشرين الأول', 'تشرين الثاني', 'كانون الأول'];
@@ -153,6 +154,15 @@ function fmt(n, sign) {
   return (n < 0 ? '−' : sign && n > 0 ? '+' : '') + s;
 }
 /* 🔹 نهاية المقطع: fmt */
+
+/* 🔹 الوظيفة: عرض مبلغ بالدولار من السنتات: $1,250.50، وتُخفى السنتات إن كانت صفراً.
+   🔹 الاستخدام: fmtUsd(125050, true) = '+$1,250.50'
+   🔹 الجزء الذي يستخدمه: صندوق الدولار. */
+function fmtUsd(cents, sign) {
+  const a = Math.abs(cents), c = a % 100;
+  return (cents < 0 ? '−' : sign && cents > 0 ? '+' : '') + '$' + fmt((a - c) / 100) + (c ? '.' + String(c).padStart(2, '0') : '');
+}
+/* 🔹 نهاية المقطع: fmtUsd */
 
 /* 🔹 الوظيفة: تحويل النص المكتوب إلى عدد صحيح دون كسور عشرية، بإزاحة الخانات نصياً.
    🔹 الاستخدام: parseAmount('0.25', 3) = 250، و parseAmount('12.5', 2) = 1250 سنتاً
@@ -353,9 +363,9 @@ async function decryptBackup(text, password) {
 /* 🔹 نهاية المقطع: decryptBackup */
 
 /* 🔹 الوظيفة: صندوق جديد بقيمه الافتراضية. لكل صندوق تبويباته وعملياته وحدوده.
-   🔹 الاستخدام: newBox(id, 'الوالد', 1, false)
+   🔹 الاستخدام: newBox(id, 'الوالد', 1, false)، والعملة cur: دينار IQD أو دولار USD (المبالغ فيه بالسنتات)
    🔹 الجزء الذي يستخدمه: أول تشغيل، وإضافة صندوق، والترقية من v3. */
-function newBox(id, name, color, thousands, order = 0) { return { id, name, color, order, carry: false, opening: 0, thousands }; }
+function newBox(id, name, color, thousands, order = 0) { return { id, name, color, order, carry: false, opening: 0, thousands, cur: 'IQD' }; }
 /* 🔹 نهاية المقطع: newBox */
 
 /* 🔹 الوظيفة: فحص صارم لبيانات النسخة قبل قبولها، ونسخ الحقول المعروفة فقط.
@@ -372,7 +382,7 @@ function validateData(d) {
   const boxes = (old ? [newBox('main', 'موازنتي', 0, s.thousands !== false)] : d.boxes).map(b => {
     need(b && id(b.id) && !boxIds.has(b.id) && typeof b.name === 'string' && cleanName(b.name) && Number.isInteger(b.color) && b.color >= 0 && b.color < 6 && Number.isFinite(b.order) && bal(b.opening));
     boxIds.add(b.id);
-    return { id: b.id, name: cleanName(b.name), color: b.color, order: b.order, carry: !!b.carry, opening: b.opening, thousands: !!b.thousands };
+    return { id: b.id, name: cleanName(b.name), color: b.color, order: b.order, carry: !!b.carry, opening: b.opening, thousands: !!b.thousands && b.cur !== 'USD', cur: b.cur === 'USD' ? 'USD' : 'IQD' };
   });
   need(boxes.length);
   const seen = new Map();
@@ -443,6 +453,7 @@ function buildXlsx(sheets) {
     if (typeof v === 'number') return `<c r="${ref}" s="1"><v>${v}</v></c>`;
     if (typeof v === 'string') return str(ref, v, 0);
     if (v.b !== undefined) return typeof v.b === 'number' ? `<c r="${ref}" s="5"><v>${v.b}</v></c>` : str(ref, v.b, 3);
+    if (v.bc !== undefined) return `<c r="${ref}" s="6"><v>${v.bc / 100}</v></c>`;
     if (v.c !== undefined) return `<c r="${ref}" s="4"><v>${v.c / 100}</v></c>`;
     const serial = Math.round(Date.UTC(+v.d.slice(0, 4), +v.d.slice(5, 7) - 1, +v.d.slice(8)) / 86400000) + 25569;
     return `<c r="${ref}" s="2"><v>${serial}</v></c>`;
@@ -452,7 +463,7 @@ function buildXlsx(sheets) {
     ['_rels/.rels', `${X}<Relationships xmlns="${P}relationships"><Relationship Id="rId1" Type="${R}/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
     ['xl/workbook.xml', `${X}<workbook xmlns="${M}" xmlns:r="${R}"><sheets>${sheets.map((s, i) => `<sheet name="${esc(s.name)}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join('')}</sheets></workbook>`],
     ['xl/_rels/workbook.xml.rels', `${X}<Relationships xmlns="${P}relationships">${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="${R}/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`).join('')}<Relationship Id="rId${sheets.length + 1}" Type="${R}/styles" Target="styles.xml"/></Relationships>`],
-    ['xl/styles.xml', `${X}<styleSheet xmlns="${M}"><numFmts count="1"><numFmt numFmtId="164" formatCode="yyyy\\-mm\\-dd"/></numFmts><fonts count="2"><font><sz val="12"/><name val="Arial"/></font><font><b/><sz val="12"/><name val="Arial"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="6"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="3" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="4" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="3" fontId="1" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`]
+    ['xl/styles.xml', `${X}<styleSheet xmlns="${M}"><numFmts count="1"><numFmt numFmtId="164" formatCode="yyyy\\-mm\\-dd"/></numFmts><fonts count="2"><font><sz val="12"/><name val="Arial"/></font><font><b/><sz val="12"/><name val="Arial"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="7"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="3" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="4" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="3" fontId="1" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1"/><xf numFmtId="4" fontId="1" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`]
   ];
   sheets.forEach((s, i) => files.push([`xl/worksheets/sheet${i + 1}.xml`, `${X}<worksheet xmlns="${M}"><sheetViews><sheetView rightToLeft="1" workbookViewId="0"/></sheetViews><cols>${s.widths.map((w, c) => `<col min="${c + 1}" max="${c + 1}" width="${w}" customWidth="1"/>`).join('')}</cols><sheetData>${s.rows.map((r, y) => `<row r="${y + 1}">${r.map((v, x) => cell(v, y, x)).join('')}</row>`).join('')}</sheetData></worksheet>`]));
   return zip(files);
@@ -487,7 +498,7 @@ const byAmount = (a, b) => a.kind !== b.kind ? (a.kind === 'exp' ? -1 : 1) : b.a
    🔹 الجزء الذي يستخدمه: زر «تصدير». */
 function exportSheets(tx, nodes, prefix, box) {
   const t = totals(tx, nodes, prefix), get = n => t.sum.get(n.id) || 0;
-  const map = new Map(nodes.map(n => [n.id, n]));
+  const map = new Map(nodes.map(n => [n.id, n])), usd = !!box && box.cur === 'USD';
   const sum = [[{ b: box ? box.name : 'قاصة' }, { b: prefix.length === 7 ? monthName(prefix) : prefix }], []];
   if (prefix.length === 4) {
     sum.push(['الشهر', 'الواردات', 'المصروفات', 'الصافي'].map(b => ({ b })));
@@ -505,12 +516,14 @@ function exportSheets(tx, nodes, prefix, box) {
   }
   sum.push([], [{ b: 'الصافي' }, { b: t.net }]);
   if (box && box.carry) sum.push([{ b: 'التراكمي' }, { b: runningBalance(tx, box.opening, prefix + (prefix.length === 4 ? '-12-31' : '-31')) }]);
-  const ops = [['التاريخ', 'النوع', 'الجذر', 'الفرع', 'المبلغ', 'دولار', 'سعر الصرف', 'ملاحظة'].map(b => ({ b }))];
+  const ops = [['التاريخ', 'النوع', 'الجذر', 'الفرع', usd ? 'المبلغ بالدولار' : 'المبلغ', 'دولار', 'سعر الصرف', 'ملاحظة'].map(b => ({ b }))];
   for (const x of tx.filter(x => x.date.startsWith(prefix)).sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : a.ts - b.ts)) {
     const n = map.get(x.node), p = n.parent ? map.get(n.parent) : n;
-    ops.push([{ d: x.date }, x.kind === 'inc' ? 'وارد' : 'مصروف', p.name, n.parent ? n.name : '', x.amount, x.usd ? { c: x.usd } : '', x.rate || '', x.note]);
+    ops.push([{ d: x.date }, x.kind === 'inc' ? 'وارد' : 'مصروف', p.name, n.parent ? n.name : '', usd ? { c: x.amount } : x.amount, x.usd ? { c: x.usd } : '', x.rate || '', x.note]);
   }
-  return [{ name: 'الملخص', widths: [26, 18, 18, 18], rows: sum }, { name: 'العمليات', widths: [14, 10, 20, 20, 16, 12, 12, 32], rows: ops }];
+  // في صندوق الدولار تُكتب المبالغ بالدولار والسنت
+  const rows = usd ? sum.map(r => r.map(v => typeof v === 'number' ? { c: v } : v && typeof v.b === 'number' ? { bc: v.b } : v)) : sum;
+  return [{ name: 'الملخص', widths: [26, 18, 18, 18], rows }, { name: 'العمليات', widths: [14, 10, 20, 20, 16, 12, 12, 32], rows: ops }];
 }
 /* 🔹 نهاية المقطع: exportSheets */
 /* قاصة: الواجهة والتخزين المحلي. كل نص يكتبه المستخدم يُعرض بـ textContent فقط. */
@@ -563,10 +576,12 @@ function icon(k) {
   return s;
 }
 const line = () => h('div', { class: 'ln' });
-const num = (v, cls, sign) => h('span', { class: 'n ' + (cls || '') }, fmt(v, sign));
+const isUsd = () => box()?.cur === 'USD';
+const money = (v, sign) => isUsd() ? fmtUsd(v, sign) : fmt(v, sign);
+const num = (v, cls, sign) => h('span', { class: 'n ' + (cls || '') }, money(v, sign));
 const net = v => num(v, v < 0 ? 'out' : v > 0 ? 'in' : '', true);
 const btn = (t, f, cls = '') => h('button', { class: 'btn ' + cls, onclick: f }, t);
-const big = (v, cls, sign) => h('div', { class: 'big n ' + (cls || '') + (Math.abs(v) >= 1e9 ? ' long' : '') }, fmt(v, sign));
+const big = (v, cls, sign) => h('div', { class: 'big n ' + (cls || '') + (Math.abs(v) >= 1e9 ? ' long' : '') }, money(v, sign));
 function seg(items, cur, f) {
   return h('div', { class: 'sg' }, items.map(([k, t, c]) => h('button', { class: c, 'aria-pressed': String(k === cur), onclick: () => f(k) }, t)));
 }
@@ -747,7 +762,7 @@ function go(tab) { if (tab !== S.tab) { S.open.clear(); S.zero = false; } S.tab 
    🔹 الجزء الذي يستخدمه: كل الشاشات. */
 const dot = b => { const e = h('span', { class: 'dot' }); e.style.setProperty('background', COLORS[b.color][document.documentElement.dataset.theme === 'light' ? 1 : 0]); return e; };
 function topBar(extra) {
-  return h('div', { class: 'row top' }, h('button', { class: 'pill', 'aria-label': 'الصندوق: ' + box().name, onclick: boxesSheet }, dot(box()), h('span', { class: 't' }, box().name), '▾'), extra);
+  return h('div', { class: 'row top' }, h('button', { class: 'pill', 'aria-label': 'الصندوق: ' + box().name, onclick: boxesSheet }, dot(box()), h('span', { class: 't' }, box().name), isUsd() && h('b', null, '$'), '▾'), extra);
 }
 /* 🔹 نهاية المقطع: topBar */
 
@@ -757,7 +772,7 @@ function topBar(extra) {
 function boxesSheet() {
   const cur = box().id, pill = document.querySelector('.pill');
   if (S.tab !== 'rec') document.getElementById('view').scrollTop = 0;
-  const close = sheet('الصناديق', boxes().map(b => [h('div', { class: 'row boxrow' + (b.id === cur ? ' cur' : '') }, h('button', { class: 'it grow', 'aria-pressed': String(b.id === cur), onclick: () => { close(); if (b.id !== cur) useBox(b.id); } }, dot(b), h('span', { class: 't grow' }, b.name), b.id === cur && h('span', { class: 'tick' }, '✓')), h('button', { class: 'lnk', 'aria-label': 'تعديل ' + b.name, onclick: () => boxSheet(b) }, 'تعديل')), line()]),
+  const close = sheet('الصناديق', boxes().map(b => [h('div', { class: 'row boxrow' + (b.id === cur ? ' cur' : '') }, h('button', { class: 'it grow', 'aria-pressed': String(b.id === cur), onclick: () => { close(); if (b.id !== cur) useBox(b.id); } }, dot(b), h('span', { class: 't grow' }, b.name, b.cur === 'USD' && h('span', { class: 'mu' }, '  $')), b.id === cur && h('span', { class: 'tick' }, '✓')), h('button', { class: 'lnk', 'aria-label': 'تعديل ' + b.name, onclick: () => boxSheet(b) }, 'تعديل')), line()]),
     h('button', { class: 'it new', onclick: () => boxSheet(null) }, '+ صندوق جديد'));
   const dim = document.getElementById('dim'); dim.className = 'drop';
   dim.style.setProperty('padding-top', Math.max(8, (pill ? pill.getBoundingClientRect().bottom : 60) + 6) + 'px');
@@ -770,21 +785,23 @@ function boxesSheet() {
 function boxSheet(b) {
   const used = boxes().map(x => x.color), d = b ? { ...b } : { ...newBox(newId(), '', [0, 1, 2, 3, 4, 5].find(i => !used.includes(i)) ?? 0, false, Math.max(...boxes().map(x => x.order)) + 1) };
   const name = h('input', { class: 'fld', value: d.name, maxlength: 40, placeholder: 'مثال: الوالد' });
-  const open = h('input', { class: 'fld', inputmode: 'numeric', dir: 'ltr', value: d.opening ? String(Math.abs(d.opening)) : '', placeholder: '0' });
+  const sh = () => d.cur === 'USD' ? 2 : 0, used2 = b && [...S.all.tx.values()].some(t => t.box === b.id);
+  const open = h('input', { class: 'fld', inputmode: 'decimal', dir: 'ltr', value: d.opening ? unparseAmount(Math.abs(d.opening), sh()) : '', placeholder: '0' });
   let neg = d.opening < 0;
   const from = !b && h('select', { class: 'fld' }, h('option', { value: '' }, 'أبدأ بلا تبويبات'), boxes().map(x => h('option', { value: x.id }, 'نسخ تبويبات ' + x.name)));
-  const colors = h('div', { class: 'row gaps' }), carry = h('div'), openBox = h('div');
+  const colors = h('div', { class: 'row gaps' }), curBox = h('div'), carry = h('div'), openBox = h('div');
   const paint = () => {
     colors.replaceChildren(...COLORS.map((c, i) => { const e = h('button', { class: 'sw', 'aria-label': 'لون ' + (i + 1), 'aria-pressed': String(d.color === i), onclick: () => { d.color = i; paint(); } }); e.style.setProperty('--c', c[document.documentElement.dataset.theme === 'light' ? 1 : 0]); return e; }));
+    curBox.replaceChildren(used2 ? h('div', { class: 'fld ro' }, d.cur === 'USD' ? 'دولار' : 'دينار') : seg([['IQD', 'دينار'], ['USD', 'دولار $']], d.cur || 'IQD', v => { d.cur = v; paint(); }));
     carry.replaceChildren(seg([[false, 'كل شهر مستقل'], [true, 'رصيد تراكمي']], d.carry, v => { d.carry = v; paint(); }));
-    openBox.replaceChildren(...(d.carry ? [field('الرصيد الافتتاحي بالدينار', open), h('div', { class: 'gaps' }), seg([[false, '+ رصيد'], [true, '− عجز']], neg, v => { neg = v; paint(); })] : []));
+    openBox.replaceChildren(...(d.carry ? [field(d.cur === 'USD' ? 'الرصيد الافتتاحي بالدولار' : 'الرصيد الافتتاحي بالدينار', open), h('div', { class: 'gaps' }), seg([[false, '+ رصيد'], [true, '− عجز']], neg, v => { neg = v; paint(); })] : []));
   };
   paint();
   const ok = async () => {
-    const nm = cleanName(name.value), v = parseAmount(/^\d+$/.test(digits(open.value)) ? digits(open.value) : '', 0);
+    const nm = cleanName(name.value), ov = digits(open.value).replace('٫', '.'), good = /^\d*\.?\d*$/.test(ov), v = good ? parseAmount(ov, sh()) : 0;
     if (!nm) return toast('اكتب اسم الصندوق');
     if (boxes().some(x => x.id !== d.id && x.name === nm)) return toast('يوجد صندوق بهذا الاسم');
-    if (d.carry && open.value.trim() && !/^\d+$/.test(digits(open.value)) || v > MAX_AMOUNT) return toast('الرصيد الافتتاحي غير صحيح');
+    if (d.carry && (!good || Number.isNaN(v) || v > MAX_AMOUNT)) return toast('الرصيد الافتتاحي غير صحيح');
     const next = { ...d, name: nm, opening: d.carry ? neg ? -v : v : 0 }, ops = [['boxes', 'put', next]];
     if (from && from.value) {
       const ids = new Map(), src = [...S.all.nodes.values()].filter(n => n.box === from.value && !n.hidden);
@@ -792,11 +809,14 @@ function boxSheet(b) {
       for (const n of src) if (!n.parent || ids.has(n.parent)) ops.push(['nodes', 'put', { ...n, id: ids.get(n.id), parent: n.parent ? ids.get(n.parent) : null, box: next.id, limits: [] }]);
       next.thousands = S.all.boxes.get(from.value).thousands;
     }
+    if (next.cur === 'USD') next.thousands = false;
+    // تغيير العملة قبل أول عملية يلغي الحدود القديمة لأن وحدتها مختلفة
+    if (b && (b.cur || 'IQD') !== (next.cur || 'IQD')) for (const n of S.all.nodes.values()) if (n.box === b.id && n.limits?.length) ops.push(['nodes', 'put', { ...n, limits: [] }]);
     if (!await save(ops)) return;
     close(); if (b) render(); else await useBox(next.id);
     toast(b ? 'حُفظ الصندوق' : 'أُنشئ صندوق ' + nm);
   };
-  const close = sheet(b ? 'تعديل الصندوق' : 'صندوق جديد', field('الاسم', name), h('label', { class: 'lb' }, h('span', null, 'اللون')), colors, h('label', { class: 'lb' }, h('span', null, 'حساب الأشهر')), carry, openBox, from && field('التبويبات', from),
+  const close = sheet(b ? 'تعديل الصندوق' : 'صندوق جديد', field('الاسم', name), h('label', { class: 'lb' }, h('span', null, 'اللون')), colors, h('label', { class: 'lb' }, h('span', null, used2 ? 'العملة (لا تتغير بعد أول عملية)' : 'العملة')), curBox, h('label', { class: 'lb' }, h('span', null, 'حساب الأشهر')), carry, openBox, from && field('التبويبات', from),
     h('div', { class: 'row gap' }, btn(b ? 'حفظ' : 'إنشاء', ok, 'pri grow'), btn('إلغاء', () => close(), 'grow')), b && boxes().length > 1 && h('div', { class: 'gap' }, btn('حذف الصندوق', () => dropBox(b), 'del wide')));
 }
 /* 🔹 نهاية المقطع: boxSheet */
@@ -855,7 +875,7 @@ function fromTx(t) {
   const n = nodeOf(t.node);
   return { edit: t, kind: t.kind, str: t.usd ? unparseAmount(t.usd, 2) : unparseAmount(t.amount, shiftOf(false)), sel: true, usd: !!t.usd, rate: t.rate || S.set.lastRate, root: n.parent || n.id, kid: n.parent ? n.id : '', date: t.date, note: t.note };
 }
-const shiftOf = usd => usd ? 2 : box().thousands ? 3 : 0;
+const shiftOf = usd => usd || isUsd() ? 2 : box().thousands ? 3 : 0;
 const amountOf = r => { const v = parseAmount(r.str, shiftOf(r.usd)); return r.usd ? usdToIqd(v, r.rate) : v; };
 /* 🔹 نهاية المقطع: بيانات التسجيل */
 
@@ -883,7 +903,7 @@ function paintAmount() {
   if (!e) return;
   e.className = 'amt ' + (v ? R.kind === 'exp' ? 'out' : 'in' : 'zero') + (R.sel && R.str ? ' sel' : '');
   e.replaceChildren(big(R.kind === 'exp' ? -v : v, '', true));
-  sub.textContent = R.usd ? (R.str || '0') + ' دولار بسعر ' + fmt(R.rate) : box().thousands ? (R.str ? 'كتبت ' + R.str + '، بالآلاف' : 'الإدخال بالآلاف') : 'دينار';
+  sub.textContent = R.usd ? (R.str || '0') + ' دولار بسعر ' + fmt(R.rate) : isUsd() ? 'دولار' : box().thousands ? (R.str ? 'كتبت ' + R.str + '، بالآلاف' : 'الإدخال بالآلاف') : 'دينار';
 }
 /* 🔹 نهاية المقطع: paintAmount */
 
@@ -957,7 +977,7 @@ function viewRec() {
     h('div', { class: 'up' }, R.edit ? h('div', { class: 'row' }, h('h1', null, 'تعديل العملية'), btn('إلغاء', () => { R = null; go('log'); }, 'sm')) : [topBar(h('span', { class: 'mu' }, 'صافي الشهر ', net(month.net))), banner()],
       h('div', { class: 'gaps' }), seg([['exp', '− مصروف', 'exp'], ['inc', '+ وارد', 'inc']], R.kind, k => { if (k !== R.kind) { R.kind = k; R.root = R.kid = ''; render(); } }),
       h('div', { class: 'money ' + R.kind }, h('button', { id: 'amt', class: 'amt', 'aria-label': 'المبلغ', onclick: () => { R.sel = true; paintAmount(); } }),
-        h('div', { class: 'row' }, h('div', { id: 'sub', class: 'mu' }), h('div', { class: 'sg cur' }, h('button', { 'aria-pressed': String(!R.usd), onclick: () => { if (R.usd) { R.usd = false; R.str = ''; render(); } } }, 'دينار'), h('button', { 'aria-pressed': String(R.usd), onclick: currencySheet }, 'دولار')))),
+        h('div', { class: 'row' }, h('div', { id: 'sub', class: 'mu' }), !isUsd() && h('div', { class: 'sg cur' }, h('button', { 'aria-pressed': String(!R.usd), onclick: () => { if (R.usd) { R.usd = false; R.str = ''; render(); } } }, 'دينار'), h('button', { 'aria-pressed': String(R.usd), onclick: currencySheet }, 'دولار')))),
       dateRow(),
       h('div', { class: 'gaps' }, line()),
       roots.length ? h('div', { class: 'tree' }, h('div', { class: 'chips roots' }, roots.map(({ node }) => chip(node, node.id === R.root, () => { R.root = node.id; R.kid = ''; render(); document.querySelector('.up .sub:last-child')?.scrollIntoView({ block: 'nearest' }); }))),
@@ -1016,8 +1036,8 @@ function limitWarning(t) {
   for (const x of [n, n.parent && nodeOf(n.parent)]) {
     if (!x) continue;
     const lim = limitFor(x, ym), spent = sums.get(x.id) || 0, st = limitState(spent, lim);
-    if (st === 'over') return fullName(x) + ' تجاوز الحد بـ ' + fmt(spent - lim);
-    if (st === 'near') return fullName(x) + ' اقترب من الحد، بقي ' + fmt(lim - spent);
+    if (st === 'over') return fullName(x) + ' تجاوز الحد بـ ' + money(spent - lim);
+    if (st === 'near') return fullName(x) + ' اقترب من الحد، بقي ' + money(lim - spent);
   }
   return '';
 }
@@ -1027,7 +1047,7 @@ function limitWarning(t) {
    🔹 الاستخدام: removeTx(t)
    🔹 الجزء الذي يستخدمه: تفاصيل العملية، وشاشة التعديل. */
 function removeTx(t) {
-  ask('حذف هذه العملية؟', fullName(nodeOf(t.node)) + '، ' + fmt(t.amount) + ' دينار، ' + dayName(t.date) + '. لا يمكن التراجع بعد الحذف.', 'نعم، احذف', async () => {
+  ask('حذف هذه العملية؟', fullName(nodeOf(t.node)) + '، ' + money(t.amount) + (isUsd() ? '، ' : ' دينار، ') + dayName(t.date) + '. لا يمكن التراجع بعد الحذف.', 'نعم، احذف', async () => {
     if (!await save([['tx', 'delete', t.id]])) return;
     const name = fullName(nodeOf(t.node)); R = null; go('log'); flash('تم الحذف', name, t.kind === 'inc' ? t.amount : -t.amount, 'gone');
   }, true);
@@ -1095,13 +1115,13 @@ function itemSheet() {
 function logList() {
   const f = S.log, q = f.q.trim().toLowerCase(), qn = digits(f.q);
   const rows = S.tx.filter(t => (!f.kind || t.kind === f.kind) && (!f.from || t.date >= f.from) && (!f.to || t.date <= f.to) && (!f.node || t.node === f.node || nodeOf(t.node).parent === f.node)
-    && (!q || fullName(nodeOf(t.node)).toLowerCase().includes(q) || t.note.toLowerCase().includes(q) || (/^\d+$/.test(qn) && String(t.amount).includes(qn))));
+    && (!q || fullName(nodeOf(t.node)).toLowerCase().includes(q) || t.note.toLowerCase().includes(q) || (/^[\d.]+$/.test(qn) && (isUsd() ? unparseAmount(t.amount, 2) : String(t.amount)).includes(qn))));
   if (!rows.length) return [h('p', { class: 'mu gap c' }, S.tx.length ? 'لا عمليات بهذه الفلاتر' : 'لا عمليات بعد')];
   rows.sort((a, b) => a.date === b.date ? b.ts - a.ts : a.date < b.date ? 1 : -1);
   const all = totals(rows, S.nodes, ''), days = new Map();
   for (const t of rows) { const d = days.get(t.date) || { inc: 0, exp: 0, list: [] }; d[t.kind] += t.amount; d.list.push(t); days.set(t.date, d); }
   const cell = (t, e) => h('div', null, h('div', { class: 'mu' }, t), e), show = k => !f.kind || f.kind === k;
-  const out = [h('div', { class: 'cells sum gap' }, show('inc') && cell('الواردات', num(all.inc, 'in', true)), show('exp') && cell('المصروفات', num(-all.exp, 'out')), !f.kind && cell('الصافي', net(all.net)), f.kind && cell('العمليات', num(rows.length)))];
+  const out = [h('div', { class: 'cells sum gap' }, show('inc') && cell('الواردات', num(all.inc, 'in', true)), show('exp') && cell('المصروفات', num(-all.exp, 'out')), !f.kind && cell('الصافي', net(all.net)), f.kind && cell('العمليات', h('span', { class: 'n' }, fmt(rows.length))))];
   for (const [day, d] of [...days].slice(0, f.max)) {
     const open = f.open.has(day) || !!q;
     out.push(h('div', { class: 'card days gaps' }, h('button', { class: 'it dayh', 'aria-expanded': String(open), onclick: () => { open ? f.open.delete(day) : f.open.add(day); render(); } },
@@ -1206,7 +1226,7 @@ function limitSheet(n) {
     const next = withLimit(n, S.ym, v);
     if (await save([['nodes', 'put', next]])) { close(); render(); }
   };
-  const close = sheet('حد ' + fullName(n), field(sh ? 'الحد الشهري بالآلاف (500 تعني 500,000)' : 'الحد الشهري', inp), h('p', { class: 'mu' }, 'يسري من ' + monthName(S.ym) + '، ولا يغيّر الأشهر السابقة.'),
+  const close = sheet('حد ' + fullName(n), field(isUsd() ? 'الحد الشهري بالدولار' : sh ? 'الحد الشهري بالآلاف (500 تعني 500,000)' : 'الحد الشهري', inp), h('p', { class: 'mu' }, 'يسري من ' + monthName(S.ym) + '، ولا يغيّر الأشهر السابقة.'),
     h('div', { class: 'row gap' }, btn('حفظ', () => { const s = digits(inp.value).replace('٫', '.'); put(s && !/^\d*\.?\d*$/.test(s) ? NaN : parseAmount(s, sh)); }, 'pri grow'), cur ? btn('إزالة الحد', () => put(0), 'del grow') : btn('إلغاء', () => close(), 'grow')));
 }
 /* 🔹 نهاية المقطع: الموازنة */
@@ -1240,7 +1260,7 @@ function viewMenu() {
     h('h2', { class: 'part' }, dot(b), 'صندوق ' + b.name),
     opt('التبويبات', 'الجذور والفروع والواردات', small('تعديل', () => go('tree'))),
     opt('حدود الموازنة', 'حد شهري اختياري لكل بند', small('تعديل', () => { S.monthMode = 'plan'; go('month'); })),
-    opt('الإدخال بالآلاف', b.thousands ? 'تكتب 40 فتُسجَّل 40,000' : 'تكتب المبلغ كاملاً', pick([[true, 'نعم'], [false, 'لا']], b.thousands, async v => { await save([['boxes', 'put', { ...box(), thousands: v }]]); R = null; render(); }, 'الإدخال بالآلاف')),
+    !isUsd() && opt('الإدخال بالآلاف', b.thousands ? 'تكتب 40 فتُسجَّل 40,000' : 'تكتب المبلغ كاملاً', pick([[true, 'نعم'], [false, 'لا']], b.thousands, async v => { await save([['boxes', 'put', { ...box(), thousands: v }]]); R = null; render(); }, 'الإدخال بالآلاف')),
     opt('ملف Excel', 'لشهر أو سنة', small('تصدير', () => exportSheet(S.ym))),
     h('h2', { class: 'part' }, 'التطبيق'),
     opt('الصناديق', 'العدد: ' + boxes().length, small('إدارة', boxesSheet)),
