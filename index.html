@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-jwg6vOWRriD6L40ikRYXkWoIPko2BFaxkn9Lo7BdpLk='; style-src 'sha256-A17jHFgkCvmxapQrpcCpY+vFkFyw2b/P1keQmrK45Q8='; img-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-h7kXIbuA9RXV+7sPi67r9wduqKuL8wyXoZZ16En5ppQ='; style-src 'sha256-kGjq7t6P7FAsnpPuCTco6mFqFzoYgA38G8v9UlTw7Tc='; img-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex">
@@ -133,6 +133,7 @@ nav,[data-theme=dark] nav{margin:4px 12px max(8px,calc(env(safe-area-inset-botto
 nav button{min-height:54px;font-size:13px;font-weight:600;border-radius:18px;color:var(--nv)}nav svg{width:26px;height:26px;stroke-width:1.7}nav [aria-current]{background:var(--ac);color:var(--on)}
 @media (max-height:700px){.rec .note1{height:46px;min-height:46px;margin-bottom:8px}.rec .k+.row{margin-top:8px}nav button{min-height:46px}}
 .fld.ro{color:var(--mu);display:flex;align-items:center}
+.xr{padding:4px 0;min-height:0;font-size:inherit;text-align:start}.btn.mv{padding-inline:14px}
 </style>
 </head>
 <body>
@@ -140,7 +141,7 @@ nav button{min-height:54px;font-size:13px;font-weight:600;border-radius:18px;col
 <script>
 'use strict';
 /* قاصة: المنطق الأساسي (حسابات، تشفير، ملفات). لا يلمس الشاشة. */
-const APP_VERSION = 'v9';
+const APP_VERSION = 'v10';
 const KDF_ITERATIONS = 600000; // توصية OWASP لـ PBKDF2-HMAC-SHA256
 const MAX_AMOUNT = 999999999999;
 const MONTHS = ['كانون الثاني', 'شباط', 'آذار', 'نيسان', 'أيار', 'حزيران', 'تموز', 'آب', 'أيلول', 'تشرين الأول', 'تشرين الثاني', 'كانون الأول'];
@@ -192,6 +193,12 @@ function unparseAmount(n, shift) {
    🔹 الجزء الذي يستخدمه: شاشة التسجيل. */
 function usdToIqd(cents, rate) { return Math.round(cents * rate / 100); }
 /* 🔹 نهاية المقطع: usdToIqd */
+
+/* 🔹 الوظيفة: المبلغ الذي يصل إلى الصندوق الآخر بوحدته: دينار صحيح، أو سنتات للدولار.
+   🔹 الاستخدام: peerAmount(1500000, false, true, 1500) = 100000 (أي 1,000 دولار)
+   🔹 الجزء الذي يستخدمه: النقل بين الصناديق وتعديله. */
+function peerAmount(amount, usd, toUsd, rate) { return usd === toUsd ? amount : usd ? usdToIqd(amount, rate) : Math.round(amount * 100 / rate); }
+/* 🔹 نهاية المقطع: peerAmount */
 
 /* 🔹 الوظيفة: تاريخ محلي بصيغة YYYY-MM-DD.
    🔹 الاستخدام: dayStr() لليوم، أو dayStr(date)
@@ -403,8 +410,14 @@ function validateData(d) {
     const box = seen.get(t.node).box; need(old || t.box === box);
     const o = { id: t.id, box, kind: t.kind, node: t.node, amount: t.amount, date: t.date, note: String(t.note || '').slice(0, 200), ts: t.ts };
     if (t.usd !== undefined) { need(int(t.usd, MAX_AMOUNT) && int(t.rate, 10000000)); o.usd = t.usd; o.rate = t.rate; }
+    if (t.xr !== undefined) { need(int(t.xr, 10000000)); o.xr = t.xr; }
+    if (id(t.link)) o.link = t.link;
+    if (typeof t.gone === 'string' && cleanName(t.gone)) o.gone = cleanName(t.gone);
     return o;
   });
+  // طرفا النقل يجب أن يشير كل منهما إلى الآخر، وإلا تبقى العملية عادية بلا ربط
+  const byId = new Map(tx.map(t => [t.id, t])), lone = tx.filter(t => { const p = byId.get(t.link); return t.link && !(p && p.link === t.id && p.box !== t.box && p.kind !== t.kind); });
+  for (const t of lone) delete t.link;
   return { boxes, nodes, tx, settings: { box: boxIds.has(s.box) ? s.box : boxes[0].id, theme: ['light', 'dark'].includes(s.theme) ? s.theme : 'auto', lastRate: int(s.lastRate, 10000000) ? s.lastRate : 0 } };
 }
 /* 🔹 نهاية المقطع: validateData */
@@ -496,7 +509,7 @@ const byAmount = (a, b) => a.kind !== b.kind ? (a.kind === 'exp' ? -1 : 1) : b.a
 /* 🔹 الوظيفة: تجهيز ورقتي التصدير (الملخص والعمليات) لشهر أو سنة.
    🔹 الاستخدام: buildXlsx(exportSheets(tx, nodes, '2027-01'))
    🔹 الجزء الذي يستخدمه: زر «تصدير». */
-function exportSheets(tx, nodes, prefix, box) {
+function exportSheets(tx, nodes, prefix, box, peer = () => '') {
   const t = totals(tx, nodes, prefix), get = n => t.sum.get(n.id) || 0;
   const map = new Map(nodes.map(n => [n.id, n])), usd = !!box && box.cur === 'USD';
   const sum = [[{ b: box ? box.name : 'قاصة' }, { b: prefix.length === 7 ? monthName(prefix) : prefix }], []];
@@ -516,14 +529,14 @@ function exportSheets(tx, nodes, prefix, box) {
   }
   sum.push([], [{ b: 'الصافي' }, { b: t.net }]);
   if (box && box.carry) sum.push([{ b: 'التراكمي' }, { b: runningBalance(tx, box.opening, prefix + (prefix.length === 4 ? '-12-31' : '-31')) }]);
-  const ops = [['التاريخ', 'النوع', 'الجذر', 'الفرع', usd ? 'المبلغ بالدولار' : 'المبلغ', 'دولار', 'سعر الصرف', 'ملاحظة'].map(b => ({ b }))];
+  const ops = [['التاريخ', 'النوع', 'الجذر', 'الفرع', usd ? 'المبلغ بالدولار' : 'المبلغ', 'دولار', 'سعر الصرف', 'ملاحظة', 'النقل'].map(b => ({ b }))];
   for (const x of tx.filter(x => x.date.startsWith(prefix)).sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : a.ts - b.ts)) {
     const n = map.get(x.node), p = n.parent ? map.get(n.parent) : n;
-    ops.push([{ d: x.date }, x.kind === 'inc' ? 'وارد' : 'مصروف', p.name, n.parent ? n.name : '', usd ? { c: x.amount } : x.amount, x.usd ? { c: x.usd } : '', x.rate || '', x.note]);
+    ops.push([{ d: x.date }, x.kind === 'inc' ? 'وارد' : 'مصروف', p.name, n.parent ? n.name : '', usd ? { c: x.amount } : x.amount, x.usd ? { c: x.usd } : '', x.rate || x.xr || '', x.note, peer(x)]);
   }
   // في صندوق الدولار تُكتب المبالغ بالدولار والسنت
   const rows = usd ? sum.map(r => r.map(v => typeof v === 'number' ? { c: v } : v && typeof v.b === 'number' ? { bc: v.b } : v)) : sum;
-  return [{ name: 'الملخص', widths: [26, 18, 18, 18], rows }, { name: 'العمليات', widths: [14, 10, 20, 20, 16, 12, 12, 32], rows: ops }];
+  return [{ name: 'الملخص', widths: [26, 18, 18, 18], rows }, { name: 'العمليات', widths: [14, 10, 20, 20, 16, 12, 12, 32, 24], rows: ops }];
 }
 /* 🔹 نهاية المقطع: exportSheets */
 /* قاصة: الواجهة والتخزين المحلي. كل نص يكتبه المستخدم يُعرض بـ textContent فقط. */
@@ -732,10 +745,22 @@ function sheet(title, ...kids) {
 }
 function ask(title, text, yes, f, danger) {
   const close = sheet(title, h('p', null, text), h('div', { class: 'row gap' }, btn(yes, () => { close(); f(); }, 'grow ' + (danger ? 'exp' : 'pri')), btn('إلغاء', () => close(), 'grow')));
-  document.getElementById('dim').className = 'mid';
+  middle();
+}
+// يضع النافذة المفتوحة وسط الجزء الظاهر من الشاشة، ويتابع ظهور لوحة المفاتيح
+function middle() {
+  const dim = document.getElementById('dim'), v = window.visualViewport;
+  dim.className = 'mid';
+  if (!v) return;
+  const fit = () => {
+    if (!dim.isConnected) { v.removeEventListener('resize', fit); v.removeEventListener('scroll', fit); return; }
+    dim.style.setProperty('padding-top', 22 + v.offsetTop + 'px');
+    dim.style.setProperty('padding-bottom', 22 + Math.max(0, innerHeight - v.height - v.offsetTop) + 'px');
+  };
+  v.addEventListener('resize', fit); v.addEventListener('scroll', fit); fit();
 }
 const field = (label, input) => h('label', { class: 'lb' }, h('span', null, label), input);
-/* 🔹 نهاية المقطع: sheet / ask / field */
+/* 🔹 نهاية المقطع: sheet / ask / middle / field */
 
 /* 🔹 الوظيفة: رسم الشاشة الحالية وشريط التبويب.
    🔹 الاستخدام: render()، أو go('month') للانتقال
@@ -813,7 +838,7 @@ function boxSheet(b) {
     // تغيير العملة قبل أول عملية يلغي الحدود القديمة لأن وحدتها مختلفة
     if (b && (b.cur || 'IQD') !== (next.cur || 'IQD')) for (const n of S.all.nodes.values()) if (n.box === b.id && n.limits?.length) ops.push(['nodes', 'put', { ...n, limits: [] }]);
     if (!await save(ops)) return;
-    close(); if (b) render(); else await useBox(next.id);
+    close(); if (R) R.to = null; if (b) render(); else await useBox(next.id);
     toast(b ? 'حُفظ الصندوق' : 'أُنشئ صندوق ' + nm);
   };
   const close = sheet(b ? 'تعديل الصندوق' : 'صندوق جديد', field('الاسم', name), h('label', { class: 'lb' }, h('span', null, 'اللون')), colors, h('label', { class: 'lb' }, h('span', null, used2 ? 'العملة (لا تتغير بعد أول عملية)' : 'العملة')), curBox, h('label', { class: 'lb' }, h('span', null, 'حساب الأشهر')), carry, openBox, from && field('التبويبات', from),
@@ -830,7 +855,7 @@ function dropBox(b) {
   const close = sheet('حذف صندوق ' + b.name + '؟', h('p', null, 'ستُحذف تبويباته وعملياته (' + fmt(own.length) + ') نهائياً. الصناديق الأخرى لا تتأثر.'), field('اكتب اسم الصندوق للتأكيد', inp),
     h('div', { class: 'row gap' }, btn('حذف', async () => {
       if (cleanName(inp.value) !== b.name) return toast('الاسم غير مطابق');
-      const ops = [['boxes', 'delete', b.id], ...own.map(t => ['tx', 'delete', t.id]), ...[...S.all.nodes.values()].filter(n => n.box === b.id).map(n => ['nodes', 'delete', n.id])];
+      const ops = [['boxes', 'delete', b.id], ...own.map(t => ['tx', 'delete', t.id]), ...unlink(own, b.name), ...[...S.all.nodes.values()].filter(n => n.box === b.id).map(n => ['nodes', 'delete', n.id])];
       if (!await save(ops)) return;
       close(); await useBox(box().id); toast('حُذف الصندوق');
     }, 'exp grow'), btn('إلغاء', () => close(), 'grow')));
@@ -870,10 +895,10 @@ function banner() {
 /* 🔹 الوظيفة: بيانات نموذج التسجيل، فارغة أو معبأة من عملية للتعديل.
    🔹 الاستخدام: R = blank('exp') أو R = fromTx(t)
    🔹 الجزء الذي يستخدمه: شاشة التسجيل. */
-const blank = kind => ({ edit: null, kind, str: '', sel: false, usd: false, rate: S.set.lastRate, root: S.nodes.some(n => n.id === S.root && n.kind === kind && !n.hidden) ? S.root : '', kid: '', date: dayStr(), note: '' });
+const blank = kind => ({ edit: null, kind, str: '', sel: false, usd: false, rate: S.set.lastRate, root: S.nodes.some(n => n.id === S.root && n.kind === kind && !n.hidden) ? S.root : '', kid: '', date: dayStr(), note: '', to: null });
 function fromTx(t) {
   const n = nodeOf(t.node);
-  return { edit: t, kind: t.kind, str: t.usd ? unparseAmount(t.usd, 2) : unparseAmount(t.amount, shiftOf(false)), sel: true, usd: !!t.usd, rate: t.rate || S.set.lastRate, root: n.parent || n.id, kid: n.parent ? n.id : '', date: t.date, note: t.note };
+  return { edit: t, kind: t.kind, str: t.usd ? unparseAmount(t.usd, 2) : unparseAmount(t.amount, shiftOf(false)), sel: true, usd: !!t.usd, rate: t.rate || t.xr || S.set.lastRate, to: null, root: n.parent || n.id, kid: n.parent ? n.id : '', date: t.date, note: t.note };
 }
 const shiftOf = usd => usd || isUsd() ? 2 : box().thousands ? 3 : 0;
 const amountOf = r => { const v = parseAmount(r.str, shiftOf(r.usd)); return r.usd ? usdToIqd(v, r.rate) : v; };
@@ -903,8 +928,10 @@ function paintAmount() {
   if (!e) return;
   e.className = 'amt ' + (v ? R.kind === 'exp' ? 'out' : 'in' : 'zero') + (R.sel && R.str ? ' sel' : '');
   e.replaceChildren(big(R.kind === 'exp' ? -v : v, '', true));
+  if (crossed() && !R.usd) { sub.replaceChildren(h('button', { class: 'lnk xr', onclick: () => rateSheet('سعر الصرف', v => { R.rate = v; }) }, (R.kind === 'exp' ? 'يصل ' : 'خرج '), h('bdi', null, peerMoney(v)), ' بسعر ' + fmt(R.rate) + ' ✎')); return; }
   sub.textContent = R.usd ? (R.str || '0') + ' دولار بسعر ' + fmt(R.rate) : isUsd() ? 'دولار' : box().thousands ? (R.str ? 'كتبت ' + R.str + '، بالآلاف' : 'الإدخال بالآلاف') : 'دينار';
 }
+const peerMoney = v => { const a = peerAmount(v, isUsd(), !isUsd(), R.rate); return isUsd() ? fmt(a) + ' دينار' : fmtUsd(a); };
 /* 🔹 نهاية المقطع: paintAmount */
 
 /* 🔹 الوظيفة: سطر اليوم والتاريخ: تاريخ اليوم تلقائياً، وسهمان لليوم السابق والتالي، والضغط يفتح التقويم.
@@ -975,7 +1002,7 @@ function viewRec() {
   const month = totals(S.tx, S.nodes, dayStr().slice(0, 7));
   return [
     h('div', { class: 'up' }, R.edit ? h('div', { class: 'row' }, h('h1', null, 'تعديل العملية'), btn('إلغاء', () => { R = null; go('log'); }, 'sm')) : [topBar(h('span', { class: 'mu' }, 'صافي الشهر ', net(month.net))), banner()],
-      h('div', { class: 'gaps' }), seg([['exp', '− مصروف', 'exp'], ['inc', '+ وارد', 'inc']], R.kind, k => { if (k !== R.kind) { R.kind = k; R.root = R.kid = ''; render(); } }),
+      h('div', { class: 'gaps' }), seg([['exp', '− مصروف', 'exp'], ['inc', '+ وارد', 'inc']], R.kind, k => { if (R.edit && peerOf(R.edit)) return toast('عملية نقل، فلا يتغير نوعها'); if (k !== R.kind) { R.kind = k; R.to = null; R.root = R.kid = ''; render(); } }),
       h('div', { class: 'money ' + R.kind }, h('button', { id: 'amt', class: 'amt', 'aria-label': 'المبلغ', onclick: () => { R.sel = true; paintAmount(); } }),
         h('div', { class: 'row' }, h('div', { id: 'sub', class: 'mu' }), !isUsd() && h('div', { class: 'sg cur' }, h('button', { 'aria-pressed': String(!R.usd), onclick: () => { if (R.usd) { R.usd = false; R.str = ''; render(); } } }, 'دينار'), h('button', { 'aria-pressed': String(R.usd), onclick: currencySheet }, 'دولار')))),
       dateRow(),
@@ -985,32 +1012,68 @@ function viewRec() {
         : h('div', { class: 'gap' }, btn(R.kind === 'inc' ? 'إضافة مصدر وارد' : 'إضافة جذر', () => { S.treeKind = R.kind; go('tree'); }, 'wide'))),
     h('textarea', { class: 'fld note1', rows: 2, enterkeyhint: 'done', onkeydown: e => { if (e.key === 'Enter') { e.preventDefault(); e.target.blur(); } }, placeholder: 'ملاحظة (اختيارية)', maxlength: 200, value: R.note, 'aria-label': 'ملاحظة', oninput: e => { R.note = e.target.value; } }),
     h('div', { class: 'k' }, ['1', '2', '3', '4', '5', '6', '7', '8', '9', '.', '0', 'del'].map(k => h('button', { 'aria-label': k === 'del' ? 'مسح' : k === '.' ? 'فاصلة' : k, onclick: () => press(k) }, k === 'del' ? '⌫' : k))),
-    h('div', { class: 'row gaps' }, R.edit && btn('حذف', () => removeTx(R.edit), 'del'), btn(R.edit ? 'حفظ التعديل' : (R.kind === 'exp' ? 'حفظ المصروف' : 'حفظ الوارد') + (many ? ' في ' + box().name : ''), saveRec, 'grow ' + R.kind))
+    h('div', { class: 'row gaps' }, R.edit && btn('حذف', () => removeTx(R.edit), 'del'), !R.edit && many && R.kind === 'exp' && (R.to ? h('button', { class: 'btn', 'aria-label': 'إلغاء النقل', onclick: () => { R.to = null; render(); } }, '✕') : btn('نقل إلى صندوق', moveSheet, 'mv')),
+      btn(R.edit ? 'حفظ التعديل' : R.to ? 'نقل إلى ' + S.all.boxes.get(R.to.box).name + '، ' + S.all.nodes.get(R.to.node).name : (R.kind === 'exp' ? 'حفظ المصروف' : 'حفظ الوارد') + (many ? ' في ' + box().name : ''), saveRec, 'grow ' + R.kind))
   ];
 }
 /* 🔹 نهاية المقطع: viewRec */
 
-/* 🔹 الوظيفة: اختيار العملة، وكتابة سعر الدولار الواحد يدوياً.
-   🔹 الاستخدام: زر «دولار» في التسجيل
-   🔹 الجزء الذي يستخدمه: viewRec. */
-function currencySheet() {
+/* 🔹 الوظيفة: نافذة سعر الصرف وسط الشاشة. تبقى في وسط الجزء الظاهر عند فتح لوحة المفاتيح.
+   🔹 الاستخدام: rateSheet('العنوان', v => { ... })، وتُغلق إلا إذا أعادت الدالة false
+   🔹 الجزء الذي يستخدمه: زر «دولار»، والنقل بين دينار ودولار. */
+function rateSheet(title, f) {
   const rate = h('input', { class: 'fld', inputmode: 'numeric', dir: 'ltr', value: R.rate || '', placeholder: '1500' });
-  const set = usd => { if (usd !== R.usd) R.str = ''; R.usd = usd; close(); render(); };
-  const close = sheet('المبلغ بالدولار', field('سعر الدولار الواحد بالدينار', rate), h('div', { class: 'row gap' }, btn('اعتماد', () => {
+  const close = sheet(title, field('سعر الدولار الواحد بالدينار', rate), h('div', { class: 'row gap' }, btn('اعتماد', () => {
     const v = parseAmount(digits(rate.value), 0);
     if (!(v > 0 && v <= 10000000)) return toast('اكتب سعر الصرف');
-    if (usdToIqd(parseAmount(R.usd ? R.str : '', 2), v) > MAX_AMOUNT) return toast('المبلغ كبير جداً');
-    R.rate = v; set(true);
+    if (f(v) !== false) { close(); render(); }
   }, 'pri grow'), btn('إلغاء', () => close(), 'grow')));
+  middle();
+}
+function currencySheet() {
+  rateSheet('المبلغ بالدولار', v => {
+    if (usdToIqd(parseAmount(R.usd ? R.str : '', 2), v) > MAX_AMOUNT) { toast('المبلغ كبير جداً'); return false; }
+    if (!R.usd) R.str = '';
+    R.rate = v; R.usd = true;
+  });
 }
 const digits = s => s.replace(/[٠-٩]/g, c => c.charCodeAt(0) - 1632).replace(/[,،\s]/g, '');
-/* 🔹 نهاية المقطع: currencySheet */
+/* 🔹 نهاية المقطع: rateSheet / currencySheet */
+
+/* 🔹 الوظيفة: النقل بين الصناديق: عمليتان مرتبطتان، مصروف في الصندوق المرسِل ووارد في المستلم.
+   🔹 الاستخدام: moveSheet() لاختيار الصندوق ثم بند الوارد، وpeerOf(t) للطرف الآخر، وpeerText(t) لوصفه
+   🔹 الجزء الذي يستخدمه: شاشة التسجيل، والسجل، والتفاصيل، والتصدير. */
+const peerOf = t => t.link ? S.all.tx.get(t.link) : null;
+const peerText = t => { const p = peerOf(t), nm = p ? S.all.boxes.get(p.box).name : t.gone; return nm ? (t.kind === 'exp' ? 'منقول إلى ' : 'منقول من ') + nm : ''; };
+const usdBox = id => S.all.boxes.get(id).cur === 'USD';
+const otherBox = () => R.to ? R.to.box : R.edit && peerOf(R.edit) ? peerOf(R.edit).box : '';
+const crossed = () => { const o = otherBox(); return !!o && usdBox(o) !== isUsd(); };
+function moveSheet() {
+  const others = boxes().filter(b => b.id !== box().id);
+  const items = b => {
+    const list = treeOf([...S.all.nodes.values()].filter(n => n.box === b.id), 'inc').map(x => x.node).filter(n => !n.hidden);
+    const close = sheet('إلى أي بند في ' + b.name + '؟', list.length ? list.map(n => [h('button', { class: 'it', onclick: () => pick(b, n, close) }, h('span', { class: 't grow' }, n.name)), line()]) : h('p', { class: 'mu' }, 'لا توجد بنود واردات في هذا الصندوق. أضفها من القائمة ثم التبويبات.'),
+      h('div', { class: 'row gap' }, others.length > 1 && btn('رجوع', moveSheet, 'grow'), btn('إلغاء', () => close(), 'grow')));
+    middle();
+  };
+  const pick = (b, n, close) => {
+    const set = () => { R.to = { box: b.id, node: n.id }; };
+    if ((b.cur === 'USD') !== isUsd() && !R.usd) return rateSheet('سعر الصرف', v => { R.rate = v; set(); });
+    set(); close(); render();
+  };
+  if (others.length === 1) return items(others[0]);
+  const close = sheet('نقل إلى صندوق', others.map(b => [h('button', { class: 'it', onclick: () => items(b) }, dot(b), h('span', { class: 't grow' }, b.name, b.cur === 'USD' && h('span', { class: 'mu' }, '  $'))), line()]), h('div', { class: 'row gap' }, btn('إلغاء', () => close(), 'grow')));
+  middle();
+}
+// يفك ربط عمليات الصناديق الأخرى قبل حذف طرفها هنا، فتبقى أرقامها كما هي
+const unlink = (list, name) => list.map(peerOf).filter(Boolean).map(p => { const { link, ...rest } = p; return ['tx', 'put', { ...rest, gone: name }]; });
+/* 🔹 نهاية المقطع: النقل بين الصناديق */
 
 /* 🔹 الوظيفة: فحص العملية ثم حفظها، والتنبيه عند الاقتراب من الحد. تبقى الشاشة جاهزة للتالية.
    🔹 الاستخدام: زر «حفظ»
    🔹 الجزء الذي يستخدمه: viewRec. */
 let saving = false;
-async function saveRec() {
+async function saveRec(sure) {
   if (saving) return;
   const amount = amountOf(R), root = nodeOf(R.root);
   if (!(amount > 0)) return toast('اكتب المبلغ');
@@ -1018,9 +1081,28 @@ async function saveRec() {
   if (!R.kid && kidsOf(R.root).some(k => !k.hidden) && !(R.edit && R.edit.node === R.root)) return toast('اختر الفرع');
   const t = { id: R.edit ? R.edit.id : newId(), box: box().id, kind: R.kind, node: R.kid || R.root, amount, date: R.date, note: R.note.replace(/\s+/g, ' ').trim(), ts: R.edit ? R.edit.ts : Date.now() };
   if (R.usd) { t.usd = parseAmount(R.str, 2); t.rate = R.rate; }
-  const set = R.usd ? { ...S.set, lastRate: R.rate } : S.set;
+  const old = R.edit && peerOf(R.edit), ops = [['tx', 'put', t]], cross = crossed();
+  if (R.edit?.gone) t.gone = R.edit.gone;
+  if (R.edit?.xr) t.xr = R.edit.xr;
+  if (R.to || old) {
+    // الطرف الآخر: بنده يبقى كما اختاره المستخدم، ومبلغه وتاريخه وملاحظته من هذا الطرف
+    const p = old ? { ...old } : { id: newId(), box: R.to.box, kind: 'inc', node: R.to.node, ts: t.ts };
+    const kept = old && t.amount === R.edit.amount && t.usd === R.edit.usd && (!cross || R.rate === (R.edit.rate || R.edit.xr));
+    if (!kept) {
+      p.amount = cross && t.usd ? t.usd : peerAmount(amount, isUsd(), usdBox(p.box), R.rate);
+      delete p.usd; delete p.rate; delete p.xr; delete t.xr;
+      if (cross) { p.xr = R.rate; if (!t.usd) t.xr = R.rate; } else if (t.usd) { p.usd = t.usd; p.rate = t.rate; }
+    }
+    if (!(p.amount > 0)) return toast('المبلغ صغير جداً بهذا السعر');
+    if (p.amount > MAX_AMOUNT) return toast('المبلغ كبير جداً');
+    Object.assign(p, { date: t.date, note: t.note, link: t.id }); t.link = p.id;
+    if (old && sure !== true) return ask('تعديل النقل؟', 'سيتغير المبلغ والتاريخ والملاحظة في «' + box().name + '» و«' + S.all.boxes.get(p.box).name + '» معاً.', 'نعم، احفظ', () => saveRec(true));
+    ops.push(['tx', 'put', p]);
+  }
+  const moved = R.to && 'إلى ' + S.all.boxes.get(R.to.box).name + '، ' + S.all.nodes.get(R.to.node).name;
+  const set = (R.usd || cross) && !R.edit ? { ...S.set, lastRate: R.rate } : S.set;
   saving = true;
-  const ok = await save([['tx', 'put', t], ['meta', 'put', set, 'settings']]);
+  const ok = await save([...ops, ['meta', 'put', set, 'settings']]);
   saving = false;
   if (!ok) return;
   const edit = !!R.edit;
@@ -1028,7 +1110,7 @@ async function saveRec() {
   if (!edit) S.root = kidsOf(R.root).some(k => !k.hidden) ? R.root : '';
   R = edit ? null : blank(R.kind);
   if (edit) go('log'); else render();
-  flash(edit ? 'تم حفظ التعديل' : 'تم الحفظ', fullName(nodeOf(t.node)), t.kind === 'inc' ? t.amount : -t.amount, t.kind === 'inc' ? 'in' : 'out', limitWarning(t));
+  flash(edit ? 'تم حفظ التعديل' : moved ? 'تم النقل' : 'تم الحفظ', moved || fullName(nodeOf(t.node)), t.kind === 'inc' ? t.amount : -t.amount, t.kind === 'inc' ? 'in' : 'out', limitWarning(t));
 }
 function limitWarning(t) {
   if (t.kind !== 'exp') return '';
@@ -1047,8 +1129,9 @@ function limitWarning(t) {
    🔹 الاستخدام: removeTx(t)
    🔹 الجزء الذي يستخدمه: تفاصيل العملية، وشاشة التعديل. */
 function removeTx(t) {
-  ask('حذف هذه العملية؟', fullName(nodeOf(t.node)) + '، ' + money(t.amount) + (isUsd() ? '، ' : ' دينار، ') + dayName(t.date) + '. لا يمكن التراجع بعد الحذف.', 'نعم، احذف', async () => {
-    if (!await save([['tx', 'delete', t.id]])) return;
+  const p = peerOf(t);
+  ask('حذف هذه العملية؟', fullName(nodeOf(t.node)) + '، ' + money(t.amount) + (isUsd() ? '، ' : ' دينار، ') + dayName(t.date) + '. ' + (p ? 'ستُحذف من «' + S.all.boxes.get(p.box).name + '» أيضاً. ' : '') + 'لا يمكن التراجع بعد الحذف.', 'نعم، احذف', async () => {
+    if (!await save([['tx', 'delete', t.id], ...(p ? [['tx', 'delete', p.id]] : [])])) return;
     const name = fullName(nodeOf(t.node)); R = null; go('log'); flash('تم الحذف', name, t.kind === 'inc' ? t.amount : -t.amount, 'gone');
   }, true);
 }
@@ -1115,7 +1198,7 @@ function itemSheet() {
 function logList() {
   const f = S.log, q = f.q.trim().toLowerCase(), qn = digits(f.q);
   const rows = S.tx.filter(t => (!f.kind || t.kind === f.kind) && (!f.from || t.date >= f.from) && (!f.to || t.date <= f.to) && (!f.node || t.node === f.node || nodeOf(t.node).parent === f.node)
-    && (!q || fullName(nodeOf(t.node)).toLowerCase().includes(q) || t.note.toLowerCase().includes(q) || (/^[\d.]+$/.test(qn) && (isUsd() ? unparseAmount(t.amount, 2) : String(t.amount)).includes(qn))));
+    && (!q || fullName(nodeOf(t.node)).toLowerCase().includes(q) || t.note.toLowerCase().includes(q) || peerText(t).toLowerCase().includes(q) || (/^[\d.]+$/.test(qn) && (isUsd() ? unparseAmount(t.amount, 2) : String(t.amount)).includes(qn))));
   if (!rows.length) return [h('p', { class: 'mu gap c' }, S.tx.length ? 'لا عمليات بهذه الفلاتر' : 'لا عمليات بعد')];
   rows.sort((a, b) => a.date === b.date ? b.ts - a.ts : a.date < b.date ? 1 : -1);
   const all = totals(rows, S.nodes, ''), days = new Map();
@@ -1128,7 +1211,7 @@ function logList() {
       h('span', { class: 'arw' }, open ? '▴' : '▾'), h('span', { class: 'grow' }, h('div', { class: 't' }, day === dayStr() ? 'اليوم' : dayName(day)), h('div', { class: 'mu' }, d.list.length === 1 ? 'عملية واحدة' : 'العمليات: ' + d.list.length)),
       h('span', { class: 'sums' }, d.exp ? h('div', null, num(-d.exp, 'out')) : null, d.inc ? h('div', null, num(d.inc, 'in', true)) : null)),
       open && [...d.list].sort(byAmount).map(t => {
-        const n = nodeOf(t.node), sub = [n.parent && nodeOf(n.parent).name, t.usd && unparseAmount(t.usd, 2) + ' دولار', t.note].filter(Boolean).join('، ');
+        const n = nodeOf(t.node), sub = [n.parent && nodeOf(n.parent).name, peerText(t), t.usd && unparseAmount(t.usd, 2) + ' دولار', t.note].filter(Boolean).join('، ');
         return [line(), h('button', { class: 'it op', onclick: () => txSheet(t) }, h('span', null, h('div', { class: 't' }, n.name), sub && h('div', { class: 'mu' }, sub)), signed(t))];
       })));
   }
@@ -1143,7 +1226,7 @@ function logList() {
 function txSheet(t) {
   const row = (a, b) => [h('div', { class: 'row kv' }, h('span', { class: 'mu' }, a), h('span', null, b)), line()];
   const close = sheet(t.kind === 'inc' ? 'وارد' : 'مصروف', h('div', { class: 'c' }, big(t.kind === 'inc' ? t.amount : -t.amount, t.kind === 'inc' ? 'in' : 'out', true)),
-    row('البند', fullName(nodeOf(t.node))), row('التاريخ', dayName(t.date) + ' ' + t.date.slice(0, 4)), t.usd && row('الدولار', unparseAmount(t.usd, 2) + ' بسعر ' + fmt(t.rate)), t.note && row('الملاحظة', t.note),
+    row('البند', fullName(nodeOf(t.node))), row('التاريخ', dayName(t.date) + ' ' + t.date.slice(0, 4)), t.usd && row('الدولار', unparseAmount(t.usd, 2) + ' بسعر ' + fmt(t.rate)), peerText(t) && row('النقل', peerText(t) + (peerOf(t) ? '، ' + S.all.nodes.get(peerOf(t).node).name : '')), t.xr && row('سعر الصرف', fmt(t.xr)), t.note && row('الملاحظة', t.note),
     h('div', { class: 'row gap' }, btn('تعديل', () => { close(); R = fromTx(t); go('rec'); }, 'pri grow'), btn('حذف', () => removeTx(t), 'del grow')), h('div', { class: 'gap' }, btn('إغلاق', () => close(), 'wide')));
 }
 /* 🔹 نهاية المقطع: txSheet */
@@ -1412,7 +1495,7 @@ function restoreSheet() {
    🔹 الجزء الذي يستخدمه: السجل والقائمة. */
 function exportSheet(prefix) {
   const ym = prefix.length === 7 ? prefix : S.ym, y = prefix.slice(0, 4);
-  const make = p => () => fileSheet('الملف جاهز', 'qasa-' + p + '.xlsx', buildXlsx(exportSheets(S.tx, S.nodes, p, box())), 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'ملف Excel غير مشفر، ويقرؤه كل من يصل إليه.');
+  const make = p => () => fileSheet('الملف جاهز', 'qasa-' + p + '.xlsx', buildXlsx(exportSheets(S.tx, S.nodes, p, box(), peerText)), 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'ملف Excel غير مشفر، ويقرؤه كل من يصل إليه.');
   const close = sheet('تصدير صندوق ' + box().name, h('div', { class: 'row gap' }, btn(monthName(ym), make(ym), 'grow'), btn('سنة ' + y, make(y), 'grow')), h('div', { class: 'gap' }, btn('إلغاء', () => close(), 'wide')));
 }
 /* 🔹 نهاية المقطع: exportSheet */
@@ -1424,7 +1507,7 @@ function wipeSheet() {
   const inp = h('input', { class: 'fld', placeholder: 'حذف' });
   const wipe = keep => async () => {
     if (inp.value.trim() !== 'حذف') return toast('اكتب كلمة: حذف');
-    if (!await save([...S.tx.map(t => ['tx', 'delete', t.id]), ...(keep ? [] : S.nodes.map(n => ['nodes', 'delete', n.id]))])) return;
+    if (!await save([...S.tx.map(t => ['tx', 'delete', t.id]), ...unlink(S.tx, box().name), ...(keep ? [] : S.nodes.map(n => ['nodes', 'delete', n.id]))])) return;
     R = null; S.open.clear(); close(); render(); toast('تم الحذف');
   };
   const close = sheet('حذف بيانات صندوق ' + box().name, h('p', null, 'الحذف نهائي ويخص هذا الصندوق فقط. احفظ نسخة احتياطية أولاً إن كنت تحتاجها.'), field('اكتب كلمة «حذف» للتأكيد', inp), h('div', { class: 'gap' }, btn('حذف العمليات فقط، مع إبقاء التبويبات', wipe(true), 'del wide')), h('div', { class: 'gap' }, btn('حذف العمليات والتبويبات', wipe(false), 'del wide')), h('div', { class: 'gap' }, btn('إلغاء', () => close(), 'wide')));
