@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-LEriRePm7j8Nqzaz8JM6Q74OhiU5izxBD82DNLp6BQs='; style-src 'sha256-SX337BUyCPI8Tkn20ue6mraYMYc4ZtqacOHIgfWno6I='; img-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-7NbDKLlUZMPu0igrst1ydukIb5ZlWnbX7SEasjbqDzw='; style-src 'sha256-cA8ALFt/nwM2P9FcsOVx0TDIaYUzY8r3WS04ppsEV+U='; img-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex">
@@ -163,6 +163,13 @@ nav .plus{flex:0 0 64px;height:64px;border-radius:50%;background:var(--hot);colo
 .dock{position:sticky;bottom:0;z-index:3;margin:auto -20px 0;padding:22px 20px calc(16px + env(safe-area-inset-bottom));display:flex;gap:10px;background:linear-gradient(to top,var(--bg) 78%,transparent)}
 .dock .btn{min-height:56px;font-size:17px}.dock .pri{box-shadow:0 8px 20px #0003}
 @media (max-width:360px){.dock{margin-inline:-14px;padding-inline:14px}}
+/* الحقل الناقص أو الخاطئ: إطار أحمر واهتزاز قصير، وسبب تحته */
+@keyframes shake{0%,100%{transform:none}15%{transform:translateX(-9px)}32%{transform:translateX(8px)}50%{transform:translateX(-6px)}68%{transform:translateX(4px)}84%{transform:translateX(-2px)}}
+.bad{animation:shake .45s ease-in-out}
+.fld.bad,.fld.bad:focus{outline:2px solid var(--out);outline-offset:0;background:color-mix(in srgb,var(--out) 7%,var(--deep))}
+.lb>.err,.err{display:block;color:var(--out);font-size:14px;font-weight:600;line-height:1.5;margin-top:5px}
+.money.bad{box-shadow:inset 0 0 0 2px var(--out)}.tiles.bad .tile{box-shadow:inset 0 0 0 2px var(--out)}.kids.bad .chip,.selb.bad{box-shadow:inset 0 0 0 2px var(--out)}
+@media (prefers-reduced-motion:reduce){.bad{animation:none}}
 </style>
 </head>
 <body>
@@ -170,7 +177,7 @@ nav .plus{flex:0 0 64px;height:64px;border-radius:50%;background:var(--hot);colo
 <script>
 'use strict';
 /* قاصة: المنطق الأساسي (حسابات، تشفير، ملفات). لا يلمس الشاشة. */
-const APP_VERSION = 'v19';
+const APP_VERSION = 'v20';
 const KDF_ITERATIONS = 600000; // توصية OWASP لـ PBKDF2-HMAC-SHA256
 const MAX_AMOUNT = 999999999999;
 const MONTHS = ['كانون الثاني', 'شباط', 'آذار', 'نيسان', 'أيار', 'حزيران', 'تموز', 'آب', 'أيلول', 'تشرين الأول', 'تشرين الثاني', 'كانون الأول'];
@@ -859,6 +866,35 @@ function middle() {
 const field = (label, input) => h('label', { class: 'lb' }, h('span', null, label), input);
 /* 🔹 نهاية المقطع: sheet / ask / middle / field */
 
+/* 🔹 الوظيفة: التحقق قبل الحفظ: يهتز كل حقل ناقص أو خاطئ ويؤطَّر بالأحمر، وتحته سبب قصير يزول عند تعديله.
+   🔹 الاستخدام: if (need([!name, الحقل, 'اكتب الاسم'], ...)) return;  القيمة الأولى true تعني أن الحقل ناقص. وneedBar للشاشات التي لا مكان فيها لسطر تحت الحقل
+   🔹 الجزء الذي يستخدمه: كل النوافذ التي فيها حقول، وشاشتا التسجيل والمناقلة. */
+function shake(e) { e.classList.remove('bad'); void e.offsetWidth; e.classList.add('bad'); }
+function need(...checks) {
+  const l = checks.filter(c => c && c[0] && c[1]);
+  // ما صُحّح منذ آخر ضغطة، أو صار مخفياً، يُمسح أحمره أولاً
+  for (const [, e] of checks.filter(c => c && c[1] && !l.some(x => x[1] === c[1]))) { e.classList.remove('bad'); e.removeAttribute('aria-invalid'); [...(e.parentElement?.children || [])].find(x => x.classList.contains('err'))?.remove(); }
+  for (const [, e, text] of l) {
+    const up = e.parentElement;
+    let m = [...up.children].find(x => x.classList.contains('err'));
+    if (!m) { m = h('span', { class: 'err', role: 'alert' }); e.after(m); const clear = () => { e.classList.remove('bad'); e.removeAttribute('aria-invalid'); m.remove(); }; e.addEventListener('input', clear, { once: true }); e.addEventListener('change', clear, { once: true }); }
+    m.textContent = text; e.setAttribute('aria-invalid', 'true'); shake(e);
+  }
+  if (!l.length) return false;
+  const e = l[0][1];
+  if (e.tagName !== 'SELECT' && e.type !== 'file') e.focus({ preventScroll: true });
+  e.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  return true;
+}
+function needBar(...checks) {
+  const l = checks.filter(c => c[0]), els = l.map(c => document.querySelector(c[1])).filter(Boolean);
+  if (!l.length) return false;
+  els.forEach(shake); els[0]?.scrollIntoView({ block: 'nearest' }); toast(l.length > 1 ? 'أكمل ما أُطِّر بالأحمر' : l[0][2]);
+  setTimeout(() => document.addEventListener('pointerdown', () => els.forEach(e => e.classList.remove('bad')), { once: true, capture: true }));
+  return true;
+}
+/* 🔹 نهاية المقطع: need / needBar */
+
 /* 🔹 الوظيفة: رسم الشاشة الحالية وشريط التبويب.
    🔹 الاستخدام: render()، أو go('month') للانتقال
    🔹 الجزء الذي يستخدمه: كل التطبيق. */
@@ -1052,9 +1088,7 @@ function boxSheet(b) {
   paint();
   const ok = async () => {
     const nm = cleanName(name.value), ov = digits(open.value).replace('٫', '.'), good = /^\d*\.?\d*$/.test(ov), v = good ? parseAmount(ov, sh()) : 0;
-    if (!nm) return toast('اكتب اسم الصندوق');
-    if (boxes().some(x => x.id !== d.id && x.name === nm)) return toast('يوجد صندوق بهذا الاسم');
-    if (d.carry && (!good || Number.isNaN(v) || v > MAX_AMOUNT)) return toast('الرصيد الافتتاحي غير صحيح');
+    if (need([!nm, name, 'اكتب اسم الصندوق'], [nm && boxes().some(x => x.id !== d.id && x.name === nm), name, 'يوجد صندوق بهذا الاسم'], [d.carry && (!good || Number.isNaN(v) || v > MAX_AMOUNT), open, 'الرصيد الافتتاحي غير صحيح'])) return;
     const next = { ...d, name: nm, opening: d.carry ? neg ? -v : v : 0 }, ops = [['boxes', 'put', next]];
     if (from && from.value) {
       const ids = new Map(), src = [...S.all.nodes.values()].filter(n => n.box === from.value && !n.hidden);
@@ -1082,7 +1116,7 @@ function dropBox(b) {
   const inp = h('input', { class: 'fld', placeholder: b.name });
   const close = sheet('حذف صندوق ' + b.name + '؟', h('p', null, 'ستُحذف بنوده وعملياته (' + fmt(own.length) + ') نهائياً. الصناديق الأخرى لا تتأثر.'), field('اكتب اسم الصندوق للتأكيد', inp),
     h('div', { class: 'row gap' }, btn('حذف', async () => {
-      if (cleanName(inp.value) !== b.name) return toast('الاسم غير مطابق');
+      if (need([cleanName(inp.value) !== b.name, inp, inp.value ? 'الاسم غير مطابق' : 'اكتب اسم الصندوق'])) return;
       const ops = [['boxes', 'delete', b.id], ...own.map(t => ['tx', 'delete', t.id]), ...unlink(own, b.name), ...[...S.all.nodes.values()].filter(n => n.box === b.id).map(n => ['nodes', 'delete', n.id])];
       if (!await save(ops)) return;
       close(); await useBox(box().id); toast('حُذف الصندوق');
@@ -1253,10 +1287,7 @@ function viewMove() {
 async function saveMove() {
   if (saving) return;
   const amount = amountOf(R), a = S.all.boxes.get(R.from.box), b = S.all.boxes.get(R.to.box), na = S.all.nodes.get(R.from.node), nb = S.all.nodes.get(R.to.node);
-  if (!(amount > 0)) return toast('اكتب المبلغ');
-  if (!na) return toast('اختر البند في ' + a.name);
-  if (!b) return toast('اختر الصندوق المستلم');
-  if (!nb) return toast('اختر البند في ' + b.name);
+  if (needBar([!(amount > 0), '.money', 'اكتب المبلغ'], [!na, '[aria-label="من بند"]', 'اختر البند في ' + a.name], [!b, '[aria-label="إلى صندوق"]', 'اختر الصندوق المستلم'], [b && !nb, '[aria-label="إلى بند"]', b && 'اختر البند في ' + b.name])) return;
   const cross = crossed();
   if (cross && !R.usd && !(R.rate > 0)) return askRate();
   const base = { date: R.date, note: R.note.replace(/\s+/g, ' ').trim(), ts: Date.now() }, t = { id: newId(), box: a.id, kind: 'exp', node: na.id, amount, ...base }, p = { id: newId(), box: b.id, kind: 'inc', node: nb.id, ...base, link: t.id };
@@ -1302,7 +1333,7 @@ function rateSheet(title, f) {
   const rate = h('input', { class: 'fld', inputmode: 'numeric', dir: 'ltr', value: R.rate || '', placeholder: '1500' });
   const close = sheet(title, field('سعر الدولار الواحد بالدينار', rate), h('div', { class: 'row gap' }, btn('اعتماد', () => {
     const v = parseAmount(digits(rate.value), 0);
-    if (!(v > 0 && v <= 10000000)) return toast('اكتب سعر الصرف');
+    if (need([!(v > 0 && v <= 10000000), rate, 'اكتب سعر الصرف'])) return;
     if (f(v) !== false) { close(); render(); }
   }, 'pri grow'), btn('إلغاء', () => close(), 'grow')));
   middle();
@@ -1343,9 +1374,7 @@ let saving = false;
 async function saveRec(sure) {
   if (saving) return;
   const amount = amountOf(R), root = nodeOf(R.root);
-  if (!(amount > 0)) return toast('اكتب المبلغ');
-  if (!root) return toast(R.kind === 'exp' ? 'اختر الجذر' : 'اختر مصدر الوارد');
-  if (!R.kid && kidsOf(R.root).some(k => !k.hidden) && !(R.edit && R.edit.node === R.root)) return toast('اختر الفرع');
+  if (needBar([!(amount > 0), '.money', 'اكتب المبلغ'], [!root, '.tiles', R.kind === 'exp' ? 'اختر الجذر' : 'اختر مصدر الوارد'], [root && !R.kid && kidsOf(R.root).some(k => !k.hidden) && !(R.edit && R.edit.node === R.root), '.kids', 'اختر الفرع'])) return;
   const t = { id: R.edit ? R.edit.id : newId(), box: box().id, kind: R.kind, node: R.kid || R.root, amount, date: R.date, note: R.note.replace(/\s+/g, ' ').trim(), ts: R.edit ? R.edit.ts : Date.now() };
   if (R.usd) { t.usd = parseAmount(R.str, 2); t.rate = R.rate; }
   const old = R.edit && peerOf(R.edit), ops = [['tx', 'put', t]], cross = crossed();
@@ -1607,12 +1636,12 @@ function limitSheet(n) {
   const cur = limitFor(n, S.ym), sh = shiftOf(false);
   const inp = h('input', { class: 'fld', inputmode: 'decimal', dir: 'ltr', value: cur ? unparseAmount(cur, sh) : '', placeholder: '0' });
   const put = async v => {
-    if (Number.isNaN(v) || v > MAX_AMOUNT) return toast('المبلغ غير صحيح');
+    if (need([Number.isNaN(v) || v > MAX_AMOUNT, inp, 'المبلغ غير صحيح'])) return;
     const next = withLimit(n, S.ym, v);
     if (await save([['nodes', 'put', next]])) { close(); render(); }
   };
   const close = sheet('حد ' + fullName(n), field(isUsd() ? 'الحد الشهري بالدولار' : sh ? 'الحد الشهري بالآلاف (500 تعني 500,000)' : 'الحد الشهري', inp), limitHint(n, sh, inp), h('p', { class: 'mu' }, 'يسري من ' + monthName(S.ym) + '، ولا يغيّر الأشهر السابقة.'),
-    h('div', { class: 'row gap' }, btn('حفظ', () => { const s = digits(inp.value).replace('٫', '.'); put(s && !/^\d*\.?\d*$/.test(s) ? NaN : parseAmount(s, sh)); }, 'pri grow'), cur ? btn('إزالة الحد', () => put(0), 'del grow') : btn('إلغاء', () => close(), 'grow')));
+    h('div', { class: 'row gap' }, btn('حفظ', () => { const s = digits(inp.value).replace('٫', '.'); if (need([!cur && !(parseFloat(s) > 0) && /^[\d.]*$/.test(s), inp, 'اكتب مبلغ الحد'])) return; put(s && !/^\d*\.?\d*$/.test(s) ? NaN : parseAmount(s, sh)); }, 'pri grow'), cur ? btn('إزالة الحد', () => put(0), 'del grow') : btn('إلغاء', () => close(), 'grow')));
 }
 /* 🔹 نهاية المقطع: الموازنة */
 
@@ -1715,18 +1744,13 @@ function planSheet(x) {
   const loosePaint = () => { const l = loose(); past.replaceChildren(...(l.length ? [h('label', { class: 'lb' }, h('span', null, 'مسجّل سابقاً على هذا البند: ' + money(l.reduce((s, t) => s + t.amount, 0)) + '. هل يُحسب من القسط؟')), seg([[true, 'نعم'], [false, 'لا']], count, v => { count = v; loosePaint(); })] : [])); };
   const ok = async () => {
     const nm = cleanName(name.value), t = read(total), pd = read(paid), m = months(), mine = x ? x.list : count ? loose() : [];
-    if (!nm) return toast('اكتب اسم القسط');
-    if (S.nodes.some(n => (n.plans || []).some(p => p.name === nm && p.id !== p0?.id))) return toast('يوجد قسط بهذا الاسم');
-    if (!(t > 0 && t <= MAX_AMOUNT)) return toast('اكتب المبلغ الكلي');
-    if (Number.isNaN(m)) return toast('المدة غير صحيحة');
-    if (Number.isNaN(pd) || pd > MAX_AMOUNT) return toast('المبلغ السابق غير صحيح');
-    if (pd + mine.reduce((s, t) => s + t.amount, 0) > t) return toast('المسدد أكبر من المبلغ الكلي');
-    if (!who.value) return toast('اختر البند الذي تُقيَّد عليه الدفعات');
+    const got = mine.reduce((s, t) => s + t.amount, 0), big = !(t > 0 && t <= MAX_AMOUNT), odd = Number.isNaN(pd) || pd > MAX_AMOUNT;
+    if (need([!nm, name, 'اكتب اسم القسط'], [nm && S.nodes.some(n => (n.plans || []).some(p => p.name === nm && p.id !== p0?.id)), name, 'يوجد قسط بهذا الاسم'], [!who.value, who, 'اختر البند'], [who.value === '+' && !cleanName(fresh.value), fresh, 'اكتب اسم البند الجديد'],
+      [big, total, 'اكتب المبلغ الكلي'], [Number.isNaN(m), long, 'المدة غير صحيحة'], [odd, paid, 'المبلغ السابق غير صحيح'], [!big && !odd && pd + got > t, pd ? paid : total, 'المسدد أكبر من المبلغ الكلي'])) return;
     let n;
     if (who.value === '+') {
       const nn = cleanName(fresh.value), parent = under && under.value || null, sibs = S.nodes.filter(k => k.kind === kind && k.parent === parent);
-      if (!nn) return toast('اكتب اسم البند الجديد');
-      if (sibs.some(k => k.name === nn)) return toast('البند موجود، اختره من القائمة');
+      if (need([sibs.some(k => k.name === nn), fresh, 'البند موجود، اختره من القائمة'])) return;
       n = { id: newId(), box: box().id, kind, parent, name: nn, order: sibs.reduce((m, k) => Math.max(m, k.order), -1) + 1, hidden: false, limits: [] };
     } else n = nodeOf(who.value);
     const p = { id: p0 ? p0.id : newId(), name: nm, total: t, paid: pd, from: year.value + '-' + month.value, months: m }, moved = x && n.id !== x.n.id;
@@ -1824,12 +1848,12 @@ function addSheet(parent) {
   if (parent?.plans?.length) return toast('على هذا الجذر قسط. انقل القسط إلى بند آخر أولاً.');
   const inp = h('textarea', { class: 'fld', rows: 4, placeholder: 'كل اسم في سطر' });
   const close = sheet(parent ? 'فروع ' + parent.name : S.treeKind === 'exp' ? 'جذور جديدة' : 'مصادر وارد جديدة', field('يمكنك كتابة عدة أسماء، كل اسم في سطر', inp),
-    h('div', { class: 'row gap' }, btn('إضافة', async () => { const names = inp.value.split('\n').map(x => cleanName(x)).filter(Boolean); if (!names.length) return toast('اكتب اسماً'); if (await addNodes(S.treeKind, names.map(name => ({ name, kids: [] })), parent ? parent.id : null)) close(); }, 'pri grow'), btn('إلغاء', () => close(), 'grow')));
+    h('div', { class: 'row gap' }, btn('إضافة', async () => { const names = inp.value.split('\n').map(x => cleanName(x)).filter(Boolean); if (need([!names.length, inp, 'اكتب اسماً واحداً على الأقل'])) return; if (await addNodes(S.treeKind, names.map(name => ({ name, kids: [] })), parent ? parent.id : null)) close(); }, 'pri grow'), btn('إلغاء', () => close(), 'grow')));
   inp.focus();
 }
 function pasteSheet() {
   const inp = h('textarea', { class: 'fld', rows: 10, placeholder: 'سيارة\n- وقود\n- أخرى' });
-  const close = sheet('لصق قائمة', field('السطر العادي جذر، والسطر الذي يبدأ بشرطة فرع تحته', inp), h('div', { class: 'row gap' }, btn('إضافة', async () => { const t = parseTree(inp.value); if (!t.length) return toast('القائمة فارغة'); if (await addNodes('exp', t)) close(); }, 'pri grow'), btn('إلغاء', () => close(), 'grow')));
+  const close = sheet('لصق قائمة', field('السطر العادي جذر، والسطر الذي يبدأ بشرطة فرع تحته', inp), h('div', { class: 'row gap' }, btn('إضافة', async () => { const t = parseTree(inp.value); if (need([!t.length, inp, 'القائمة فارغة'])) return; if (await addNodes('exp', t)) close(); }, 'pri grow'), btn('إلغاء', () => close(), 'grow')));
 }
 /* 🔹 نهاية المقطع: إضافة البنود */
 
@@ -1844,8 +1868,7 @@ function nodeSheet(n) {
   const apply = async list => { if (!await save(list.map(x => ['nodes', 'put', x]))) return false; render(); return true; };
   const ok = async () => {
     const nm = cleanName(name.value), parent = sel ? sel.value : n.parent;
-    if (!nm) return toast('اكتب الاسم');
-    if (sibs(parent).some(x => x.id !== n.id && x.name === nm)) return toast('الاسم موجود هنا');
+    if (need([!nm, name, 'اكتب الاسم'], [nm && sibs(parent).some(x => x.id !== n.id && x.name === nm), name, 'الاسم موجود هنا'])) return;
     const order = parent === n.parent ? n.order : sibs(parent).reduce((m, x) => Math.max(m, x.order), -1) + 1;
     if (await apply([{ ...nodeOf(n.id), name: nm, parent, order }])) close();
   };
@@ -1889,8 +1912,7 @@ function fileSheet(title, name, data, type, text, onDone) {
 function backupSheet() {
   const pw = () => h('input', { class: 'fld', type: 'password', autocomplete: 'new-password' }), a = pw(), b = pw();
   const go = btn('إنشاء النسخة', async () => {
-    if (a.value.length < 10) return toast('اكتب 10 أحرف على الأقل');
-    if (a.value !== b.value) return toast('الكلمتان غير متطابقتين');
+    if (need([a.value.length < 10, a, 'اكتب 10 أحرف على الأقل'], [!b.value, b, 'أعد كتابة الكلمة'], [b.value && a.value !== b.value, b, 'الكلمتان غير متطابقتين'])) return;
     go.disabled = true; go.textContent = 'جارٍ التشفير…';
     try {
       const { box, theme, lastRate } = S.set, all = k => [...S.all[k].values()];
@@ -1909,8 +1931,7 @@ function backupSheet() {
 function restoreSheet() {
   const file = h('input', { class: 'fld', type: 'file' }), pw = h('input', { class: 'fld', type: 'password', autocomplete: 'off' });
   const go = btn('فتح النسخة', async () => {
-    if (!file.files[0]) return toast('اختر ملف النسخة');
-    if (file.files[0].size > 60e6) return toast('الملف ليس نسخة من قاصة');
+    if (need([!file.files[0], file, 'اختر ملف النسخة'], [file.files[0]?.size > 60e6, file, 'الملف ليس نسخة من قاصة'], [!pw.value, pw, 'اكتب كلمة مرور النسخة'])) return;
     go.disabled = true; go.textContent = 'جارٍ الفتح…';
     try {
       const d = await decryptBackup(await file.files[0].text(), pw.value);
@@ -1920,7 +1941,7 @@ function restoreSheet() {
         if (!await save([['boxes', 'clear'], ['nodes', 'clear'], ['tx', 'clear'], ...d.boxes.map(b => ['boxes', 'put', b]), ...d.nodes.map(n => ['nodes', 'put', n]), ...d.tx.map(t => ['tx', 'put', t]), ['meta', 'put', set, 'settings']])) return;
         S.open.clear(); S.log = newLog(); R = null; go2(); toast('تمت الاستعادة');
       });
-    } catch (e) { go.disabled = false; go.textContent = 'فتح النسخة'; toast(e.message === 'password' ? 'كلمة المرور خاطئة، أو الملف تالف' : 'الملف ليس نسخة صالحة من قاصة'); }
+    } catch (e) { go.disabled = false; go.textContent = 'فتح النسخة'; e.message === 'password' ? need([true, pw, 'كلمة المرور خاطئة، أو الملف تالف']) : need([true, file, 'الملف ليس نسخة صالحة من قاصة']); }
   }, 'pri grow');
   const go2 = () => { S.tab = 'home'; render(); };
   const close = sheet('استعادة نسخة', field('ملف النسخة', file), field('كلمة مرور النسخة', pw), h('div', { class: 'row gap' }, go, btn('إلغاء', () => close())));
@@ -1950,7 +1971,7 @@ function wipeSheet() {
   };
   paint();
   const wipe = keep => async () => {
-    if (inp.value.trim() !== 'حذف') return toast('اكتب كلمة: حذف');
+    if (need([inp.value.trim() !== 'حذف', inp, 'اكتب كلمة: حذف'])) return;
     const ops = [...S.tx.map(t => ['tx', 'delete', t.id]), ...unlink(S.tx, b.name)];
     if (!keep) ops.push(...S.nodes.map(n => ['nodes', 'delete', n.id])); else if (dropPlans) ops.push(...S.nodes.filter(n => n.plans?.length).map(n => ['nodes', 'put', { ...n, plans: [] }]));
     if (open && zero) ops.push(['boxes', 'put', { ...b, opening: 0 }]);
