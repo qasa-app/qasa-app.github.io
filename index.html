@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-jOh0YogcZh2BrokR4Q7pbFan6NPWzqA3kJ7t3Pw8VYU='; style-src 'sha256-ugrW+jAiQmIL3O3T5dOtIOaWtzJJwYyDGpbaKu89vxk='; img-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-9oI1lZrrMohYG8ZdNupif4rfGotegXmOqjV2ry80EXU='; style-src 'sha256-43uw7IjPzB4CaE6BDWUtKhhwqgOm48ibLsRj868ubqk='; img-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex">
@@ -101,7 +101,7 @@ svg{width:24px;height:24px;display:block;fill:none;stroke:currentColor;stroke-wi
 .duo{display:grid;grid-template-columns:1fr 1.25fr;gap:10px;align-items:end}.duo.eq{grid-template-columns:1.25fr 1fr}.duo .fld{min-width:0}.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.two .fld{min-width:0;text-align:right}
 /* المزيد */
 .bk{background:linear-gradient(135deg,#3c6fb8,#28457d);color:#fff}.bk .lnk{color:#fff}.card .btn.wh{background:#fff;color:#1c2f52;min-height:44px}.late{color:#ffe0a8}
-.part{display:flex;align-items:center;gap:8px;margin:20px 4px 8px;color:var(--mu);font-size:15px;font-weight:400}.oi{width:40px;height:40px;border-radius:13px;background:var(--sf2);color:var(--ac);display:flex;align-items:center;justify-content:center;flex:none}.oi svg{width:21px;height:21px}.opt .mu{text-align:left}.dng{color:var(--out)}.dng .oi{color:var(--out)}.new1{color:var(--warn)}.foot{margin-top:18px;line-height:1.8}
+.part{display:flex;align-items:center;gap:8px;margin:20px 4px 8px;color:var(--mu);font-size:15px;font-weight:400}.oi{width:40px;height:40px;border-radius:13px;background:var(--sf2);color:var(--ac);display:flex;align-items:center;justify-content:center;flex:none}.oi svg{width:21px;height:21px}/* صفحة المزيد: الاسم وتحته قيمته يميناً، وزر الدخول يساراً */.opt{padding-block:9px}.opt .oi{width:30px;background:none}.opt .t{display:flex;flex-direction:column;font-weight:600;line-height:1.4}.opt .t small{font-size:14px;font-weight:400;color:var(--mu)}.go{width:42px;height:42px;border-radius:50%;background:var(--sf2);color:var(--ac);display:flex;align-items:center;justify-content:center;flex:none}.go svg{width:20px;height:20px;stroke-width:2.4}.opt:active .go{background:var(--sel);color:var(--on)}.dng .go{color:var(--out);background:color-mix(in srgb,var(--out) 14%,var(--sf))}.dng{color:var(--out)}.dng .oi{color:var(--out)}.opt .new1{color:var(--warn)}.foot{margin-top:18px;line-height:1.8}
 .sw1{display:block;width:46px;height:28px;border-radius:14px;background:var(--tr);position:relative}.sw1::after{content:"";position:absolute;top:3px;right:21px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0004}.sw1.on{background:var(--sel)}.sw1.on::after{right:3px}
 /* الحقول والنوافذ */
 .fld{width:100%;min-height:47px;border-radius:14px;border:0;padding:9px 14px;background:var(--deep);-webkit-appearance:none;appearance:none}.fld::placeholder{color:var(--mu);opacity:1}.fld:focus{outline:2px solid var(--ac);outline-offset:0}#view>.fld,.note1.fld{background:var(--sf)}textarea.fld{resize:none}.fld.ro{color:var(--mu);display:flex;align-items:center}
@@ -133,15 +133,19 @@ nav .plus{flex:0 0 64px;height:64px;border-radius:50%;background:var(--hot);colo
 .st .card:last-child:nth-child(odd){grid-column:1/-1}
 /* ثيم «كحلي وبرتقالي»: رأس داكن ومحتوى فاتح هادئ. مبني على المظهر الفاتح */
 :root[data-skin=duo]{--bg:#eceff7;--sf2:#dde4f2;--sf3:#e5eaf4;--deep:#f0f3f9;--ink:#1b2347;--mu:#5a6385;--ln:#e4e8f2;--ac:#2b3f86;--sel:#22316e;--in:#1c7447;--out:#b5423a;--warn:#865000;--tr:#dbe1ef;--navi:#535d84;--edge:#b6c1dd;--top:#17235a;--hot:#eb9a50;--hott:#1a1f45}
-[data-skin=duo] #app{background:linear-gradient(var(--top),var(--top)) 0 0/100% calc(env(safe-area-inset-top) + 1px) no-repeat var(--bg)}
-[data-skin=duo] #view{padding-top:0}
-[data-skin=duo] .hdr{margin:0 -20px 16px;padding:11px 20px 14px;min-height:69px;background:var(--top);color:#fff;border-radius:0 0 26px 26px}[data-skin=duo] .rec .hdr{margin-bottom:12px}
+:root[data-skin=duo]:has(.intro),[data-skin=duo] body:has(.intro){background:var(--top)}
+[data-skin=duo] #view{padding-top:0;scroll-padding-top:78px}
+/* الشريط العلوي بطاقة مفصولة تبقى ظاهرة عند التمرير. before يحجب المحتوى المار خلفها، وafter لونها */
+[data-skin=duo] .hdr{position:sticky;top:6px;z-index:6;margin:6px 0 16px;padding:7px 16px;min-height:58px;color:#fff}
+[data-skin=duo] .hdr::before{content:"";position:absolute;inset:-6px -20px -7px;background:var(--bg);z-index:-2}
+[data-skin=duo] .hdr::after{content:"";position:absolute;inset:0;background:var(--top);border-radius:22px;box-shadow:0 3px 7px #17235a24;z-index:-1}
+[data-skin=duo] .rec .hdr{margin-bottom:12px}
 [data-skin=duo] .hdr .lnk,[data-skin=duo] .hdr .pill,[data-skin=duo] .hdr .bn,[data-skin=duo] .hdr .kind small{color:#ffffffd9}[data-skin=duo] .hdr .kind.out{color:#ffb9b2}[data-skin=duo] .hdr .kind.in{color:#a4f7c4}[data-skin=duo] .hdr :focus-visible{outline-color:#fff}
-[data-skin=duo] .strip{background:var(--top);padding-top:14px;padding-bottom:4px}[data-skin=duo] .strip.one{padding-bottom:22px;border-radius:0 0 30px 30px}[data-skin=duo] .dots{margin:0 -20px;padding:13px 0 19px;background:var(--top);border-radius:0 0 30px 30px}[data-skin=duo] .dots i{background:#fff;opacity:.4}[data-skin=duo] .dots .on{opacity:1}[data-skin=duo] .acts{margin-top:20px}
+[data-skin=duo] .strip{background:var(--top);margin:6px 0 0;padding:14px 14px 4px;border-radius:26px 26px 0 0}[data-skin=duo] .strip.one{padding-bottom:14px;border-radius:26px}[data-skin=duo] .dots{margin:0;padding:12px 0 16px;background:var(--top);border-radius:0 0 26px 26px;box-shadow:0 8px 18px #17235a24}[data-skin=duo] .dots i{background:#fff;opacity:.4}[data-skin=duo] .dots .on{opacity:1}[data-skin=duo] .acts{margin-top:20px}
 [data-skin=duo] #view:has(.step){padding-top:14px}[data-skin=duo] .typing #view{padding-top:14px}
-[data-skin=duo] #view:has(.intro){background:var(--top);color:#fff;--ink:#fff;--mu:#b9c3e2;--ln:#ffffff1f;--sf:#26356f}[data-skin=duo] #view:has(.intro) .fi{color:#f5b378}[data-skin=duo] #view:has(.intro) .hdr{border-radius:0;margin-bottom:0}
-@media (max-height:780px){[data-skin=duo] .rec .hdr{padding:3px 20px 7px;min-height:54px;margin-bottom:9px}}
-@media (max-width:360px){[data-skin=duo] .hdr,[data-skin=duo] .dots,[data-skin=duo] .rec .hdr{margin-inline:-14px;padding-inline:14px}}
+[data-skin=duo] #view:has(.intro){background:var(--top);color:#fff;--ink:#fff;--mu:#b9c3e2;--ln:#ffffff1f;--sf:#26356f}[data-skin=duo] #view:has(.intro) .fi{color:#f5b378}[data-skin=duo] #view:has(.intro) .hdr{margin-bottom:0}[data-skin=duo] #view:has(.intro) .hdr::before{background:var(--top)}[data-skin=duo] #view:has(.intro) .hdr::after{box-shadow:none}
+@media (max-height:780px){[data-skin=duo] .rec .hdr{padding:3px 14px;min-height:50px;margin:4px 0 9px}}
+@media (max-width:360px){[data-skin=duo] .hdr{padding-inline:12px}[data-skin=duo] .hdr::before{inset-inline:-14px}}
 /* حركة الترحيب: يدور قرص القاصة كأنه يُفتح ثم يستقر، وتدخل الأسطر واحداً بعد الآخر */
 @keyframes dialin{0%{opacity:0;transform:rotate(-260deg) scale(.6)}35%{opacity:1}70%{transform:rotate(28deg) scale(1.03)}86%{transform:rotate(-9deg)}100%{transform:none}}
 @keyframes risein{from{opacity:0;transform:translateY(16px)}}@keyframes slidein{from{opacity:0;transform:translateX(34px)}}@keyframes linein{from{opacity:0;transform:scaleX(0)}}
@@ -155,7 +159,7 @@ nav .plus{flex:0 0 64px;height:64px;border-radius:50%;background:var(--hot);colo
 <script>
 'use strict';
 /* قاصة: المنطق الأساسي (حسابات، تشفير، ملفات). لا يلمس الشاشة. */
-const APP_VERSION = 'v15';
+const APP_VERSION = 'v16';
 const KDF_ITERATIONS = 600000; // توصية OWASP لـ PBKDF2-HMAC-SHA256
 const MAX_AMOUNT = 999999999999;
 const MONTHS = ['كانون الثاني', 'شباط', 'آذار', 'نيسان', 'أيار', 'حزيران', 'تموز', 'آب', 'أيلول', 'تشرين الأول', 'تشرين الثاني', 'كانون الأول'];
@@ -620,7 +624,7 @@ function exportSheets(tx, nodes, prefix, box, peer = () => '') {
 /* قاصة: الواجهة والتخزين المحلي. كل نص يكتبه المستخدم يُعرض بـ textContent فقط. */
 const ICONS = {
   plus: 'M12 5v14M5 12h14', home: 'M4 11l8-7 8 7v9h-5v-6H9v6H4z', log: 'M5 6h14M5 12h14M5 18h9', rep: 'M5 20V11M12 20V4M19 20v-6', menu: 'M5 12h.01M12 12h.01M19 12h.01', reload: 'M20 11a8 8 0 1 0-2.3 6.3M20 4v7h-7',
-  back: 'M9 5l7 7-7 7', up: 'M12 20V5M6 11l6-6 6 6', down: 'M12 4v15M6 13l6 6 6-6', swap: 'M4 8h15l-4-4M20 16H5l4 4', swapv: 'M8 4v15l-4-4M16 20V5l4 4', pay: 'M5.5 6h13A2.5 2.5 0 0 1 21 8.500v8a2.500 2.500 0 0 1-2.500 2.500h-13A2.500 2.500 0 0 1 3 16.500v-8A2.500 2.500 0 0 1 5.500 6zM3 11h18',
+  back: 'M9 5l7 7-7 7', next: 'M14.5 5.5L8 12l6.5 6.5', up: 'M12 20V5M6 11l6-6 6 6', down: 'M12 4v15M6 13l6 6 6-6', swap: 'M4 8h15l-4-4M20 16H5l4 4', swapv: 'M8 4v15l-4-4M16 20V5l4 4', pay: 'M5.5 6h13A2.5 2.5 0 0 1 21 8.500v8a2.500 2.500 0 0 1-2.500 2.500h-13A2.500 2.500 0 0 1 3 16.500v-8A2.500 2.500 0 0 1 5.500 6zM3 11h18',
   cal: 'M6.500 5h11A2.500 2.500 0 0 1 20 7.500v10a2.500 2.500 0 0 1-2.500 2.500h-11A2.500 2.500 0 0 1 4 17.500v-10A2.500 2.500 0 0 1 6.500 5zM4 10h16M9 3v4M15 3v4', note: 'M5 19l1-4L16 5l3 3L9 18z', find: 'M17.500 11a6.500 6.500 0 1 1-13 0 6.500 6.500 0 0 1 13 0zM16 16l4 4', del: 'M9 6h10a1.500 1.500 0 0 1 1.500 1.500v9A1.500 1.500 0 0 1 19 18H9l-6-6zM11.500 9.500l5 5M16.500 9.500l-5 5',
   grid: 'M4 6a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zM13 6a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2h-3a2 2 0 0 1-2-2zM4 15a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zM13 15a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2h-3a2 2 0 0 1-2-2z',
   safe: 'M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z', file: 'M7 3h7l4 4v14H7zM14 3v5h4', moon: 'M19 14A8 8 0 0 1 10 5a8 8 0 1 0 9 9z', info: 'M20.500 12a8.500 8.500 0 1 1-17 0 8.500 8.500 0 0 1 17 0zM12 11v5M12 8v.1', lim: 'M4 17a8 8 0 0 1 16 0M12 17l4-5', bin: 'M5 7h14M10 4h4M7 7l1 13h8l1-13', num: 'M9 4L7 20M17 4l-2 16M4 9h16M4 15h16'
@@ -850,7 +854,7 @@ const field = (label, input) => h('label', { class: 'lb' }, h('span', null, labe
 function render() {
   const duo = S.set.theme === 'duo'; document.documentElement.dataset.skin = duo ? 'duo' : '';
   document.documentElement.dataset.theme = S.set.theme === 'auto' ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : duo ? 'light' : S.set.theme;
-  document.querySelector('meta[name=theme-color]').content = getComputedStyle(document.documentElement).getPropertyValue(duo ? '--top' : '--bg').trim();
+  document.querySelector('meta[name=theme-color]').content = getComputedStyle(document.documentElement).getPropertyValue(duo && !S.entered ? '--top' : '--bg').trim();
   const app = document.getElementById('app'), old = document.getElementById('view');
   const same = old && old.dataset.tab === S.tab, top = same ? old.scrollTop : 0, up = same ? old.querySelector('.up')?.scrollTop || 0 : 0;
   document.body.classList.remove('typing');
@@ -1734,7 +1738,7 @@ function planMenu() {
 }
 function viewMenu() {
   const days = S.set.lastBackup ? Math.floor((Date.now() - S.set.lastBackup) / 864e5) : -1, b = box(), late = days < 0 || days > 7;
-  const row = (k, t, f, val, cls = '') => h('button', { class: 'it opt ' + cls, onclick: f }, h('span', { class: 'oi' }, icon(k)), h('span', { class: 'grow t' }, t), h('span', { class: 'mu' }, val === undefined ? '‹' : val)), group = (...l) => h('div', { class: 'card list' }, l.filter(Boolean).map((x, i) => [i ? line() : null, x]));
+  const row = (k, t, f, val, cls = '') => h('button', { class: 'it opt ' + cls, onclick: f }, h('span', { class: 'oi' }, icon(k)), h('span', { class: 'grow t' }, h('span', null, t), val && !val.classList?.contains('sw1') && h('small', null, val)), val?.classList?.contains('sw1') ? val : h('span', { class: 'go', 'aria-hidden': 'true' }, icon('next'))), group = (...l) => h('div', { class: 'card list' }, l.filter(Boolean).map((x, i) => [i ? line() : null, x]));
   const themes = { duo: 'كحلي وبرتقالي', dark: 'كحلي', light: 'فاتح', auto: 'تلقائي' }, offline = !!navigator.serviceWorker?.controller;
   const themeSheet = () => { const close = sheet('المظهر', Object.entries(themes).map(([k, t]) => [h('button', { class: 'it', onclick: async () => { close(); await saveSet({ theme: k }); render(); } }, h('span', { class: 't grow' }, t), S.set.theme === k && h('span', { class: 'tick' }, '✓')), line()]), h('div', { class: 'gap' }, btn('إلغاء', () => close(), 'wide'))); middle(); };
   return [h('div', { class: 'row hdr' }, h('h1', null, 'المزيد')), S.memory ? banner() : null,
