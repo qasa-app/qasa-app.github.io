@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-7NbDKLlUZMPu0igrst1ydukIb5ZlWnbX7SEasjbqDzw='; style-src 'sha256-cA8ALFt/nwM2P9FcsOVx0TDIaYUzY8r3WS04ppsEV+U='; img-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Zd62UN1oDn6H8PSzlyeFBPLdIK1uliNjKIQhcfAnRjM='; style-src 'sha256-j6AhERW7lo2jEBbneMTrQtsF4GOHE4n0XbpavjBhcTY='; img-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex">
@@ -170,6 +170,9 @@ nav .plus{flex:0 0 64px;height:64px;border-radius:50%;background:var(--hot);colo
 .lb>.err,.err{display:block;color:var(--out);font-size:14px;font-weight:600;line-height:1.5;margin-top:5px}
 .money.bad{box-shadow:inset 0 0 0 2px var(--out)}.tiles.bad .tile{box-shadow:inset 0 0 0 2px var(--out)}.kids.bad .chip,.selb.bad{box-shadow:inset 0 0 0 2px var(--out)}
 @media (prefers-reduced-motion:reduce){.bad{animation:none}}
+/* تنبيه النسخ في الرئيسية، وسطر الاطمئنان */
+.mk{display:flex;align-items:center;gap:12px;margin-top:14px;padding:12px 16px;border-radius:20px;background:color-mix(in srgb,var(--warn) 9%,var(--sf));box-shadow:inset 0 0 0 1.5px var(--warn)}.mk b{display:block;line-height:1.5}.mk small{display:block;font-size:13.5px;color:var(--mu)}
+[data-skin=duo] .mk{background:#fff4e6;box-shadow:inset 0 0 0 1.5px var(--hot)}.okl{text-align:center;font-size:14px;font-weight:600;color:var(--in);margin-top:12px}.okl.mu{color:var(--mu);font-weight:400}
 </style>
 </head>
 <body>
@@ -177,7 +180,7 @@ nav .plus{flex:0 0 64px;height:64px;border-radius:50%;background:var(--hot);colo
 <script>
 'use strict';
 /* قاصة: المنطق الأساسي (حسابات، تشفير، ملفات). لا يلمس الشاشة. */
-const APP_VERSION = 'v20';
+const APP_VERSION = 'v21';
 const KDF_ITERATIONS = 600000; // توصية OWASP لـ PBKDF2-HMAC-SHA256
 const MAX_AMOUNT = 999999999999;
 const MONTHS = ['كانون الثاني', 'شباط', 'آذار', 'نيسان', 'أيار', 'حزيران', 'تموز', 'آب', 'أيلول', 'تشرين الأول', 'تشرين الثاني', 'كانون الأول'];
@@ -421,17 +424,19 @@ async function deriveKey(password, salt, iterations, use) {
 }
 /* 🔹 نهاية المقطع: deriveKey */
 
-/* 🔹 الوظيفة: تشفير النسخة الاحتياطية بـ AES-GCM، مع salt و IV عشوائيين جديدين كل مرة.
-   🔹 الاستخدام: const text = await encryptBackup(data, password)
-   🔹 الجزء الذي يستخدمه: «حفظ نسخة». */
-async function encryptBackup(data, password) {
+/* 🔹 الوظيفة: تشفير النسخة الاحتياطية بـ AES-GCM. المفتاح يُشتق مرة واحدة من كلمة المرور مع salt عشوائي، ولا يمكن استخراجه، ويصلح للتشفير فقط. ولكل نسخة IV عشوائي جديد.
+   🔹 الاستخدام: const bk = await newBackupKey(password) مرة واحدة، ثم const text = await sealBackup(data, bk) لكل نسخة
+   🔹 الجزء الذي يستخدمه: النسخ الاحتياطي في app.js. */
+async function newBackupKey(password) {
   const salt = crypto.getRandomValues(new Uint8Array(16));
-  const iv = crypto.getRandomValues(new Uint8Array(12));
-  const key = await deriveKey(password, salt, KDF_ITERATIONS, 'encrypt');
-  const plain = new TextEncoder().encode(JSON.stringify(data));
-  const enc = await crypto.subtle.encrypt({ name: 'AES-GCM', iv, additionalData: new TextEncoder().encode('qasa-backup-2') }, key, plain);
-  return JSON.stringify({ app: 'qasa', format: 2, kdf: 'PBKDF2-SHA256', iterations: KDF_ITERATIONS, cipher: 'AES-256-GCM', salt: b64(salt), iv: b64(iv), data: b64(new Uint8Array(enc)) });
+  return { salt, iterations: KDF_ITERATIONS, key: await deriveKey(password, salt, KDF_ITERATIONS, 'encrypt') };
 }
+async function sealBackup(data, bk) {
+  const iv = crypto.getRandomValues(new Uint8Array(12)), plain = new TextEncoder().encode(JSON.stringify(data));
+  const enc = await crypto.subtle.encrypt({ name: 'AES-GCM', iv, additionalData: new TextEncoder().encode('qasa-backup-2') }, bk.key, plain);
+  return JSON.stringify({ app: 'qasa', format: 2, kdf: 'PBKDF2-SHA256', iterations: bk.iterations, cipher: 'AES-256-GCM', salt: b64(bk.salt), iv: b64(iv), data: b64(new Uint8Array(enc)) });
+}
+async function encryptBackup(data, password) { return sealBackup(data, await newBackupKey(password)); }
 /* 🔹 نهاية المقطع: encryptBackup */
 
 /* 🔹 الوظيفة: فك النسخة الاحتياطية وفحص محتواها. ترمي خطأ 'format' أو 'password'.
@@ -513,7 +518,7 @@ function validateData(d) {
   // طرفا النقل يجب أن يشير كل منهما إلى الآخر، وإلا تبقى العملية عادية بلا ربط
   const byId = new Map(tx.map(t => [t.id, t])), lone = tx.filter(t => { const p = byId.get(t.link); return t.link && !(p && p.link === t.id && p.box !== t.box && p.kind !== t.kind); });
   for (const t of lone) delete t.link;
-  return { boxes, nodes, tx, settings: { box: boxIds.has(s.box) ? s.box : boxes[0].id, theme: ['duo', 'light', 'dark', 'auto'].includes(s.theme) ? s.theme : 'duo', lastRate: int(s.lastRate, 10000000) ? s.lastRate : 0 } };
+  return { boxes, nodes, tx, settings: { box: boxIds.has(s.box) ? s.box : boxes.reduce((a, b) => b.order < a.order ? b : a).id, theme: ['duo', 'light', 'dark', 'auto'].includes(s.theme) ? s.theme : 'duo', lastRate: int(s.lastRate, 10000000) ? s.lastRate : 0 } };
 }
 /* 🔹 نهاية المقطع: validateData */
 
@@ -642,7 +647,7 @@ function exportSheets(tx, nodes, prefix, box, peer = () => '') {
 /* قاصة: الواجهة والتخزين المحلي. كل نص يكتبه المستخدم يُعرض بـ textContent فقط. */
 const ICONS = {
   plus: 'M12 5v14M5 12h14', home: 'M4 11l8-7 8 7v9h-5v-6H9v6H4z', log: 'M5 6h14M5 12h14M5 18h9', rep: 'M5 20V11M12 20V4M19 20v-6', menu: 'M4 7h7M17 7h3M4 17h3M13 17h7M14 4.500a2.500 2.500 0 1 0 0 5a2.500 2.500 0 1 0 0-5M10 14.500a2.500 2.500 0 1 0 0 5a2.500 2.500 0 1 0 0-5', reload: 'M20 11a8 8 0 1 0-2.3 6.3M20 4v7h-7',
-  save: 'M12 4v11M7.5 11l4.500 4.500 4.500-4.500M5 19.500h14', undo: 'M4.500 9.500h10a5 5 0 0 1 0 10H9M8 5.500l-4 4 4 4', back: 'M9 5l7 7-7 7', next: 'M14.5 5.5L8 12l6.5 6.5', up: 'M12 20V5M6 11l6-6 6 6', down: 'M12 4v15M6 13l6 6 6-6', swap: 'M4 8h15l-4-4M20 16H5l4 4', swapv: 'M8 4v15l-4-4M16 20V5l4 4', pay: 'M5.5 6h13A2.5 2.5 0 0 1 21 8.500v8a2.500 2.500 0 0 1-2.500 2.500h-13A2.500 2.500 0 0 1 3 16.500v-8A2.500 2.500 0 0 1 5.500 6zM3 11h18',
+  save: 'M12 4v11M7.5 11l4.500 4.500 4.500-4.500M5 19.500h14', undo: 'M4.500 9.500h10a5 5 0 0 1 0 10H9M8 5.500l-4 4 4 4', clock: 'M12 7.500v5l3.200 2M12 3.500a8.500 8.500 0 1 0 0 17a8.500 8.500 0 1 0 0-17', back: 'M9 5l7 7-7 7', next: 'M14.5 5.5L8 12l6.5 6.5', up: 'M12 20V5M6 11l6-6 6 6', down: 'M12 4v15M6 13l6 6 6-6', swap: 'M4 8h15l-4-4M20 16H5l4 4', swapv: 'M8 4v15l-4-4M16 20V5l4 4', pay: 'M5.5 6h13A2.5 2.5 0 0 1 21 8.500v8a2.500 2.500 0 0 1-2.500 2.500h-13A2.500 2.500 0 0 1 3 16.500v-8A2.500 2.500 0 0 1 5.500 6zM3 11h18',
   cal: 'M6.500 5h11A2.500 2.500 0 0 1 20 7.500v10a2.500 2.500 0 0 1-2.500 2.500h-11A2.500 2.500 0 0 1 4 17.500v-10A2.500 2.500 0 0 1 6.500 5zM4 10h16M9 3v4M15 3v4', note: 'M5 19l1-4L16 5l3 3L9 18z', find: 'M17.500 11a6.500 6.500 0 1 1-13 0 6.500 6.500 0 0 1 13 0zM16 16l4 4', del: 'M9 6h10a1.500 1.500 0 0 1 1.500 1.500v9A1.500 1.500 0 0 1 19 18H9l-6-6zM11.500 9.500l5 5M16.500 9.500l-5 5',
   grid: 'M4 6a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zM13 6a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2h-3a2 2 0 0 1-2-2zM4 15a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zM13 15a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2h-3a2 2 0 0 1-2-2z',
   safe: 'M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z', file: 'M7 3h7l4 4v14H7zM14 3v5h4', moon: 'M19 14A8 8 0 0 1 10 5a8 8 0 1 0 9 9z', info: 'M20.500 12a8.500 8.500 0 1 1-17 0 8.500 8.500 0 0 1 17 0zM12 11v5M12 8v.1', lim: 'M4 17a8 8 0 0 1 16 0M12 17l4-5', bin: 'M5 7h14M10 4h4M7 7l1 13h8l1-13', num: 'M9 4L7 20M17 4l-2 16M4 9h16M4 15h16'
@@ -650,7 +655,7 @@ const ICONS = {
 const TABS = [['home', 'الرئيسية'], ['log', 'السجل'], ['rep', 'التقارير'], ['menu', 'الإعدادات']];
 /* لون لكل صندوق: [النقطة على الكحلي، على الفاتح، بداية تدرج البطاقة، نهايته]. لا أحمر ولا أخضر لأنهما للمصروف والوارد */
 const COLORS = [['#6fb1f2', '#2f69b3', '#3c6fb8', '#274a85'], ['#c3a6ff', '#7450b8', '#7a5bb5', '#4c3880'], ['#5fd0c5', '#137a70', '#2b827b', '#1c5553'], ['#ffc766', '#8f5c00', '#a5742c', '#6b4817'], ['#ff9ec7', '#a8396f', '#a84f7d', '#6e3154'], ['#a9b7cf', '#4f617f', '#566a8c', '#36455f']];
-const DEFAULTS = { box: '', theme: 'duo', look: 4, lastRate: 0, lastBackup: 0, firstUse: 0, snooze: 0, welcomed: false };
+const DEFAULTS = { box: '', theme: 'duo', look: 4, lastRate: 0, lastBackup: 0, firstUse: 0, snooze: 0, dirty: 0, every: 7, welcomed: false };
 /* 🔹 الوظيفة: حدود فترة (شهر أو سنة)، وحالة فلاتر السجل. الافتراضي هذا الشهر.
    🔹 الاستخدام: rangeOf('2027-01')، newLog()، newLog({ node })
    🔹 الجزء الذي يستخدمه: السجل. */
@@ -661,7 +666,7 @@ function rangeOf(prefix) {
 }
 function newLog(o) { return { q: '', kind: '', node: '', ...rangeOf(dayStr().slice(0, 7)), max: 60, open: new Set(), ...o }; }
 /* 🔹 نهاية المقطع: rangeOf / newLog */
-const S = { all: { boxes: new Map(), nodes: new Map(), tx: new Map() }, zero: false, root: '', tab: 'home', from: 'menu', ret: 'home', entered: false, boxPer: 'month', nodes: [], tx: [], set: { ...DEFAULTS }, ym: dayStr().slice(0, 7), year: dayStr().slice(0, 4), monthMode: 'sum', yearMode: 'months', open: new Set(), log: newLog(), treeKind: 'exp', db: null, memory: false, waiting: null };
+const S = { all: { boxes: new Map(), nodes: new Map(), tx: new Map() }, zero: false, root: '', tab: 'home', from: 'menu', ret: 'home', entered: false, boxPer: 'month', nodes: [], tx: [], set: { ...DEFAULTS }, ym: dayStr().slice(0, 7), year: dayStr().slice(0, 4), monthMode: 'sum', yearMode: 'months', open: new Set(), log: newLog(), treeKind: 'exp', db: null, bk: null, memory: false, waiting: null };
 let R = null;
 
 /* 🔹 الوظيفة: إنشاء عنصر في الصفحة بأمان، دون innerHTML.
@@ -746,10 +751,16 @@ function write(ops) {
 /* 🔹 الوظيفة: تنفيذ حفظ، وإبلاغ المستخدم بوضوح إن فشل.
    🔹 الاستخدام: if (!await save(ops)) return;
    🔹 الجزء الذي يستخدمه: كل الشاشات. */
-async function save(ops) {
+// الحفظ بالدور: كل عملية تنتظر التي قبلها، فلا تكتب إعدادات قديمة فوق الجديدة
+let turn = Promise.resolve();
+const save = (ops, clean) => turn = turn.then(() => saveNow(ops, clean));
+async function saveNow(ops, clean) {
+  // ['meta','patch',{...}] يُدمج مع أحدث الإعدادات لحظة الكتابة. وكل حفظ يغيّر البيانات يُحسب، ليعرف المستخدم ما ليس في نسخته الاحتياطية
+  const m = ops.find(o => o[0] === 'meta'), touched = !clean && ops.some(o => o[0] !== 'meta');
+  if (touched || m?.[1] === 'patch') { const set = m?.[1] === 'put' ? { ...m[2] } : { ...S.set, ...m?.[2] }; if (touched) set.dirty = (S.set.dirty || 0) + 1; ops = [...ops.filter(o => o !== m), ['meta', 'put', set, 'settings']]; }
   try { await write(ops); applyOps(ops); return true; } catch { toast('تعذر الحفظ، ولم يتغير شيء. أعد المحاولة.'); return false; }
 }
-const saveSet = patch => save([['meta', 'put', { ...S.set, ...patch }, 'settings']]);
+const saveSet = patch => save([['meta', 'patch', patch]]);
 /* بعد نجاح الكتابة فقط: ينعكس التغيير نفسه على الذاكرة */
 function applyOps(ops) {
   for (const [store, op, x] of ops) {
@@ -771,10 +782,13 @@ function load() {
     const t = S.db.transaction(['boxes', 'nodes', 'tx', 'meta']), got = {};
     for (const k of ['boxes', 'nodes', 'tx']) t.objectStore(k).getAll().onsuccess = e => { got[k] = e.target.result; };
     t.objectStore('meta').get('settings').onsuccess = e => { got.set = e.target.result; };
+    t.objectStore('meta').get('backup').onsuccess = e => { got.bk = e.target.result; };
     t.oncomplete = () => {
       for (const k of ['boxes', 'nodes', 'tx']) S.all[k] = new Map(got[k].map(x => [x.id, k === 'nodes' && x.plans?.some(p => p.name === undefined) ? { ...x, plans: x.plans.map(p => fixPlan(p, x)) } : x]));
       S.set = { ...DEFAULTS, ...(got.set || {}) };
       if (got.set && !(got.set.look >= 4)) { S.set.theme = 'duo'; S.set.look = 4; } // v15: الثيم الجديد هو الافتراضي، مرة واحدة
+      if (got.set && got.set.dirty === undefined) S.set.dirty = got.tx.filter(t => !S.set.lastBackup || t.ts > S.set.lastBackup).length; // قبل v21 لم تكن التغييرات تُحسب
+      S.bk = got.bk || null;
       scope(); res();
     };
     t.onerror = () => rej(t.error);
@@ -905,7 +919,7 @@ function render() {
   const app = document.getElementById('app'), old = document.getElementById('view');
   const same = old && old.dataset.tab === S.tab, top = same ? old.scrollTop : 0, up = same ? old.querySelector('.up')?.scrollTop || 0 : 0;
   document.body.classList.remove('typing');
-  if (!S.entered) { const enter = () => { if (S.entered) return; S.entered = true; render(); }; app.replaceChildren(h('main', { id: 'view', class: 'full', onclick: enter }, viewIntro('دخول', enter))); return; }
+  if (!S.entered) { const enter = () => { if (S.entered) return; S.entered = true; render(); askBackup(); }; app.replaceChildren(h('main', { id: 'view', class: 'full', onclick: enter }, viewIntro('دخول', enter))); return; }
   if (!S.set.welcomed) { app.replaceChildren(h('main', { id: 'view', class: 'full' }, viewWelcome())); return; }
   const cur = S.tab === 'month' || S.tab === 'year' ? 'rep' : S.tab, nav = TABS.some(([k]) => k === cur);
   const view = h('main', { id: 'view', class: S.tab === 'rec' ? 'rec' : nav ? '' : 'full', 'data-tab': S.tab }, { home: viewHome, rec: viewRec, log: viewLog, month: viewMonth, year: viewYear, budget: viewBudget, menu: viewMenu, tree: viewTree, plans: viewPlans, box: viewBox, about: () => [pageHead('عن التطبيق', closeSub), viewIntro()] }[S.tab]());
@@ -1140,17 +1154,27 @@ function viewWelcome() {
 }
 /* 🔹 نهاية المقطع: viewWelcome */
 
-/* 🔹 الوظيفة: تنبيه واحد أعلى الشاشة: وضع المعاينة، أو تحديث، أو تذكير بالنسخة كل 7 أيام.
-   🔹 الاستخدام: banner() داخل أي شاشة
-   🔹 الجزء الذي يستخدمه: التسجيل والشهر والقائمة. */
+/* 🔹 الوظيفة: حالة النسخ: هل حان موعدها، ونص آخر نسخة، وعدد التغييرات، وتنبيه الرئيسية أو سطر الاطمئنان.
+   🔹 الاستخدام: banner() في الرئيسية، و backupDue() و lastText() و changes(n)
+   🔹 الجزء الذي يستخدمه: الرئيسية والإعدادات ونافذة الموعد. */
+const EVERY = { 1: ['كل يوم', 'نسخة اليوم جاهزة'], 7: ['كل أسبوع', 'نسخة هذا الأسبوع جاهزة'], 30: ['كل شهر', 'نسخة هذا الشهر جاهزة'] };
 function backupDue(now = Date.now()) {
-  return S.all.tx.size > 0 && now - (S.set.lastBackup || S.set.firstUse) > 7 * 864e5 && now > S.set.snooze;
+  return S.set.dirty > 0 && now - (S.set.lastBackup || S.set.firstUse) >= S.set.every * 864e5;
 }
+function lastText() {
+  if (!S.set.lastBackup) return 'لا توجد نسخة بعد';
+  const d = Math.round((Date.parse(dayStr()) - Date.parse(dayStr(new Date(S.set.lastBackup)))) / 864e5);
+  return d <= 0 ? 'آخر نسخة اليوم' : d === 1 ? 'آخر نسخة أمس' : 'آخر نسخة قبل ' + (d === 2 ? 'يومين' : d + (d < 11 ? ' أيام' : ' يوماً'));
+}
+const changes = n => n === 1 ? 'تغيير واحد' : n === 2 ? 'تغييران' : n + (n < 11 ? ' تغييرات' : ' تغييراً');
 function banner() {
   if (S.memory) return h('div', { class: 'card note warn' }, 'وضع المعاينة: لن يُحفظ ما تكتبه هنا.');
   if (S.waiting) return h('div', { class: 'card note row' }, 'تتوفر نسخة جديدة', btn('تحديث', applyUpdate, 'pri sm'));
-  if (backupDue()) return h('div', { class: 'card note' }, h('div', null, 'حان وقت النسخة الاحتياطية'), h('div', { class: 'row gaps' }, btn('حفظ نسخة', backupSheet, 'pri sm grow'), btn('لاحقاً', async () => { await saveSet({ snooze: Date.now() + 864e5 }); render(); }, 'sm grow')));
-  return null;
+  const n = S.set.dirty, mk = (t, x, b, f) => h('div', { class: 'mk' }, h('div', { class: 'grow' }, h('b', null, t), h('small', null, x)), btn(b, f, 'pri sm'));
+  if (!S.bk) return S.all.tx.size > 4 ? mk('بياناتك بلا حماية', 'حذف أيقونة التطبيق يمسحها نهائياً', 'احمها الآن', () => keySheet()) : null;
+  if (n && (n >= 10 || !S.set.lastBackup || backupDue())) return mk(changes(n) + ' بلا نسخة', lastText(), 'حفظ الآن', quickBackup);
+  if (!S.set.lastBackup) return null;
+  return h('div', { class: 'okl' + (n ? ' mu' : '') }, n ? lastText() : '✓ كل بياناتك في نسختك الاحتياطية');
 }
 /* 🔹 نهاية المقطع: banner */
 
@@ -1296,7 +1320,7 @@ async function saveMove() {
   fillPeer(t, p, cross);
   if (badPeer(p)) return toast(badPeer(p));
   saving = true;
-  const ok = await save([['tx', 'put', t], ['tx', 'put', p], ['meta', 'put', R.usd || cross ? { ...S.set, lastRate: R.rate } : S.set, 'settings']]);
+  const ok = await save([['tx', 'put', t], ['tx', 'put', p], ['meta', 'patch', R.usd || cross ? { lastRate: R.rate } : {}]]);
   saving = false;
   if (!ok) return;
   R = null; go('home');
@@ -1396,9 +1420,9 @@ async function saveRec(sure) {
     if (sure !== true) return ask('تعديل النقل؟', 'سيتغير المبلغ والتاريخ والملاحظة في «' + box().name + '» و«' + S.all.boxes.get(p.box).name + '» معاً.', 'نعم، احفظ', () => saveRec(true));
     ops.push(['tx', 'put', p]);
   }
-  const set = (R.usd || cross) && !R.edit ? { ...S.set, lastRate: R.rate } : S.set;
+  const set = (R.usd || cross) && !R.edit ? { lastRate: R.rate } : {};
   saving = true;
-  const ok = await save([...ops, ['meta', 'put', set, 'settings']]);
+  const ok = await save([...ops, ['meta', 'patch', set]]);
   saving = false;
   if (!ok) return;
   const edit = !!R.edit;
@@ -1797,7 +1821,7 @@ function planMenu() {
   return a || b ? h('span', null, a, a && b && '، ', b) : 'ما عليك وما لك على دفعات';
 }
 function viewMenu() {
-  const days = S.set.lastBackup ? Math.floor((Date.now() - S.set.lastBackup) / 864e5) : -1, b = box(), late = days < 0 || days > 7;
+  const b = box(), late = !S.set.lastBackup || S.set.dirty >= 10 || backupDue();
   const row = (k, t, f, val, cls = '') => h('button', { class: 'it opt ' + cls, onclick: f }, h('span', { class: 'oi' }, icon(k)), h('span', { class: 'grow t' }, h('span', null, t), val && !val.classList?.contains('sw1') && h('small', null, val)), val?.classList?.contains('sw1') ? val : h('span', { class: 'go', 'aria-hidden': 'true' }, icon('next'))), group = (...l) => h('div', { class: 'card list' }, l.filter(Boolean).map((x, i) => [i ? line() : null, x]));
   const themes = { duo: 'كحلي وبرتقالي', dark: 'كحلي', light: 'فاتح', auto: 'تلقائي' }, offline = !!navigator.serviceWorker?.controller;
   const themeSheet = () => { const close = sheet('المظهر', Object.entries(themes).map(([k, t]) => [h('button', { class: 'it', onclick: async () => { close(); await saveSet({ theme: k }); render(); } }, h('span', { class: 't grow' }, t), S.set.theme === k && h('span', { class: 'tick' }, '✓')), line()]), h('div', { class: 'gap' }, btn('إلغاء', () => close(), 'wide'))); middle(); };
@@ -1807,7 +1831,7 @@ function viewMenu() {
     h('div', { class: 'part' }, 'التطبيق'),
     group(row('grid', 'الصناديق', boxesSheet, fmt(boxes().length)), row('moon', 'المظهر', themeSheet, themes[S.set.theme]), row('reload', 'تحديث التطبيق', applyUpdate, h('span', { class: 'n' + (S.waiting ? ' new1' : '') }, (S.waiting ? 'نسخة جديدة، ' : '') + APP_VERSION)), row('info', 'عن التطبيق', () => openSub('about'))),
     h('div', { class: 'part' }, 'البيانات'),
-    group(row('save', 'حفظ نسخة احتياطية', backupSheet, h('span', { class: late ? 'new1' : '' }, days < 0 ? 'لا توجد نسخة بعد' : days === 0 ? 'آخر نسخة اليوم' : days === 1 ? 'آخر نسخة أمس' : 'آخر نسخة قبل ' + (days === 2 ? 'يومين' : days + (days < 11 ? ' أيام' : ' يوماً')))), row('undo', 'استعادة نسخة', restoreSheet), row('bin', 'حذف بيانات الصندوق', wipeSheet, '', 'dng')),
+    group(row('save', 'حفظ نسخة احتياطية', quickBackup, h('span', { class: late ? 'new1' : '' }, lastText())), row('clock', 'موعد النسخ', everySheet, EVERY[S.set.every][0]), S.bk && row('safe', 'كلمة مرور النسخ', () => keySheet(true), 'تغيير الكلمة'), row('undo', 'استعادة نسخة', restoreSheet), row('bin', 'حذف بيانات الصندوق', wipeSheet, '', 'dng')),
     h('p', { class: 'mu c foot' }, 'بياناتك محفوظة على هذا الجهاز', offline && h('br'), offline && 'جاهز للعمل دون إنترنت ✓')];
 }
 /* 🔹 نهاية المقطع: viewMenu */
@@ -1893,37 +1917,75 @@ function nodeSheet(n) {
 /* 🔹 الوظيفة: تسليم ملف عبر قائمة المشاركة في الآيفون، أو بالتنزيل إن لم تتوفر.
    🔹 الاستخدام: fileSheet('العنوان', name, data, type, onDone)
    🔹 الجزء الذي يستخدمه: النسخ الاحتياطي والتصدير. */
+async function shareFile(file) {
+  try {
+    if (navigator.canShare?.({ files: [file] }) && /iP(hone|ad|od)|Macintosh|Android/.test(navigator.userAgent)) await navigator.share({ files: [file] });
+    else { const a = h('a', { href: URL.createObjectURL(file), download: file.name }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); }
+    return 'ok';
+  } catch (e) { return e.name === 'AbortError' ? 'no' : 'fail'; }
+}
 function fileSheet(title, name, data, type, text, onDone) {
   const file = new File([data], name, { type });
   const go = async () => {
-    try {
-      if (navigator.canShare?.({ files: [file] }) && /iP(hone|ad|od)|Macintosh|Android/.test(navigator.userAgent)) await navigator.share({ files: [file] });
-      else { const a = h('a', { href: URL.createObjectURL(file), download: name }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); }
-    } catch (e) { return toast(e.name === 'AbortError' ? 'أُلغي الحفظ' : 'تعذر فتح المشاركة'); }
+    const r = await shareFile(file);
+    if (r !== 'ok') return toast(r === 'no' ? 'أُلغي الحفظ' : 'تعذر فتح المشاركة');
     close(); if (onDone) await onDone();
   };
   const close = sheet(title, h('p', null, text), h('p', { class: 'mu' }, h('span', { class: 'n' }, name)), h('div', { class: 'row gap' }, btn('حفظ في الملفات أو مشاركة', go, 'pri grow'), btn('إلغاء', () => close())));
 }
 /* 🔹 نهاية المقطع: fileSheet */
 
-/* 🔹 الوظيفة: إنشاء نسخة احتياطية مشفرة بكلمة مرور لا تُحفظ في أي مكان.
-   🔹 الاستخدام: backupSheet()
-   🔹 الجزء الذي يستخدمه: القائمة والتذكير. */
-function backupSheet() {
-  const pw = () => h('input', { class: 'fld', type: 'password', autocomplete: 'new-password' }), a = pw(), b = pw();
-  const go = btn('إنشاء النسخة', async () => {
+/* 🔹 الوظيفة: النسخ الاحتياطي: كلمة المرور مرة واحدة، ثم كل نسخة بضغطة. يُحفظ على الجهاز مفتاح لا يمكن استخراجه ولا يفك النسخ، ولا تُحفظ الكلمة نفسها.
+   🔹 الاستخدام: quickBackup() للحفظ، keySheet() لأول مرة، keySheet(true) لتغيير الكلمة، askBackup() عند فتح التطبيق
+   🔹 الجزء الذي يستخدمه: الرئيسية والإعدادات والتشغيل. */
+async function makeBackup() {
+  const { theme, lastRate } = S.set, all = k => [...S.all[k].values()], d = new Date(), two = v => String(v).padStart(2, '0'), n = S.set.dirty;
+  const data = { boxes: all('boxes'), nodes: all('nodes'), tx: all('tx'), settings: { box: box().id, theme, lastRate } };
+  // الفحص نفسه الذي تجريه الاستعادة: لا تُسلَّم نسخة لا يمكن استعادتها
+  if (validateData(data).tx.length !== data.tx.length) throw new Error('format');
+  const text = await sealBackup(data, S.bk);
+  const name = 'qasa-backup-' + dayStr() + '-' + two(d.getHours()) + two(d.getMinutes()) + '.json';
+  // ما تغيّر أثناء الحفظ يبقى محسوباً
+  const done = async () => { await saveSet({ lastBackup: Date.now(), snooze: 0, dirty: Math.max(0, S.set.dirty - n) }); render(); toast('سُلّمت النسخة. تأكد أنها في «الملفات»'); };
+  return { name, text, done, sheet: () => fileSheet('النسخة جاهزة', name, text, 'application/json', 'فيها كل الصناديق. اختر «حفظ في الملفات»، ثم iCloud Drive.', done) };
+}
+async function quickBackup() {
+  if (!S.bk) return keySheet();
+  let b;
+  try { b = await makeBackup(); } catch (e) { return toast(badCopy(e)); }
+  const r = await shareFile(new File([b.text], b.name, { type: 'application/json' }));
+  if (r === 'fail') return b.sheet();
+  document.getElementById('dim')?.remove();
+  if (r === 'ok') await b.done(); else toast('أُلغي الحفظ');
+}
+const badCopy = e => e.message === 'format' ? 'في البيانات خلل يمنع النسخ. لم يُحذف شيء، أبلغ المصمم.' : 'تعذر التشفير';
+const later = async close => { close(); await saveSet({ snooze: Date.now() + 864e5 }); };
+function keySheet(change) {
+  const pw = () => h('input', { class: 'fld', type: 'password', autocomplete: 'new-password' }), a = pw(), b = pw(), name = change ? 'حفظ الكلمة' : 'حفظ أول نسخة';
+  const go = btn(name, async () => {
     if (need([a.value.length < 10, a, 'اكتب 10 أحرف على الأقل'], [!b.value, b, 'أعد كتابة الكلمة'], [b.value && a.value !== b.value, b, 'الكلمتان غير متطابقتين'])) return;
     go.disabled = true; go.textContent = 'جارٍ التشفير…';
-    try {
-      const { box, theme, lastRate } = S.set, all = k => [...S.all[k].values()];
-      const text = await encryptBackup({ boxes: all('boxes'), nodes: all('nodes'), tx: all('tx'), settings: { box, theme, lastRate } }, a.value);
-      a.value = b.value = '';
-      fileSheet('النسخة جاهزة', 'qasa-backup-' + dayStr() + '.json', text, 'application/json', 'فيها كل الصناديق. اختر «حفظ في الملفات».', async () => { await saveSet({ lastBackup: Date.now(), snooze: 0 }); render(); toast('سُلّمت النسخة. تأكد أنها في «الملفات»'); });
-    } catch { go.disabled = false; go.textContent = 'إنشاء النسخة'; toast('تعذر التشفير'); }
+    try { await setKey(a.value); a.value = b.value = ''; (await makeBackup()).sheet(); } catch (e) { go.disabled = false; go.textContent = name; toast(badCopy(e)); }
   }, 'pri grow');
-  const close = sheet('نسخة احتياطية', field('كلمة مرور النسخة (10 أحرف على الأقل)', a), field('أعد كتابتها', b), h('p', { class: 'warn' }, 'إن نسيت الكلمة فلن يستطيع أحد فتح النسخة.'), h('div', { class: 'row gap' }, go, btn('إلغاء', () => close())));
+  const close = sheet(change ? 'كلمة مرور جديدة للنسخ' : 'احمِ بياناتك الآن', h('p', null, change ? 'تُستخدم الكلمة الجديدة من النسخة القادمة. النسخ القديمة تبقى بكلمتها القديمة.' : 'بياناتك على هذا الهاتف فقط، وحذف الأيقونة يمسحها. اختر كلمة مرور مرة واحدة، وبعدها تُحفظ كل نسخة بضغطة واحدة دون كتابة.'),
+    field('كلمة مرور النسخ (10 أحرف على الأقل)', a), field('أعد كتابتها', b), h('p', { class: 'warn' }, 'اكتبها على ورقة أيضاً. ستحتاجها عند الاستعادة، وإن نسيتها فلن يستطيع أحد فتح النسخة.'), h('div', { class: 'row gap' }, go, change ? btn('إلغاء', () => close()) : btn('لاحقاً', () => later(close))));
 }
-/* 🔹 نهاية المقطع: backupSheet */
+async function setKey(word) {
+  S.bk = await newBackupKey(word);
+  // إن رفض المتصفح حفظ المفتاح، يبقى صالحاً حتى إغلاق التطبيق، ثم تُطلب الكلمة من جديد
+  try { await write([['meta', 'put', S.bk, 'backup']]); } catch { }
+}
+function everySheet() {
+  const close = sheet('موعد النسخ', h('p', { class: 'mu' }, 'يذكّرك التطبيق في موعده إن تغيّر شيء، وتحفظ النسخة بضغطة.'), Object.entries(EVERY).map(([k, [t]]) => [h('button', { class: 'it', onclick: async () => { close(); await saveSet({ every: +k }); render(); } }, h('span', { class: 't grow' }, t), S.set.every === +k && h('span', { class: 'tick' }, '✓')), line()]), h('div', { class: 'gap' }, btn('إلغاء', () => close(), 'wide')));
+  middle();
+}
+function askBackup() {
+  if (S.memory || !S.set.welcomed || S.tab === 'rec' || document.getElementById('dim') || Date.now() < S.set.snooze) return;
+  if (!S.bk) { if (S.all.tx.size > 4) keySheet(); return; }
+  if (!backupDue()) return;
+  const close = sheet(EVERY[S.set.every][1], h('p', null, 'لديك ' + changes(S.set.dirty) + ' بلا نسخة. ' + lastText() + '.'), h('p', { class: 'mu' }, 'اضغط حفظ، ثم «حفظ في الملفات».'), h('div', { class: 'row gap' }, btn('حفظ النسخة', quickBackup, 'pri grow'), btn('لاحقاً', () => later(close))));
+}
+/* 🔹 نهاية المقطع: النسخ الاحتياطي */
 
 /* 🔹 الوظيفة: استعادة نسخة: اختيار الملف، ثم الكلمة، ثم عرض محتواها قبل الاستبدال.
    🔹 الاستخدام: restoreSheet()
@@ -1934,11 +1996,12 @@ function restoreSheet() {
     if (need([!file.files[0], file, 'اختر ملف النسخة'], [file.files[0]?.size > 60e6, file, 'الملف ليس نسخة من قاصة'], [!pw.value, pw, 'اكتب كلمة مرور النسخة'])) return;
     go.disabled = true; go.textContent = 'جارٍ الفتح…';
     try {
-      const d = await decryptBackup(await file.files[0].text(), pw.value);
+      const f = file.files[0], word = pw.value, d = await decryptBackup(await f.text(), word);
       const last = d.tx.reduce((m, t) => t.date > m ? t.date : m, '');
       ask('استعادة النسخة؟', 'الصناديق: ' + d.boxes.map(b => b.name).join('، ') + '. العمليات: ' + fmt(d.tx.length) + (last ? '، آخرها ' + dayName(last) + ' ' + last.slice(0, 4) : '') + '. ستحل محل كل بياناتك الحالية (العمليات: ' + fmt(S.all.tx.size) + ').', 'استعادة', async () => {
-        const set = { ...S.set, ...d.settings, welcomed: true, firstUse: S.set.firstUse || Date.now() };
-        if (!await save([['boxes', 'clear'], ['nodes', 'clear'], ['tx', 'clear'], ...d.boxes.map(b => ['boxes', 'put', b]), ...d.nodes.map(n => ['nodes', 'put', n]), ...d.tx.map(t => ['tx', 'put', t]), ['meta', 'put', set, 'settings']])) return;
+        const set = { ...S.set, ...d.settings, welcomed: true, firstUse: S.set.firstUse || Date.now(), dirty: 0, snooze: 0, lastBackup: Math.min(f.lastModified || Date.now(), Date.now()) };
+        if (!await save([['boxes', 'clear'], ['nodes', 'clear'], ['tx', 'clear'], ...d.boxes.map(b => ['boxes', 'put', b]), ...d.nodes.map(n => ['nodes', 'put', n]), ...d.tx.map(t => ['tx', 'put', t]), ['meta', 'put', set, 'settings']], true)) return;
+        setKey(word).catch(() => { }); // النسخ القادمة بالكلمة نفسها دون كتابتها
         S.open.clear(); S.log = newLog(); R = null; go2(); toast('تمت الاستعادة');
       });
     } catch (e) { go.disabled = false; go.textContent = 'فتح النسخة'; e.message === 'password' ? need([true, pw, 'كلمة المرور خاطئة، أو الملف تالف']) : need([true, file, 'الملف ليس نسخة صالحة من قاصة']); }
@@ -2025,6 +2088,7 @@ async function start() {
     if (document.hidden) return;
     reg?.update().catch(() => { });
     if (dayStr() !== today) { if (R && !R.edit && R.date === today) R.date = dayStr(); if (S.ym === today.slice(0, 7)) { S.ym = dayStr().slice(0, 7); S.year = S.ym.slice(0, 4); } today = dayStr(); if (!document.getElementById('dim')) render(); }
+    if (S.entered) askBackup();
   });
   document.addEventListener('keydown', e => {
     if (S.tab !== 'rec' || !document.getElementById('amt') || document.getElementById('dim') || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
