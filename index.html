@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-hh3JqN47vavRrijziEBarZmI2z3RaBHIkBbOXbSJP0o='; style-src 'sha256-L6cmJMjxCSTkDmAByA6F+bgC/XE+QX+Ou09ENkgIlVs='; img-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-LEriRePm7j8Nqzaz8JM6Q74OhiU5izxBD82DNLp6BQs='; style-src 'sha256-SX337BUyCPI8Tkn20ue6mraYMYc4ZtqacOHIgfWno6I='; img-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex">
@@ -158,6 +158,11 @@ nav .plus{flex:0 0 64px;height:64px;border-radius:50%;background:var(--hot);colo
 .fr .t{display:flex;flex-direction:column;font-weight:600;line-height:1.4}.fr small{font-size:14px;font-weight:400;color:var(--mu)}.fr{padding-block:9px}.fr .go,.addl .go{width:38px;height:38px}.go.up1 svg{transform:rotate(-90deg)}.frs{padding:0 55px 8px 0}.addl{min-height:48px}.addl .go{width:32px;height:32px}.addl .go svg{width:17px;height:17px}
 .lhint{display:flex;align-items:center;gap:10px;width:100%;text-align:right;background:var(--sf2);border-radius:16px;padding:11px 16px;margin:12px 0}.lhint b{display:block;font-size:18px}.lhint .ac{font-weight:600;color:var(--ac)}
 @media (max-width:360px){.lf{font-size:12.5px}}
+/* شريط الإضافة الثابت في صفحة البنود */
+#view:has(.dock){display:flex;flex-direction:column;padding-bottom:0}#view:has(.dock)>*{flex:none}
+.dock{position:sticky;bottom:0;z-index:3;margin:auto -20px 0;padding:22px 20px calc(16px + env(safe-area-inset-bottom));display:flex;gap:10px;background:linear-gradient(to top,var(--bg) 78%,transparent)}
+.dock .btn{min-height:56px;font-size:17px}.dock .pri{box-shadow:0 8px 20px #0003}
+@media (max-width:360px){.dock{margin-inline:-14px;padding-inline:14px}}
 </style>
 </head>
 <body>
@@ -165,7 +170,7 @@ nav .plus{flex:0 0 64px;height:64px;border-radius:50%;background:var(--hot);colo
 <script>
 'use strict';
 /* قاصة: المنطق الأساسي (حسابات، تشفير، ملفات). لا يلمس الشاشة. */
-const APP_VERSION = 'v18';
+const APP_VERSION = 'v19';
 const KDF_ITERATIONS = 600000; // توصية OWASP لـ PBKDF2-HMAC-SHA256
 const MAX_AMOUNT = 999999999999;
 const MONTHS = ['كانون الثاني', 'شباط', 'آذار', 'نيسان', 'أيار', 'حزيران', 'تموز', 'آب', 'أيلول', 'تشرين الأول', 'تشرين الثاني', 'كانون الأول'];
@@ -1790,8 +1795,10 @@ function viewTree() {
   const k = S.treeKind, exp = k === 'exp', out = [];
   const row = (n, kid) => h('button', { class: 'it' + (kid ? ' kid' : '') + (n.hidden ? ' off' : ''), onclick: () => nodeSheet(n) }, !kid && avatar(n), h('span', { class: 't grow' }, n.name + (n.hidden ? ' (مخفي)' : '')), h('span', { class: 'mu' }, 'تعديل'));
   for (const { node, kids } of treeOf(S.nodes, k)) out.push(h('div', { class: 'card list gaps' }, row(node), kids.map(x => row(x, true)), exp && h('button', { class: 'it kid', onclick: () => addSheet(node) }, h('span', { class: 'ac' }, '+ إضافة فروع'))));
-  return [pageHead('البنود', closeSub, btn('تم', closeSub, 'sm pri')), seg([['exp', 'المصروفات'], ['inc', 'الواردات']], k, x => { S.treeKind = x; render(); }),
-    h('div', { class: 'row gap' }, btn(exp ? '+ جذر' : '+ مصدر وارد', () => addSheet(null), 'grow'), exp && btn('لصق قائمة', pasteSheet, 'grow')), h('div', { class: 'gaps' }), out.length ? out : h('p', { class: 'mu c gap' }, exp ? 'مثال: جذر «سيارة» وتحته «وقود» و«أخرى».' : 'مثال: راتب، حوافز، أخرى.')];
+  return [pageHead('البنود', closeSub), seg([['exp', 'المصروفات'], ['inc', 'الواردات']], k, x => { S.treeKind = x; render(); }),
+    h('div', { class: 'gaps' }), out.length ? out : h('p', { class: 'mu c gap' }, exp ? 'مثال: جذر «سيارة» وتحته «وقود» و«أخرى».' : 'مثال: راتب، حوافز، أخرى.'),
+    // شريط الإضافة: ثابت أسفل الشاشة مهما طالت القائمة
+    h('div', { class: 'dock' }, btn(exp ? '+ إضافة جذر' : '+ إضافة مصدر وارد', () => addSheet(null), 'pri grow'), exp && btn('لصق قائمة', pasteSheet))];
 }
 /* 🔹 نهاية المقطع: viewTree */
 
