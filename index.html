@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-QTYhcphV65S7Z3BDkTxxkLn9/9TSb9GOWtxfo+WR+DM='; style-src 'sha256-MRX2Om7dN/TgR4wf4vc65TqSmCHLAj6o+iT8IDsJ5qQ='; img-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-waoS8e6eGsoBrP7XifqBzGb4IFNG8NFqpU5KQEyymXA='; style-src 'sha256-GdXmFLVaJw8yFhN24v3AVuLHQmq2zmCJsogTM9wH/ok='; img-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex">
@@ -139,6 +139,8 @@ nav button{min-height:54px;font-size:13px;font-weight:600;border-radius:18px;col
 .mvc{margin-top:8px;padding:7px 12px 11px}.mvc h2{font-size:14px;color:var(--mu);font-weight:500;margin-bottom:4px}.selb{flex:1;min-width:0;min-height:48px;border-radius:13px;padding:4px 12px;text-align:right;background:var(--deep);box-shadow:inset 0 2px 5px #0005,0 1px 0 var(--lit);display:flex;align-items:center;gap:8px;font-weight:600}.selb .t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.selb .t.mu{font-weight:400;font-size:inherit}.selb .ar{color:var(--ac);margin-inline-start:auto}
 .swp{display:flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;margin:-12px auto -20px;position:relative;z-index:1;background:var(--key);box-shadow:0 0 0 1.3px var(--lit);color:var(--ac);font-size:20px}[data-theme=light] .swp{box-shadow:0 0 0 1.3px #9fb0cc}.grp{padding:12px 0 2px;font-weight:600}
 .sumc{display:none}.sumc .n{font-size:22px;font-weight:600}.typing .sumc{display:flex;flex:none}.typing .up,.typing .k,.typing .k+.row,.typing nav{display:none}.typing .rec .note1{height:120px;margin-top:12px}
+.hint{margin-top:12px;padding:9px 13px;border-radius:12px;box-shadow:inset 0 0 0 1.3px var(--ac);font-size:14.5px;line-height:1.55}.due{margin-top:6px;font-size:14px;color:var(--mu)}.due .n{color:var(--ac);font-weight:600}.due.warn{color:var(--warn)}.duo{display:grid;grid-template-columns:1fr 1.25fr;gap:10px;align-items:end}.duo.eq{grid-template-columns:1.25fr 1fr}.duo .fld{min-width:0}.lb2 .sg button{min-height:38px}.cells.sum>div{min-width:0;padding-inline:4px}
+.cells.sum .t{font-weight:600;font-size:15px}
 </style>
 </head>
 <body>
@@ -146,7 +148,7 @@ nav button{min-height:54px;font-size:13px;font-weight:600;border-radius:18px;col
 <script>
 'use strict';
 /* قاصة: المنطق الأساسي (حسابات، تشفير، ملفات). لا يلمس الشاشة. */
-const APP_VERSION = 'v11';
+const APP_VERSION = 'v12';
 const KDF_ITERATIONS = 600000; // توصية OWASP لـ PBKDF2-HMAC-SHA256
 const MAX_AMOUNT = 999999999999;
 const MONTHS = ['كانون الثاني', 'شباط', 'آذار', 'نيسان', 'أيار', 'حزيران', 'تموز', 'آب', 'أيلول', 'تشرين الأول', 'تشرين الثاني', 'كانون الأول'];
@@ -205,16 +207,29 @@ function usdToIqd(cents, rate) { return Math.round(cents * rate / 100); }
 function peerAmount(amount, usd, toUsd, rate) { return usd === toUsd ? amount : usd ? usdToIqd(amount, rate) : Math.round(amount * 100 / rate); }
 /* 🔹 نهاية المقطع: peerAmount */
 
-/* 🔹 الوظيفة: حساب الأقساط. القسط محفوظ داخل بنده {id, y, total, paid}: y بداية العام الدراسي (0 = بلا عام)، وpaid المدفوع سابقاً. الدفعة عملية عادية تحمل plan.
-   🔹 الاستخدام: planState(plan, tx) = {paid, left, list}، وplanName(plan) = '2026–2027'
+/* 🔹 الوظيفة: حساب الأقساط. القسط محفوظ داخل بنده {id, name, total, paid, from:'2027-01', months}: paid المسدد سابقاً، وmonths = 0 بلا مدة. الدفعة عملية عادية تحمل plan.
+   🔹 الاستخدام: planState(plan, tx) = {paid, left, list}، وplanTime(plan, tx, '2027-05', 250) = {end, left, need, over}، وspanText(48) = '4 سنوات'
    🔹 الجزء الذي يستخدمه: شاشة الأقساط، والتسجيل، والتصدير. */
 function planState(p, tx, skip) {
   const list = tx.filter(t => t.plan === p.id && t.id !== skip), paid = list.reduce((s, t) => s + t.amount, p.paid);
   return { list, paid, left: p.total - paid };
 }
-function planName(p) { return p.y ? '\u2066' + p.y + '–' + (p.y + 1) + '\u2069' : 'عام'; }
-const byYear = (a, b) => (a.y || 9999) - (b.y || 9999);
-/* 🔹 نهاية المقطع: planState / planName */
+// المطلوب شهرياً = الباقي عند بداية الشهر على الأشهر الباقية ومنها الحالي، فلا يتغير بعد دفعة هذا الشهر. يُقرَّب للأعلى إلى أصغر فئة
+function planTime(p, tx, ym, unit) {
+  if (!p.months || !p.from) return null;
+  const n = s => +s.slice(0, 4) * 12 + +s.slice(5, 7), end = shiftMonth(p.from, p.months - 1), left = Math.min(p.months, n(end) - n(ym) + 1), s = planState(p, tx);
+  const month = s.list.filter(t => t.date.slice(0, 7) === ym).reduce((a, t) => a + t.amount, 0);
+  return { end, left, over: left <= 0, need: left > 0 ? Math.min(Math.max(0, s.left), Math.ceil((s.left + month) / left / unit) * unit) : 0 };
+}
+function spanText(m) {
+  const w = (v, one, two, few, many, full) => v === 1 ? one : v === 2 ? two : v + ' ' + (v % 100 >= 3 && v % 100 <= 10 ? few : v % 100 >= 11 ? many : full);
+  return m % 12 ? w(m, 'شهر واحد', 'شهران', 'أشهر', 'شهراً', 'شهر') : w(m / 12, 'سنة واحدة', 'سنتان', 'سنوات', 'سنة', 'سنة');
+}
+const planName = p => p.name.replace(/(\d{4}\s?[–-]\s?\d{4})/g, '\u2066$1\u2069');
+const byFrom = (a, b) => (a.from || '') < (b.from || '') ? -1 : (a.from || '') > (b.from || '') ? 1 : 0;
+// أقساط v11 كانت بعام دراسي y: يصبح العام جزءاً من الاسم، بلا مدة
+function fixPlan(p, node) { return p.name !== undefined ? p : { id: p.id, name: node.name.slice(0, 28).trim() + (p.y ? ' ' + p.y + '–' + (p.y + 1) : ''), total: p.total, paid: p.paid, from: p.y ? p.y + '-09' : '', months: 0 }; }
+/* 🔹 نهاية المقطع: planState / planTime / planName */
 
 /* 🔹 الوظيفة: تاريخ محلي بصيغة YYYY-MM-DD.
    🔹 الاستخدام: dayStr() لليوم، أو dayStr(date)
@@ -415,8 +430,13 @@ function validateData(d) {
     const box = old ? 'main' : n.box; need(boxIds.has(box));
     const o = { id: n.id, box, kind: n.kind, parent: n.parent || null, name: cleanName(n.name), order: n.order, hidden: !!n.hidden, limits };
     if (n.plans !== undefined && n.plans.length) {
-      need(Array.isArray(n.plans) && n.kind === 'exp');
-      o.plans = n.plans.map(p => { need(p && id(p.id) && !planOwner.has(p.id) && (p.y === 0 || (Number.isInteger(p.y) && p.y >= 2000 && p.y < 2200)) && int(p.total, MAX_AMOUNT) && (p.paid === 0 || int(p.paid, MAX_AMOUNT))); planOwner.set(p.id, n.id); return { id: p.id, y: p.y, total: p.total, paid: p.paid }; });
+      need(Array.isArray(n.plans));
+      o.plans = n.plans.map(q => {
+        need(q && id(q.id) && !planOwner.has(q.id) && (q.name !== undefined || q.y === 0 || (Number.isInteger(q.y) && q.y >= 2000 && q.y < 2200)));
+        const p = fixPlan(q, o);
+        need(typeof p.name === 'string' && cleanName(p.name) && int(p.total, MAX_AMOUNT) && (p.paid === 0 || int(p.paid, MAX_AMOUNT)) && (p.from === '' || /^\d{4}-(0[1-9]|1[0-2])$/.test(p.from)) && (p.months === 0 || int(p.months, 1200)));
+        planOwner.set(p.id, o); return { id: p.id, name: cleanName(p.name), total: p.total, paid: p.paid, from: p.from, months: p.months };
+      });
     }
     seen.set(o.id, o);
     return o;
@@ -432,7 +452,8 @@ function validateData(d) {
     if (t.usd !== undefined) { need(int(t.usd, MAX_AMOUNT) && int(t.rate, 10000000)); o.usd = t.usd; o.rate = t.rate; }
     if (t.xr !== undefined) { need(int(t.xr, 10000000)); o.xr = t.xr; }
     if (id(t.link)) o.link = t.link;
-    if (id(t.plan) && planOwner.get(t.plan) === t.node) o.plan = t.plan;
+    const own = id(t.plan) && planOwner.get(t.plan);
+    if (own && own.box === box && own.kind === t.kind) o.plan = t.plan;
     if (typeof t.gone === 'string' && cleanName(t.gone)) o.gone = cleanName(t.gone);
     return o;
   });
@@ -554,13 +575,14 @@ function exportSheets(tx, nodes, prefix, box, peer = () => '') {
   const ops = [['التاريخ', 'النوع', 'الجذر', 'الفرع', usd ? 'المبلغ بالدولار' : 'المبلغ', 'دولار', 'سعر الصرف', 'ملاحظة', 'النقل', 'القسط'].map(b => ({ b }))];
   for (const x of tx.filter(x => x.date.startsWith(prefix)).sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : a.ts - b.ts)) {
     const n = map.get(x.node), p = n.parent ? map.get(n.parent) : n;
-    ops.push([{ d: x.date }, x.kind === 'inc' ? 'وارد' : 'مصروف', p.name, n.parent ? n.name : '', usd ? { c: x.amount } : x.amount, x.usd ? { c: x.usd } : '', x.rate || x.xr || '', x.note, peer(x), x.plan && plans.has(x.plan) ? planName(plans.get(x.plan)).replace(/[\u2066\u2069]/g, '') : '']);
+    ops.push([{ d: x.date }, x.kind === 'inc' ? 'وارد' : 'مصروف', p.name, n.parent ? n.name : '', usd ? { c: x.amount } : x.amount, x.usd ? { c: x.usd } : '', x.rate || x.xr || '', x.note, peer(x), x.plan && plans.has(x.plan) ? plans.get(x.plan).name : '']);
   }
   // في صندوق الدولار تُكتب المبالغ بالدولار والسنت
   const rows = usd ? sum.map(r => r.map(v => typeof v === 'number' ? { c: v } : v && typeof v.b === 'number' ? { bc: v.b } : v)) : sum;
   // ورقة الأقساط: حالة كل قسط حتى الآن، مهما كانت الفترة المختارة
-  const inst = nodes.flatMap(n => [...(n.plans || [])].sort(byYear).map(p => { const s = planState(p, tx); return [(n.parent ? map.get(n.parent).name + '، ' : '') + n.name, planName(p).replace(/[\u2066\u2069]/g, ''), ...[p.total, p.paid, s.paid, s.left].map(v => usd ? { c: v } : v)]; }));
-  const extra = inst.length ? [{ name: 'الأقساط', widths: [26, 14, 16, 16, 16, 16], rows: [['الاسم', 'العام الدراسي', 'القسط', 'مدفوع سابقاً', 'مجموع المدفوع', 'الباقي'].map(b => ({ b })), ...inst] }] : [];
+  const m = v => usd ? { c: v } : v;
+  const inst = nodes.flatMap(n => (n.plans || []).map(p => ({ n, p }))).sort((a, b) => byFrom(a.p, b.p)).map(({ n, p }) => { const s = planState(p, tx); return [p.name, n.kind === 'inc' ? 'لي' : 'عليّ', (n.parent ? map.get(n.parent).name + '، ' : '') + n.name, m(p.total), m(p.paid), m(s.paid), m(s.left), p.from ? monthName(p.from) : '', p.months || '', p.from && p.months ? monthName(shiftMonth(p.from, p.months - 1)) : '']; });
+  const extra = inst.length ? [{ name: 'الأقساط', widths: [26, 8, 24, 16, 16, 16, 16, 18, 14, 18], rows: [['الاسم', 'النوع', 'البند', 'المبلغ الكلي', 'مسدد سابقاً', 'مجموع المسدد', 'الباقي', 'البداية', 'المدة بالأشهر', 'ينتهي في'].map(b => ({ b })), ...inst] }] : [];
   return [{ name: 'الملخص', widths: [26, 18, 18, 18], rows }, { name: 'العمليات', widths: [14, 10, 20, 20, 16, 12, 12, 32, 24, 14], rows: ops }, ...extra];
 }
 /* 🔹 نهاية المقطع: exportSheets */
@@ -694,7 +716,7 @@ function load() {
     for (const k of ['boxes', 'nodes', 'tx']) t.objectStore(k).getAll().onsuccess = e => { got[k] = e.target.result; };
     t.objectStore('meta').get('settings').onsuccess = e => { got.set = e.target.result; };
     t.oncomplete = () => {
-      for (const k of ['boxes', 'nodes', 'tx']) S.all[k] = new Map(got[k].map(x => [x.id, x]));
+      for (const k of ['boxes', 'nodes', 'tx']) S.all[k] = new Map(got[k].map(x => [x.id, k === 'nodes' && x.plans?.some(p => p.name === undefined) ? { ...x, plans: x.plans.map(p => fixPlan(p, x)) } : x]));
       S.set = { ...DEFAULTS, ...(got.set || {}) };
       if (got.set && !got.set.look) S.set.theme = 'dark';
       scope(); res();
@@ -1344,7 +1366,7 @@ function logList() {
 function txSheet(t) {
   const row = (a, b) => [h('div', { class: 'row kv' }, h('span', { class: 'mu' }, a), h('span', null, b)), line()];
   const close = sheet(t.kind === 'inc' ? 'وارد' : 'مصروف', h('div', { class: 'c' }, big(t.kind === 'inc' ? t.amount : -t.amount, t.kind === 'inc' ? 'in' : 'out', true)),
-    row('البند', fullName(nodeOf(t.node))), row('التاريخ', dayName(t.date) + ' ' + t.date.slice(0, 4)), t.usd && row('الدولار', unparseAmount(t.usd, 2) + ' بسعر ' + fmt(t.rate)), planText(t) && row('القسط', planText(t).slice(4)), peerText(t) && row('النقل', peerText(t) + (peerOf(t) ? '، ' + S.all.nodes.get(peerOf(t).node).name : '')), t.xr && row('سعر الصرف', fmt(t.xr)), t.note && row('الملاحظة', t.note),
+    row('البند', fullName(nodeOf(t.node))), row('التاريخ', dayName(t.date) + ' ' + t.date.slice(0, 4)), t.usd && row('الدولار', unparseAmount(t.usd, 2) + ' بسعر ' + fmt(t.rate)), planText(t) && row('القسط', planText(t).slice(5)), peerText(t) && row('النقل', peerText(t) + (peerOf(t) ? '، ' + S.all.nodes.get(peerOf(t).node).name : '')), t.xr && row('سعر الصرف', fmt(t.xr)), t.note && row('الملاحظة', t.note),
     h('div', { class: 'row gap' }, btn('تعديل', () => { close(); R = fromTx(t); go('rec'); }, 'pri grow'), btn('حذف', () => removeTx(t), 'del grow')), h('div', { class: 'gap' }, btn('إغلاق', () => close(), 'wide')));
 }
 /* 🔹 نهاية المقطع: txSheet */
@@ -1432,79 +1454,139 @@ function limitSheet(n) {
 }
 /* 🔹 نهاية المقطع: الموازنة */
 
-/* 🔹 الوظيفة: الأقساط: قيمة ثابتة لكل عام دراسي، تنقص مع كل دفعة تُسجَّل على بندها، مهما تغيّر الشهر أو السنة.
+/* 🔹 الوظيفة: الأقساط العامة: مبلغ كلي باسم حر، عليّ (بند مصروف) أو لي (بند وارد)، ينقص مع كل دفعة تُسجَّل على بنده، وبأي مدة.
    🔹 الاستخدام: go('plans')، وplanOf() للقسط الذي تُحسب منه العملية الحالية، وplanRow() لعرضه في التسجيل
    🔹 الجزء الذي يستخدمه: القائمة، وشاشة التسجيل، والسجل. */
-const allPlans = () => S.nodes.flatMap(n => (n.plans || []).map(p => ({ p, n, ...planState(p, S.tx) }))).sort((a, b) => byYear(a.p, b.p) || a.n.order - b.n.order);
-const openPlans = () => allPlans().filter(x => x.left > 0);
-const planText = t => { const p = t.plan && nodeOf(t.node)?.plans?.find(p => p.id === t.plan); return p ? 'قسط ' + planName(p) : ''; };
+const thisMonth = () => dayStr().slice(0, 7);
+const allPlans = () => S.nodes.flatMap(n => (n.plans || []).map(p => ({ p, n, ...planState(p, S.tx), t: planTime(p, S.tx, thisMonth(), isUsd() ? 1 : 250) }))).sort((a, b) => byFrom(a.p, b.p));
+const openPlans = kind => allPlans().filter(x => x.left > 0 && x.n.kind === kind);
+const planById = id => { for (const n of S.nodes) for (const p of n.plans || []) if (p.id === id) return p; return null; };
+const planText = t => { const p = t.plan && planById(t.plan); return p ? 'قسط: ' + planName(p) : ''; };
 const planLeft = p => { const v = planState(p, S.tx).left; return v > 0 ? 'بقي من القسط ' + money(v) : 'اكتمل القسط ✓'; };
-// أقساط البند المختار التي لم تكتمل، والأقدم أولاً. عند التعديل لا تُحتسب العملية نفسها
-const rPlans = () => R.kind !== 'exp' ? [] : (nodeOf(R.kid || R.root)?.plans || []).map(p => ({ p, left: planState(p, S.tx, R.edit?.id).left })).filter(x => x.left > 0).sort((a, b) => byYear(a.p, b.p));
+// أقساط البند المختار التي لم تكتمل، والأقدم أولاً. عند التعديل لا تُحتسب العملية نفسها، ويظهر قسطها ولو نُقل إلى بند آخر
+const rPlans = () => {
+  const id = R.kid || R.root, l = [...(nodeOf(id)?.plans || [])], own = R.edit?.plan && R.edit.node === id && planById(R.edit.plan);
+  if (own && !l.includes(own)) l.push(own);
+  return l.map(p => ({ p, left: planState(p, S.tx, R.edit?.id).left })).filter(x => x.left > 0).sort((a, b) => byFrom(a.p, b.p));
+};
 const planOf = () => { if (R.plan === '') return null; const l = rPlans(); return (l.find(x => x.p.id === R.plan) || l[0])?.p || null; };
 function planRow() {
   const l = rPlans(), cur = planOf();
-  return l.length ? h('div', { class: 'cells sum owe' }, l.map(({ p, left }) => h('button', { class: p === cur ? 'on' : '', 'aria-pressed': String(p === cur), onclick: () => { R.plan = p === cur ? '' : p.id; render(); } }, h('div', { class: 'mu' }, (p === cur ? '✓ ' : '') + 'قسط ' + planName(p)), h('div', null, h('span', { class: 'mu' }, p === cur ? 'بقي ' : 'لا تُحسب، بقي '), num(left))))) : null;
+  return l.length ? h('div', { class: 'cells sum owe' }, l.map(({ p, left }) => h('button', { class: p === cur ? 'on' : '', 'aria-pressed': String(p === cur), onclick: () => { R.plan = p === cur ? '' : p.id; render(); } }, h('div', { class: 'mu' }, (p === cur ? '✓ ' : '') + planName(p)), h('div', null, h('span', { class: 'mu' }, p === cur ? 'بقي ' : 'لا تُحسب، بقي '), num(left))))) : null;
 }
+const planWords = kind => kind === 'inc' ? { paid: 'استُلم', total: 'المستلم', before: 'مستلم سابقاً', year: 'المستلم كل سنة', need: 'المتوقع شهرياً' } : { paid: 'دُفع', total: 'المدفوع', before: 'مدفوع سابقاً', year: 'المدفوع كل سنة', need: 'المطلوب شهرياً' };
 function viewPlans() {
   const all = allPlans(), one = all.find(x => x.p.id === S.plan);
   if (one) return viewPlan(one);
-  const last = Math.max(...all.map(x => x.p.y)), now = all.filter(x => x.left > 0 || !x.p.y || x.p.y === last), old = all.filter(x => !now.includes(x)), sum = k => now.reduce((s, x) => s + (k === 'total' ? x.p.total : x[k]), 0), open = S.open.has('oldplans');
-  const cell = (t, v, c) => h('div', null, h('div', { class: 'mu' }, t), num(v, c));
+  const kind = S.planKind || 'exp', w = planWords(kind), mine = all.filter(x => x.n.kind === kind), now = mine.filter(x => x.left > 0), old = mine.filter(x => x.left <= 0), open = S.open.has('oldplans');
+  const cell = (t, v, c) => h('div', null, h('div', { class: 'mu' }, t), num(v, c)), sum = f => now.reduce((s, x) => s + f(x), 0);
+  const empty = kind === 'exp' ? 'ثبّت المبلغ مرة واحدة: سيارة، أو مدرسة، أو أثاث، أو دين عليك. ثم سجّل كل دفعة كأي مصروف، فيُحسب المدفوع والباقي تلقائياً.' : 'مبلغ يسدده لك شخص على دفعات: دين، أو بيع بالتقسيط. ثبّته مرة واحدة، ثم سجّل كل دفعة تستلمها كوارد.';
   return [h('div', { class: 'row' }, h('h1', null, 'الأقساط'), h('div', { class: 'row' }, btn('رجوع', () => go('menu'), 'sm'), btn('+ قسط', () => planSheet(), 'sm pri'))),
-    all.length ? [h('div', { class: 'cells sum gap' }, cell('الأقساط', sum('total')), cell('المدفوع', sum('paid'), 'in'), cell('الباقي', sum('left'), sum('left') ? 'out' : '')), now.map(planCard)] : h('p', { class: 'mu gap' }, 'ثبّت قيمة القسط مرة واحدة لكل ولد، ثم سجّل كل دفعة كأي مصروف، فيُحسب المدفوع والباقي تلقائياً.'),
-    old.length ? [h('button', { class: 'it', 'aria-expanded': String(open), onclick: () => { open ? S.open.delete('oldplans') : S.open.add('oldplans'); render(); } }, h('span', { class: 't' }, (open ? '▴ ' : '▾ ') + 'المكتملة السابقة'), h('span', { class: 'mu' }, fmt(old.length))), open && old.map(planCard)] : null];
+    h('div', { class: 'gap' }), seg([['exp', 'عليّ'], ['inc', 'لي']], kind, k => { S.planKind = k; S.open.delete('oldplans'); render(); }),
+    now.length ? [h('div', { class: 'cells sum gap' }, cell('المجموع', sum(x => x.p.total)), cell(w.total, sum(x => x.paid), 'in'), cell('الباقي', sum(x => x.left), 'out')), now.map(planCard)] : h('p', { class: 'mu gap' }, mine.length ? 'لا أقساط مفتوحة الآن.' : empty),
+    old.length ? [h('button', { class: 'it gap', 'aria-expanded': String(open), onclick: () => { open ? S.open.delete('oldplans') : S.open.add('oldplans'); render(); } }, h('span', { class: 't' }, (open ? '▴ ' : '▾ ') + 'المكتملة'), h('span', { class: 'mu' }, fmt(old.length))), open && old.map(planCard)] : null];
 }
 const planBar = x => h('div', { class: 'bar' }, h('b', { width: Math.min(100, x.paid / x.p.total * 100).toFixed(1) + '%' }));
-const planSum = x => h('span', { class: 'mu' }, 'دُفع ', num(x.paid), ' من ', num(x.p.total));
+const planSum = x => h('span', { class: 'mu' }, planWords(x.n.kind).paid + ' ', num(x.paid), ' من ', num(x.p.total));
 const planRest = x => x.left > 0 ? h('span', { class: 'rest' }, 'بقي ', num(x.left)) : h('span', { class: 'rest in' }, 'مكتمل ✓');
+const planDue = x => x.left > 0 && x.t && (x.t.over ? h('div', { class: 'due warn' }, 'انتهت المدة في ' + monthName(x.t.end)) : h('div', { class: 'due' }, planWords(x.n.kind).need + ' ', num(x.t.need), '، حتى ' + monthName(x.t.end)));
 function planCard(x) {
-  const d = x.list.reduce((m, t) => t.date > m ? t.date : m, '');
-  return h('button', { class: 'card plan' + (x.left > 0 ? '' : ' done'), onclick: () => { S.plan = x.p.id; render(); document.getElementById('view').scrollTop = 0; } }, h('div', { class: 'row' }, h('span', { class: 't' }, x.n.name), h('span', { class: 'mu' }, planName(x.p))), planBar(x), h('div', { class: 'row' }, planRest(x), planSum(x)), d && h('div', { class: 'mu' }, 'آخر دفعة: ' + dayName(d) + ' ' + d.slice(0, 4)));
+  return h('button', { class: 'card plan' + (x.left > 0 ? '' : ' done'), onclick: () => { S.plan = x.p.id; render(); document.getElementById('view').scrollTop = 0; } },
+    h('div', { class: 'row' }, h('span', { class: 't' }, planName(x.p)), h('span', { class: 'mu' }, x.p.months ? spanText(x.p.months) : 'بلا مدة')), planBar(x), h('div', { class: 'row' }, planRest(x), planSum(x)), planDue(x), h('div', { class: 'due' }, 'يُقيَّد على: ' + fullName(x.n)));
 }
 function viewPlan(x) {
-  const list = [...x.list].sort((a, b) => a.date === b.date ? b.ts - a.ts : a.date < b.date ? 1 : -1), years = new Map();
-  if (x.p.paid) years.set('سابقاً', x.p.paid);
-  for (const t of [...list].reverse()) { const k = 'مصروف ' + t.date.slice(0, 4); years.set(k, (years.get(k) || 0) + t.amount); }
-  const pay = () => { S.tab = 'rec'; S.open.clear(); R = { ...blank('exp'), root: x.n.parent || x.n.id, kid: x.n.parent ? x.n.id : '', plan: x.p.id }; render(); };
-  const rows = [...list.map(t => h('button', { class: 'it', onclick: () => txSheet(t) }, h('span', null, h('div', { class: 't' }, monthName(t.date.slice(0, 7))), h('div', { class: 'mu' }, [dayName(t.date), t.note].filter(Boolean).join('، '))), num(t.amount))), x.p.paid ? h('div', { class: 'it' }, h('span', { class: 't' }, 'مدفوع سابقاً'), num(x.p.paid)) : null].filter(Boolean);
-  return [h('div', { class: 'row' }, h('h1', null, x.n.name + '، ' + planName(x.p)), btn('رجوع', () => { S.plan = ''; render(); }, 'sm')),
-    h('div', { class: 'card plan' + (x.left > 0 ? '' : ' done') }, h('div', { class: 'row' }, planRest(x), h('span', { class: 'mu' }, 'دُفع ' + Math.floor(x.paid / x.p.total * 100) + '%')), planBar(x), planSum(x)),
-    h('h2', { class: 'part' }, 'الدفعات'), rows.length ? h('div', { class: 'card days' }, rows.map((r, i) => [i ? line() : null, r])) : h('p', { class: 'mu' }, 'لا دفعات بعد'),
-    years.size > 1 && [h('h2', { class: 'part' }, 'موزعة على السنوات'), h('div', { class: 'cells sum gaps' }, [...years].map(([k, v]) => h('div', null, h('div', { class: 'mu' }, k), num(v))))],
-    h('div', { class: 'row gap' }, btn('تعديل القسط', () => planSheet(x), 'grow'), x.left > 0 && btn('+ دفعة', pay, 'grow pri'))];
+  const w = planWords(x.n.kind), list = [...x.list].sort((a, b) => a.date === b.date ? b.ts - a.ts : a.date < b.date ? 1 : -1), years = new Map(), rows = [];
+  for (const t of list) { const y = t.date.slice(0, 4); if (!years.has(y)) years.set(y, []); years.get(y).push(t); }
+  for (const [y, l] of years) {
+    const k = 'py' + y, open = S.open.has(k);
+    rows.push(h('button', { class: 'it', 'aria-expanded': String(open), onclick: () => { open ? S.open.delete(k) : S.open.add(k); render(); } }, h('span', { class: 't' }, (open ? '▴ ' : '▾ ') + y), num(l.reduce((s, t) => s + t.amount, 0))));
+    if (open) rows.push(...l.map(t => h('button', { class: 'it kid', onclick: () => txSheet(t) }, h('span', null, h('div', { class: 't' }, dayName(t.date)), t.note && h('div', { class: 'mu' }, t.note)), num(t.amount))));
+  }
+  if (x.p.paid) rows.push(h('div', { class: 'it' }, h('span', { class: 't' }, w.before), num(x.p.paid)));
+  const pay = () => { S.tab = 'rec'; S.open.clear(); R = { ...blank(x.n.kind), root: x.n.parent || x.n.id, kid: x.n.parent ? x.n.id : '', plan: x.p.id }; render(); };
+  const back = () => { S.plan = ''; for (const k of [...S.open]) if (k.startsWith('py')) S.open.delete(k); render(); };
+  const cell = (t, v) => h('div', null, h('div', { class: 'mu' }, t), v), word = t => h('div', { class: 't' }, t);
+  return [h('div', { class: 'row' }, h('h1', null, planName(x.p)), btn('رجوع', back, 'sm')),
+    h('div', { class: 'card plan' + (x.left > 0 ? '' : ' done') }, h('div', { class: 'row' }, planRest(x), h('span', { class: 'mu' }, w.paid + ' ' + Math.floor(x.paid / x.p.total * 100) + '%')), planBar(x), planSum(x), h('div', { class: 'due' }, 'يُقيَّد على: ' + fullName(x.n))),
+    x.left > 0 && x.t && (x.t.over ? h('div', { class: 'card gap warn' }, 'انتهت المدة في ' + monthName(x.t.end) + '، وبقي ', num(x.left), '. يمكنك تمديدها من «تعديل القسط».')
+      : h('div', { class: 'cells sum gap' }, cell('المدة الباقية', word(spanText(x.t.left))), cell(w.need, num(x.t.need)), cell('ينتهي في', word(monthName(x.t.end))))),
+    h('h2', { class: 'part' }, w.year), rows.length ? h('div', { class: 'card days' }, rows.map((r, i) => [i ? line() : null, r])) : h('p', { class: 'mu' }, 'لا دفعات بعد'),
+    h('div', { class: 'row gap' }, btn('تعديل القسط', () => planSheet(x), 'grow'), x.left > 0 && btn('+ دفعة', pay, 'grow pri')),
+    x.left > 0 && x.t && !x.t.over && h('p', { class: 'mu gap' }, w.need + ' للاسترشاد فقط، ويتغير حسب ما تسدده.')];
 }
 /* إنشاء القسط أو تعديله أو حذفه. الحذف لا يمس العمليات المسجلة */
 function planSheet(x) {
-  const sh = isUsd() ? 2 : 0, leaves = treeOf(S.nodes.filter(n => !n.hidden), 'exp').flatMap(({ node, kids }) => kids.length ? kids : [node]);
-  if (!x && !leaves.length) return toast('أنشئ فرعاً لكل ولد من التبويبات أولاً');
-  const y0 = +dayStr().slice(0, 4) - (+dayStr().slice(5, 7) < 7 ? 1 : 0), ys = [y0 - 1, y0, y0 + 1];
-  if (x && x.p.y && !ys.includes(x.p.y)) ys.unshift(x.p.y);
-  const comma = e => { const s = digits(e.target.value); if (/^\d{1,12}$/.test(s)) e.target.value = fmt(+s); };
-  const inp = v => h('input', { class: 'fld', inputmode: sh ? 'decimal' : 'numeric', dir: 'ltr', value: v ? sh ? unparseAmount(v, sh) : fmt(v) : '', placeholder: '0', oninput: sh ? null : comma });
-  const who = !x && h('select', { class: 'fld' }, leaves.map(n => h('option', { value: n.id }, fullName(n)))), year = h('select', { class: 'fld' }, ys.map(y => h('option', { value: y, selected: y === (x ? x.p.y : y0) }, planName({ y }))), h('option', { value: 0, selected: !!x && !x.p.y }, 'بلا عام دراسي')), total = inp(x?.p.total), paid = inp(x?.p.paid), past = h('div');
+  const sh = isUsd() ? 2 : 0, p0 = x?.p, y0 = +dayStr().slice(0, 4), from0 = p0?.from || thisMonth();
+  let kind = x ? x.n.kind : S.planKind || 'exp', unit = p0?.months ? p0.months % 12 ? 'm' : 'y' : 'm', count = true;
+  const comma = e => { const s = digits(e.target.value); if (/^\d{1,12}$/.test(s)) e.target.value = fmt(+s); hint(); };
+  const inp = v => h('input', { class: 'fld', inputmode: sh ? 'decimal' : 'numeric', dir: 'ltr', value: v ? sh ? unparseAmount(v, sh) : fmt(v) : '', placeholder: '0', oninput: sh ? () => hint() : comma });
   const read = e => { const s = digits(e.value).replace('٫', '.'); return /^\d*\.?\d*$/.test(s) ? parseAmount(s, sh) : NaN; };
-  // مصروفات سُجلت على البند قبل تثبيت القسط: يقرر المستخدم إن كانت منه
-  let count = true;
-  const loose = () => x ? [] : S.tx.filter(t => t.node === who.value && !t.plan);
-  const paint = () => { const l = loose(); past.replaceChildren(...(l.length ? [h('label', { class: 'lb' }, h('span', null, 'مسجّل سابقاً على هذا البند: ' + money(l.reduce((s, t) => s + t.amount, 0)) + '. هل يُحسب من القسط؟')), seg([[true, 'نعم'], [false, 'لا']], count, v => { count = v; paint(); })] : [])); };
-  if (who) { who.addEventListener('change', paint); paint(); }
-  const ok = async () => {
-    const n = x ? nodeOf(x.n.id) : nodeOf(who.value), t = read(total), pd = read(paid), y = +year.value, plans = n.plans || [], mine = x ? x.list : count ? loose() : [];
-    if (!(t > 0 && t <= MAX_AMOUNT)) return toast('اكتب قيمة القسط');
-    if (Number.isNaN(pd) || pd > MAX_AMOUNT) return toast('المدفوع سابقاً غير صحيح');
-    if (plans.some(p => p.y === y && y && p.id !== x?.p.id)) return toast('يوجد قسط لهذا العام');
-    if (pd + mine.reduce((s, t) => s + t.amount, 0) > t) return toast('المدفوع أكبر من قيمة القسط');
-    const p = { id: x ? x.p.id : newId(), y, total: t, paid: pd };
-    if (!await save([['nodes', 'put', { ...n, plans: x ? plans.map(q => q.id === p.id ? p : q) : [...plans, p] }], ...(x ? [] : mine.map(t => ['tx', 'put', { ...t, plan: p.id }]))])) return;
-    close(); render(); toast('حُفظ القسط');
+  const name = h('input', { class: 'fld', value: p0 ? p0.name : '', maxlength: 40, placeholder: 'مثال: قسط السيارة' }), total = inp(p0?.total), paid = inp(p0?.paid);
+  const long = h('input', { class: 'fld', inputmode: 'numeric', dir: 'ltr', 'aria-label': 'المدة', value: p0?.months ? p0.months / (unit === 'y' ? 12 : 1) : '', placeholder: '—', oninput: () => hint() });
+  const month = h('select', { class: 'fld', 'aria-label': 'شهر البداية', onchange: () => hint() }, MONTHS.map((m, i) => h('option', { value: String(i + 1).padStart(2, '0'), selected: i + 1 === +from0.slice(5) }, m)));
+  const fy = +from0.slice(0, 4), ys = Array.from({ length: Math.max(y0 + 5, fy) - Math.min(y0 - 15, fy) + 1 }, (_, i) => Math.min(y0 - 15, fy) + i), year = h('select', { class: 'fld', 'aria-label': 'سنة البداية', onchange: () => hint() }, ys.map(y => h('option', { value: y, selected: y === fy }, String(y))));
+  const side = h('div', { class: 'gaps' }), item = h('div'), units = h('div'), past = h('div'), tip = h('div'), before = h('span');
+  const months = () => { const s = digits(long.value); return !s ? 0 : /^\d{1,4}$/.test(s) && +s > 0 && +s * (unit === 'y' ? 12 : 1) <= 1200 ? +s * (unit === 'y' ? 12 : 1) : NaN; };
+  let who, fresh, under;
+  const leaves = () => treeOf(S.nodes.filter(n => !n.hidden || n.id === x?.n.id), kind).flatMap(({ node, kids }) => kids.length ? kids : [node]);
+  // قائمة البنود من نوع القسط فقط، ومعها «+ بند جديد» داخل النافذة نفسها
+  const items = () => {
+    const l = leaves(), roots = treeOf(S.nodes, 'exp').map(r => r.node).filter(n => !n.hidden && !n.plans?.length);
+    fresh = h('input', { class: 'fld', maxlength: 40, placeholder: kind === 'exp' ? 'مثال: أقساط' : 'مثال: سداد لي' });
+    under = kind === 'exp' && h('select', { class: 'fld' }, h('option', { value: '' }, 'جذر مستقل'), roots.map(n => h('option', { value: n.id }, 'تحت ' + n.name)));
+    const add = h('div', null, field('اسم البند الجديد', fresh), under && field('مكانه', under));
+    who = h('select', { class: 'fld', onchange: () => { add.hidden = who.value !== '+'; loosePaint(); } }, !x && l.length > 0 && h('option', { value: '' }, 'اختر البند'), l.map(n => h('option', { value: n.id, selected: n.id === x?.n.id }, fullName(n))), h('option', { value: '+' }, '+ بند جديد'));
+    add.hidden = who.value !== '+';
+    item.replaceChildren(field('البند الذي تُقيَّد عليه الدفعات', who), add);
   };
-  const drop = () => ask('حذف القسط؟', 'يُحذف حساب القسط فقط. الدفعات المسجلة تبقى في المصروفات كما هي.', 'نعم، احذف', async () => {
+  const paint = () => {
+    side.replaceChildren(x ? h('div', { class: 'mu' }, kind === 'exp' ? 'عليّ، أدفعه' : 'لي، أستلمه') : seg([['exp', 'عليّ، أدفعه'], ['inc', 'لي، أستلمه']], kind, k => { if (k !== kind) { kind = k; items(); paint(); } }));
+    before.textContent = planWords(kind).before + ' ولم يُسجَّل هنا (اختياري)'; loosePaint(); hint();
+  };
+  const unitPaint = () => units.replaceChildren(seg([['m', 'شهر'], ['y', 'سنة']], unit, u => { unit = u; unitPaint(); hint(); }));
+  const hint = () => {
+    const m = months(), t = read(total), pd = read(paid) || 0, f = year.value + '-' + month.value, all = x ? x.list : [];
+    const v = m > 0 && t > pd + all.reduce((s, t) => s + t.amount, 0) && planTime({ id: p0?.id, total: t, paid: pd, months: m, from: f }, all, thisMonth(), sh ? 1 : 250);
+    tip.replaceChildren(...(v ? [h('div', { class: 'hint' }, ...(v.over ? ['هذه المدة انتهت في ' + monthName(v.end)] : ['ينتهي في ' + monthName(v.end) + '، بمعدل ', num(v.need), ' شهرياً']))] : []));
+  };
+  // عمليات سُجلت على البند قبل تثبيت القسط: يقرر المستخدم إن كانت منه
+  const loose = () => x || who.value === '+' ? [] : S.tx.filter(t => t.node === who.value && !t.plan);
+  const loosePaint = () => { const l = loose(); past.replaceChildren(...(l.length ? [h('label', { class: 'lb' }, h('span', null, 'مسجّل سابقاً على هذا البند: ' + money(l.reduce((s, t) => s + t.amount, 0)) + '. هل يُحسب من القسط؟')), seg([[true, 'نعم'], [false, 'لا']], count, v => { count = v; loosePaint(); })] : [])); };
+  const ok = async () => {
+    const nm = cleanName(name.value), t = read(total), pd = read(paid), m = months(), mine = x ? x.list : count ? loose() : [];
+    if (!nm) return toast('اكتب اسم القسط');
+    if (S.nodes.some(n => (n.plans || []).some(p => p.name === nm && p.id !== p0?.id))) return toast('يوجد قسط بهذا الاسم');
+    if (!(t > 0 && t <= MAX_AMOUNT)) return toast('اكتب المبلغ الكلي');
+    if (Number.isNaN(m)) return toast('المدة غير صحيحة');
+    if (Number.isNaN(pd) || pd > MAX_AMOUNT) return toast('المبلغ السابق غير صحيح');
+    if (pd + mine.reduce((s, t) => s + t.amount, 0) > t) return toast('المسدد أكبر من المبلغ الكلي');
+    if (!who.value) return toast('اختر البند الذي تُقيَّد عليه الدفعات');
+    let n;
+    if (who.value === '+') {
+      const nn = cleanName(fresh.value), parent = under && under.value || null, sibs = S.nodes.filter(k => k.kind === kind && k.parent === parent);
+      if (!nn) return toast('اكتب اسم البند الجديد');
+      if (sibs.some(k => k.name === nn)) return toast('البند موجود، اختره من القائمة');
+      n = { id: newId(), box: box().id, kind, parent, name: nn, order: sibs.reduce((m, k) => Math.max(m, k.order), -1) + 1, hidden: false, limits: [] };
+    } else n = nodeOf(who.value);
+    const p = { id: p0 ? p0.id : newId(), name: nm, total: t, paid: pd, from: year.value + '-' + month.value, months: m }, moved = x && n.id !== x.n.id;
+    const ops = [['nodes', 'put', { ...n, plans: x && !moved ? n.plans.map(q => q.id === p.id ? p : q) : [...(n.plans || []), p] }]];
+    if (moved) ops.push(['nodes', 'put', { ...nodeOf(x.n.id), plans: nodeOf(x.n.id).plans.filter(q => q.id !== p.id) }]);
+    if (!x) ops.push(...mine.map(t => ['tx', 'put', { ...t, plan: p.id }]));
+    const done = async more => { if (!await save([...ops, ...more])) return; document.getElementById('dim')?.remove(); if (!x) S.planKind = kind; if (R && !R.edit) R = null; render(); toast('حُفظ القسط'); };
+    const own = moved ? x.list.filter(t => t.node !== n.id) : [];
+    if (!own.length) return done([]);
+    sheet('والدفعات السابقة؟', h('p', null, 'تغيّر البند إلى «' + (n.parent ? nodeOf(n.parent).name + '، ' : '') + n.name + '». الدفعات المسجلة: ' + fmt(own.length) + '. الباقي من القسط لا يتغير في الحالتين.'),
+      h('div', { class: 'gap' }, btn('انقلها إلى البند الجديد', () => done(own.map(t => ['tx', 'put', { ...t, node: n.id }])), 'pri wide')), h('div', { class: 'gap' }, btn('أبقها على البند القديم', () => done([]), 'wide')), h('div', { class: 'gap' }, btn('إلغاء', () => document.getElementById('dim')?.remove(), 'wide')));
+    middle();
+  };
+  const drop = () => ask('حذف القسط؟', 'يُحذف حساب القسط فقط. الدفعات المسجلة تبقى في ' + (kind === 'exp' ? 'المصروفات' : 'الواردات') + ' كما هي.', 'نعم، احذف', async () => {
     const n = nodeOf(x.n.id);
     if (!await save([['nodes', 'put', { ...n, plans: n.plans.filter(q => q.id !== x.p.id) }], ...x.list.map(t => { const { plan, ...rest } = t; return ['tx', 'put', rest]; })])) return;
-    S.plan = ''; render(); toast('حُذف القسط');
+    S.plan = ''; if (R && !R.edit) R = null; render(); toast('حُذف القسط');
   }, true);
-  const close = sheet(x ? 'تعديل القسط' : 'قسط جديد', x ? h('p', { class: 'mu' }, fullName(x.n)) : field('لمن؟ (فرع من تبويباتك)', who), field('العام الدراسي', year), field(sh ? 'قيمة القسط كاملة بالدولار' : 'قيمة القسط كاملة (مثال: 3,000,000)', total), field('مدفوع سابقاً ولم يُسجَّل هنا (اختياري)', paid), past,
+  items(); unitPaint(); paint();
+  const close = sheet(x ? 'تعديل القسط' : 'قسط جديد', field('الاسم', name), side, item, field(sh ? 'المبلغ الكلي بالدولار' : 'المبلغ الكلي كاملاً (مثال: 3,000,000)', total),
+    h('div', { class: 'duo' }, field('المدة (اختيارية)', long), h('div', { class: 'lb2' }, units)), h('label', { class: 'lb' }, h('span', null, 'شهر البداية')), h('div', { class: 'duo eq' }, month, year), h('label', { class: 'lb' }, before, paid), past, tip,
     h('div', { class: 'row gap' }, btn('حفظ', ok, 'pri grow'), btn('إلغاء', () => close(), 'grow')), x && h('div', { class: 'gap' }, btn('حذف القسط', drop, 'del wide')));
   middle();
 }
@@ -1528,6 +1610,10 @@ function viewYear() {
 /* 🔹 الوظيفة: القائمة: التبويبات، النسخ، التصدير، الإعدادات، التحديث، التوقيع.
    🔹 الاستخدام: go('menu')
    🔹 الجزء الذي يستخدمه: التبويب الخامس. */
+function planMenu() {
+  const part = (k, t) => { const v = openPlans(k).reduce((s, x) => s + x.left, 0); return v ? h('span', null, t + ' ', num(v)) : null; }, a = part('exp', 'باقي عليّ'), b = part('inc', 'باقي لي');
+  return a || b ? h('span', null, a, a && b && '، ', b) : 'ما عليك وما لك على دفعات';
+}
 function viewMenu() {
   const days = S.set.lastBackup ? Math.floor((Date.now() - S.set.lastBackup) / 864e5) : -1, b = box();
   const opt = (t, sub, ctl) => [h('div', { class: 'row opt' }, h('div', null, h('div', { class: 't' }, t), sub && h('div', { class: 'mu' }, sub)), ctl), line()];
@@ -1538,7 +1624,7 @@ function viewMenu() {
     h('div', { class: 'card' }, h('div', { class: 'row' }, h('h2', null, 'النسخة الاحتياطية'), h('span', { class: 'mu ' + (days < 0 || days > 7 ? 'warn' : '') }, days < 0 ? 'لا توجد نسخة بعد' : days === 0 ? 'آخر نسخة اليوم' : 'آخر نسخة قبل ' + days + ' يوم')), h('div', { class: 'row gap' }, btn('حفظ نسخة', backupSheet, 'pri grow'), btn('استعادة', restoreSheet, 'key grow'))),
     h('h2', { class: 'part' }, dot(b), 'صندوق ' + b.name),
     opt('التبويبات', 'الجذور والفروع والواردات', small('تعديل', () => go('tree'))),
-    opt('الأقساط', openPlans().length ? h('span', null, 'الباقي ', num(openPlans().reduce((s, x) => s + x.left, 0))) : 'قسط الأولاد وغيره: المدفوع والباقي', small('فتح', () => { S.plan = ''; go('plans'); })),
+opt('الأقساط', planMenu(), small('فتح', () => { S.plan = ''; go('plans'); })),
     opt('حدود الموازنة', 'حد شهري اختياري لكل بند', small('تعديل', () => { S.monthMode = 'plan'; go('month'); })),
     !isUsd() && opt('الإدخال بالآلاف', b.thousands ? 'تكتب 40 فتُسجَّل 40,000' : 'تكتب المبلغ كاملاً', pick([[true, 'نعم'], [false, 'لا']], b.thousands, async v => { await save([['boxes', 'put', { ...box(), thousands: v }]]); R = null; render(); }, 'الإدخال بالآلاف')),
     opt('ملف Excel', 'لشهر أو سنة', small('تصدير', () => exportSheet(S.ym))),
@@ -1583,6 +1669,7 @@ async function addNodes(kind, tree, parentId = null) {
   return true;
 }
 function addSheet(parent) {
+  if (parent?.plans?.length) return toast('على هذا الجذر قسط. انقل القسط إلى بند آخر أولاً.');
   const inp = h('textarea', { class: 'fld', rows: 4, placeholder: 'كل اسم في سطر' });
   const close = sheet(parent ? 'فروع ' + parent.name : S.treeKind === 'exp' ? 'جذور جديدة' : 'مصادر وارد جديدة', field('يمكنك كتابة عدة أسماء، كل اسم في سطر', inp),
     h('div', { class: 'row gap' }, btn('إضافة', async () => { const names = inp.value.split('\n').map(x => cleanName(x)).filter(Boolean); if (!names.length) return toast('اكتب اسماً'); if (await addNodes(S.treeKind, names.map(name => ({ name, kids: [] })), parent ? parent.id : null)) close(); }, 'pri grow'), btn('إلغاء', () => close(), 'grow')));
