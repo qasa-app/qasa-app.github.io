@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-op4VCEq6SDDnLEzRyiXGO1GVB0tuaSUnmRerymwrh5o='; style-src 'sha256-X/X51nTuU2O++7enBcXTYGX5x9H8BvK4xUxQqrNNZVI='; img-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-hh3JqN47vavRrijziEBarZmI2z3RaBHIkBbOXbSJP0o='; style-src 'sha256-L6cmJMjxCSTkDmAByA6F+bgC/XE+QX+Ou09ENkgIlVs='; img-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex">
@@ -136,7 +136,7 @@ nav .plus{flex:0 0 64px;height:64px;border-radius:50%;background:var(--hot);colo
 :root[data-skin=duo]:has(.intro),[data-skin=duo] body:has(.intro){background:var(--top)}
 [data-skin=duo] #view{padding-top:0;scroll-padding-top:78px}
 /* الشريط العلوي بطاقة مفصولة تبقى ظاهرة عند التمرير. before يحجب المحتوى المار خلفها، وafter لونها */
-[data-skin=duo] .hdr{position:sticky;top:6px;z-index:6;margin:6px 0 16px;padding:7px 16px;min-height:58px;color:#fff}
+[data-skin=duo] .hdr{position:sticky;top:6px;z-index:4;margin:6px 0 16px;padding:7px 16px;min-height:58px;color:#fff}
 [data-skin=duo] .hdr::before{content:"";position:absolute;inset:-6px -20px -7px;background:var(--bg);z-index:-2}
 [data-skin=duo] .hdr::after{content:"";position:absolute;inset:0;background:var(--top);border-radius:22px;box-shadow:0 3px 7px #17235a24;z-index:-1}
 [data-skin=duo] .rec .hdr{margin-bottom:12px}
@@ -152,6 +152,12 @@ nav .plus{flex:0 0 64px;height:64px;border-radius:50%;background:var(--hot);colo
 .intro>*{animation:risein .55s cubic-bezier(.2,.75,.25,1) both;animation-delay:calc(.35s + var(--i,0)*.075s)}.intro>.dial{animation:dialin 1.7s cubic-bezier(.3,.7,.3,1) both}.intro>.ft{animation-name:slidein}.intro>.ln{animation-name:linein;transform-origin:right}
 .intro>:nth-child(2){--i:1}.intro>:nth-child(3){--i:2}.intro>:nth-child(4){--i:3}.intro>:nth-child(5){--i:4}.intro>:nth-child(6){--i:5}.intro>:nth-child(7){--i:6}.intro>:nth-child(8){--i:7}.intro>:nth-child(9){--i:8}.intro>:nth-child(10){--i:9}.intro>:nth-child(11){--i:10}.intro>:nth-child(12){--i:11}.intro>:nth-child(13){--i:12}.intro>:nth-child(14){--i:13}.intro>:nth-child(15){--i:14}
 @media (prefers-reduced-motion:reduce){.intro>*,.intro>.dial{animation:none}}
+/* حدود الموازنة: بطاقة الملخص، وبطاقة كل حد، وقائمة البنود بلا حد */
+.lsum .wn{text-align:right}.lsum{background:linear-gradient(135deg,#3c6fb8,#28457d);color:#fff;padding:18px 20px}.lsum .bar{background:#ffffff33;height:9px;margin:8px 0 10px}.lsum .bar b{background:#fff}.lsum .row{justify-content:space-between}.ovr{color:#ffc9c2;font-weight:600}
+.lims{display:grid;gap:10px}.lim{display:block;width:100%;text-align:right;margin:0}.lim .t{font-weight:600;line-height:1.35;overflow-wrap:anywhere}.lim .mu{line-height:1.4}.lr{text-align:left;flex:none}.lv{font-size:18px;font-weight:700}.lim .bar{height:9px;margin:12px 0 8px}.lf{justify-content:space-between;font-size:14px;gap:8px}.lf>*{font-size:inherit}
+.fr .t{display:flex;flex-direction:column;font-weight:600;line-height:1.4}.fr small{font-size:14px;font-weight:400;color:var(--mu)}.fr{padding-block:9px}.fr .go,.addl .go{width:38px;height:38px}.go.up1 svg{transform:rotate(-90deg)}.frs{padding:0 55px 8px 0}.addl{min-height:48px}.addl .go{width:32px;height:32px}.addl .go svg{width:17px;height:17px}
+.lhint{display:flex;align-items:center;gap:10px;width:100%;text-align:right;background:var(--sf2);border-radius:16px;padding:11px 16px;margin:12px 0}.lhint b{display:block;font-size:18px}.lhint .ac{font-weight:600;color:var(--ac)}
+@media (max-width:360px){.lf{font-size:12.5px}}
 </style>
 </head>
 <body>
@@ -159,7 +165,7 @@ nav .plus{flex:0 0 64px;height:64px;border-radius:50%;background:var(--hot);colo
 <script>
 'use strict';
 /* قاصة: المنطق الأساسي (حسابات، تشفير، ملفات). لا يلمس الشاشة. */
-const APP_VERSION = 'v17';
+const APP_VERSION = 'v18';
 const KDF_ITERATIONS = 600000; // توصية OWASP لـ PBKDF2-HMAC-SHA256
 const MAX_AMOUNT = 999999999999;
 const MONTHS = ['كانون الثاني', 'شباط', 'آذار', 'نيسان', 'أيار', 'حزيران', 'تموز', 'آب', 'أيلول', 'تشرين الأول', 'تشرين الثاني', 'كانون الأول'];
@@ -1545,27 +1551,52 @@ function viewBudget() {
 }
 /* 🔹 نهاية المقطع: التقارير */
 
-/* 🔹 الوظيفة: الموازنة: المخطط والمصروف والمتبقي لكل بند، والضغط يعدّل الحد.
+/* 🔹 الوظيفة: حدود الموازنة: ملخص ما بقي من كل الحدود، ثم البنود التي عليها حد مع نسبة الصرف، ثم البنود بلا حد مطوية تحت جذورها.
    🔹 الاستخدام: planList(totals)
-   🔹 الجزء الذي يستخدمه: viewMonth. */
+   🔹 الجزء الذي يستخدمه: viewBudget. */
+const limitText = { near: 'اقترب من الحد', over: 'تجاوز الحد' };
+const limitCls = st => ({ near: 'warn', over: 'out' }[st] || '');
+function limitCard(n, v, lim) {
+  const st = limitState(v, lim), cls = limitCls(st), up = S.nodes.find(x => x.id === n.parent), pc = Math.round(v / lim * 100);
+  return h('button', { class: 'card lim ' + st, 'aria-label': 'حد ' + fullName(n), onclick: () => limitSheet(n) }, h('div', { class: 'row pt' }, avatar(n), h('div', { class: 'grow' }, h('div', { class: 't' }, n.name), up && h('div', { class: 'mu' }, up.name)),
+    h('div', { class: 'lr' }, h('div', { class: 'mu' }, v > lim ? 'زيادة' : 'بقي'), num(Math.abs(lim - v), 'lv ' + cls))),
+    h('div', { class: 'bar ' + st }, h('b', { width: Math.min(100, pc) + '%' })),
+    h('div', { class: 'row lf' }, h('span', { class: 'mu' }, 'صُرف ', num(v), ' من ', num(lim)), h('span', { class: cls || 'mu' }, limitText[st] ? limitText[st] + ' ' : '', h('span', { class: 'n' }, pc + '%'))));
+}
 function planList(t) {
-  let out = [];
-  const row = (n, kid) => {
-    const lim = limitFor(n, S.ym), v = t.sum.get(n.id) || 0, st = limitState(v, lim), cls = { near: 'warn', over: 'out' }[st] || '';
-    out.push(h('button', { class: 'it' + (kid ? ' kid' : ''), onclick: () => limitSheet(n) }, h('span', null, h('div', { class: 't' }, n.name), h('div', { class: 'mu' }, lim ? [num(v), ' من ', num(lim)] : 'بلا حد'), cls && h('div', { class: 'mu ' + cls }, st === 'near' ? 'اقترب من الحد' : 'تجاوز الحد')),
-      lim ? h('span', null, h('span', { class: 'mu' }, v > lim ? 'زيادة ' : 'بقي '), num(Math.abs(lim - v), cls)) : num(v)));
-    if (lim) out.push(h('div', { class: 'bar ' + st }, h('b', { width: Math.min(100, v / lim * 100).toFixed(1) + '%' })));
-  };
-  const tree = sortTree(treeOf(S.nodes, 'exp'), n => t.sum.get(n.id) || 0);
+  const tree = sortTree(treeOf(S.nodes, 'exp'), n => t.sum.get(n.id) || 0), val = n => t.sum.get(n.id) || 0, seen = n => !n.hidden || val(n);
   if (!tree.length) return [h('p', { class: 'mu gap' }, 'أنشئ البنود أولاً من «الإعدادات».')];
-  const cards = [h('p', { class: 'mu gaps' }, 'اضغط على بند لوضع حد شهري له. الحد اختياري.')];
+  const has = [], free = [];
+  let lim = 0, spent = 0;
   for (const { node, kids } of tree) {
-    if (node.hidden && !t.sum.get(node.id)) continue;
-    out = []; row(node);
-    for (const k of kids) if (!k.hidden || t.sum.get(k.id)) row(k, true);
-    cards.push(h('div', { class: 'card list gap' }, out));
+    const own = limitFor(node, S.ym), ks = kids.filter(seen), set = ks.filter(k => limitFor(k, S.ym));
+    if (own) has.push(node);
+    has.push(...set);
+    // حد الجذر يشمل فروعه، فلا يُجمع حد الفرع معه مرة ثانية
+    for (const n of own ? [node] : set) { lim += limitFor(n, S.ym); spent += val(n); }
+    const rest = ks.filter(k => !limitFor(k, S.ym));
+    if (seen(node) && (!own || rest.length)) free.push({ node, own, rest });
   }
-  return cards;
+  const rate = n => val(n) / limitFor(n, S.ym), over = has.filter(n => limitState(val(n), limitFor(n, S.ym)) === 'over').length;
+  has.sort((a, b) => rate(b) - rate(a));
+  const add = (n, name) => h('button', { class: 'it addl', 'aria-label': 'وضع حد ' + fullName(n), onclick: () => limitSheet(n) }, h('span', { class: 't grow' }, name || n.name), val(n) > 0 && num(val(n), 'mu'), h('span', { class: 'go' }, icon('plus')));
+  const group = ({ node, own, rest }) => {
+    if (!rest.length) return h('button', { class: 'it fr', 'aria-label': 'وضع حد ' + node.name, onclick: () => limitSheet(node) }, avatar(node), h('span', { class: 't grow' }, node.name), val(node) > 0 && num(val(node), 'mu'), h('span', { class: 'go' }, icon('plus')));
+    const open = S.limOpen === node.id;
+    return [h('button', { class: 'it fr', 'aria-expanded': String(open), onclick: () => { S.limOpen = open ? '' : node.id; render(); } }, avatar(node), h('span', { class: 't grow' }, node.name, h('small', null, 'البنود: ', fmt(rest.length))), val(node) > 0 && num(val(node), 'mu'), h('span', { class: 'go' + (open ? ' up1' : '') }, icon('next'))),
+      open && h('div', { class: 'frs' }, !own && add(node, 'حد لكل «' + node.name + '»'), rest.map(k => add(k)))];
+  };
+  return [has.length ? h('div', { class: 'card lsum' }, h('div', { class: 'wm' }, spent > lim ? 'تجاوزت مجموع الحدود بـ' : 'بقي من مجموع الحدود'), h('div', { class: 'wn n' }, money(Math.abs(lim - spent))), h('div', { class: 'bar' }, h('b', { width: Math.min(100, spent / lim * 100).toFixed(1) + '%' })), h('div', { class: 'row wm' }, h('span', null, 'صُرف ', num(spent), ' من ', num(lim)), h('span', null, over ? h('span', { class: 'ovr' }, 'تجاوز الحد: ' + over) : 'ضمن الحدود ✓')))
+    : h('div', { class: 'card c' }, h('h2', null, 'لا حدود بعد'), h('p', { class: 'mu gaps' }, 'اختر بنداً من القائمة وحدد له مبلغاً شهرياً، فينبهك التطبيق عند الاقتراب منه.')),
+    has.length > 0 && h('div', { class: 'part' }, 'بنود عليها حد'), has.length > 0 && h('div', { class: 'lims' }, has.map(n => limitCard(n, val(n), limitFor(n, S.ym)))),
+    free.length > 0 && h('div', { class: 'part' }, 'بنود بلا حد'), free.length > 0 && h('div', { class: 'card list' }, free.map((x, i) => [i ? line() : null, group(x)]))];
+}
+/* اقتراح مبلغ الحد من متوسط الأشهر الثلاثة السابقة، ويُملأ به الحقل عند الضغط */
+function limitHint(n, sh, inp) {
+  const v = [-1, -2, -3].map(k => totals(S.tx, S.nodes, shiftMonth(S.ym, k)).sum.get(n.id) || 0).filter(Boolean);
+  if (!v.length) return null;
+  const unit = 10 ** (isUsd() ? 2 : 3), avg = Math.ceil(v.reduce((a, b) => a + b, 0) / v.length / unit) * unit;
+  return h('button', { class: 'lhint', onclick: () => { inp.value = unparseAmount(avg, sh); } }, h('span', { class: 'grow' }, h('span', { class: 'mu' }, 'متوسط صرفك في الأشهر السابقة'), h('b', { class: 'n' }, money(avg))), h('span', { class: 'ac' }, 'استخدمه'));
 }
 function limitSheet(n) {
   const cur = limitFor(n, S.ym), sh = shiftOf(false);
@@ -1575,7 +1606,7 @@ function limitSheet(n) {
     const next = withLimit(n, S.ym, v);
     if (await save([['nodes', 'put', next]])) { close(); render(); }
   };
-  const close = sheet('حد ' + fullName(n), field(isUsd() ? 'الحد الشهري بالدولار' : sh ? 'الحد الشهري بالآلاف (500 تعني 500,000)' : 'الحد الشهري', inp), h('p', { class: 'mu' }, 'يسري من ' + monthName(S.ym) + '، ولا يغيّر الأشهر السابقة.'),
+  const close = sheet('حد ' + fullName(n), field(isUsd() ? 'الحد الشهري بالدولار' : sh ? 'الحد الشهري بالآلاف (500 تعني 500,000)' : 'الحد الشهري', inp), limitHint(n, sh, inp), h('p', { class: 'mu' }, 'يسري من ' + monthName(S.ym) + '، ولا يغيّر الأشهر السابقة.'),
     h('div', { class: 'row gap' }, btn('حفظ', () => { const s = digits(inp.value).replace('٫', '.'); put(s && !/^\d*\.?\d*$/.test(s) ? NaN : parseAmount(s, sh)); }, 'pri grow'), cur ? btn('إزالة الحد', () => put(0), 'del grow') : btn('إلغاء', () => close(), 'grow')));
 }
 /* 🔹 نهاية المقطع: الموازنة */
