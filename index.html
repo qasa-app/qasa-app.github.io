@@ -2,12 +2,12 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-waoS8e6eGsoBrP7XifqBzGb4IFNG8NFqpU5KQEyymXA='; style-src 'sha256-GdXmFLVaJw8yFhN24v3AVuLHQmq2zmCJsogTM9wH/ok='; img-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ahE/LIFnP34Zfz4C3tEvQCgIXuINP0gzOVyyI0G8amo='; style-src 'sha256-ls8RFWq1pSfPMIHkZujHUkhWx3IVfJXBdjgeveHIl1s='; img-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex">
 <meta name="format-detection" content="telephone=no">
-<meta name="theme-color" content="#0e1a2f">
+<meta name="theme-color" content="#1a2740">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="قاصة">
 <title>قاصة</title>
@@ -15,8 +15,9 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-180.png">
 <style>
-:root{--deep:#dbe3f0;--bg:#e9eef6;--sf:#fff;--ink:#0e1a2f;--mu:#4c5d7c;--cut:#c2cde0;--lit:#fff;--ac:#1d3a6b;--in:#157347;--out:#b8322f;--warn:#8a5200;--on:#fff;--key:#fff;--tab:84px;color-scheme:light}
-:root[data-theme=dark]{--deep:#0a1324;--bg:#0e1a2f;--sf:#15243f;--ink:#f3f6fb;--mu:#a3b2cd;--cut:#070f1d;--lit:#344b74;--ac:#ff9f1c;--in:#5fe08f;--out:#ff8a80;--warn:#ffc15e;--on:#14110a;--key:#233a61;color-scheme:dark}
+/* ألوان المظهرين. --ac للأزرار والروابط، --sel للعنصر المختار، --deep للحقول داخل البطاقات */
+:root{--bg:#f0f3f8;--sf:#fff;--sf2:#e4eaf3;--sf3:#edf1f7;--deep:#eff3f9;--ink:#1c2a44;--mu:#5a6983;--ln:#e6ebf3;--ac:#2a63ab;--on:#fff;--sel:#2f69b3;--in:#1d7646;--out:#b5423a;--warn:#865000;--tr:#dfe6f1;--nav:#fff;--sheet:#fff;--sh:0 2px 12px #1c2a440d;color-scheme:light}
+:root[data-theme=dark]{--bg:#1a2740;--sf:#24344f;--sf2:#2b3d5e;--sf3:#223251;--deep:#1b2944;--ink:#f2f5fb;--mu:#a9b7cf;--ln:#ffffff12;--ac:#6fb1f2;--on:#0d1a30;--sel:#3c6fb8;--in:#86dcab;--out:#f5aaa2;--warn:#ffcf86;--tr:#2f4166;--nav:#1f2e4b;--sheet:#1f2e4a;--sh:none;color-scheme:dark}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;overflow:hidden;background:var(--bg)}
 body{font:16px/1.5 -apple-system,"SF Arabic","Segoe UI",Tahoma,sans-serif;color:var(--ink);-webkit-text-size-adjust:100%}
@@ -25,122 +26,106 @@ button{background:none;border:0;cursor:pointer;touch-action:manipulation;-webkit
 :focus-visible{outline:2px solid var(--ac);outline-offset:2px}
 [hidden]{display:none!important}
 #app{height:100vh;height:100dvh;max-width:560px;margin:auto;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}
-#view{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:14px 18px 22px}
-#view.rec{overflow:hidden;display:flex;flex-direction:column;padding-bottom:10px}
-.up{flex:1;min-height:0;overflow-y:auto;margin:0 -4px;padding:2px 4px 8px}
+#view{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:14px 20px 26px}
+#view.full{padding-bottom:calc(26px + env(safe-area-inset-bottom))}
+#view.rec{overflow:hidden;display:flex;flex-direction:column;padding-bottom:max(16px,calc(env(safe-area-inset-bottom) - 4px))}
 .row{display:flex;justify-content:space-between;align-items:center;gap:10px}
-.mu{color:var(--mu);font-size:14px}.in{color:var(--in)}.out{color:var(--out)}.warn{color:var(--warn)}
-.n{direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums;font-weight:500;white-space:nowrap}
-.ln{border-top:1px solid var(--cut);box-shadow:inset 0 1px 0 var(--lit);height:2px;flex:none}
-h1{font-size:20px;font-weight:600}h2{font-size:16px;font-weight:600}
-.big{font-size:42px;font-weight:300;letter-spacing:-1px;line-height:1.2}
-.big.long{font-size:31px}
-.c{text-align:center}.gap{margin-top:14px}.gaps{margin-top:8px}
-.btn{min-height:46px;border-radius:13px;padding:8px 16px;font-weight:600;background:var(--sf);box-shadow:0 0 0 1px var(--cut),inset 0 1px 0 var(--lit),0 2px 3px #0002}
-.btn.pri{background:var(--ac);color:var(--on);box-shadow:0 2px 4px #0003}
-.btn.del{color:var(--out)}
-.btn.sm{min-height:44px;padding:6px 14px;font-size:15px}
-.btn:active,.chip:active,.k button:active{transform:scale(.97)}
-.btn:disabled{opacity:.45}
-.wide{width:100%}.grow{flex:1}
-.sg{display:flex;border-radius:12px;box-shadow:0 0 0 1px var(--cut),inset 0 1px 0 var(--lit);padding:4px;gap:4px}
-.sg button{flex:1;min-height:40px;border-radius:9px;color:var(--mu);font-weight:500}
-.sg [aria-pressed=true]{background:var(--ac);color:var(--on);font-weight:600}
-.sg .exp[aria-pressed=true]{background:var(--out)}.sg .inc[aria-pressed=true]{background:var(--in)}
-.chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:8px;margin-top:8px}
-.chip{min-height:46px;border-radius:11px;padding:4px 6px;font-size:15.5px;line-height:1.25;background:var(--sf);box-shadow:0 0 0 1px var(--cut),inset 0 1px 0 var(--lit);overflow-wrap:anywhere;position:relative;display:flex;align-items:center;justify-content:center;text-align:center}
-.chip[aria-pressed=true]{background:var(--ac);color:var(--on);font-weight:600;box-shadow:none}
-.chip.sub[aria-pressed=true]{background:var(--sf);color:var(--ac);box-shadow:0 0 0 2px var(--ac)}
-.date input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
-.money{margin-top:8px;background:var(--sf);border-radius:16px;padding:6px 14px 10px;border:2px solid var(--out)}.money.inc{border-color:var(--in)}
-.money .big{font-size:44px;font-weight:600;text-align:right}.money .big.long{font-size:32px}
-.amt{display:block;width:100%;text-align:right;border-radius:10px}.amt.zero{color:var(--mu)}
-.sg.cur{padding:3px;flex:none}.sg.cur button{min-height:36px;min-width:62px;font-size:15px}
-.btn.exp{background:var(--out);color:var(--on);box-shadow:0 2px 4px #0003}.btn.inc{background:var(--in);color:var(--on);box-shadow:0 2px 4px #0003}
-.dates{gap:7px}.dates .date{font-weight:600;font-size:15.5px}.arr{width:44px;flex:none;font-size:22px}
-.amt.sel .n{background:color-mix(in srgb,currentColor 18%,transparent);border-radius:8px}
-.k{direction:ltr;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;flex:none;padding-top:8px}
-.k button{height:40px;border-radius:12px;font-size:22px;background:var(--sf);box-shadow:0 0 0 1px var(--cut),inset 0 1px 0 var(--lit),0 2px 3px #0002}
-.fld{width:100%;min-height:46px;border-radius:12px;border:0;padding:9px 13px;background:var(--sf);box-shadow:0 0 0 1px var(--cut),inset 0 1px 0 var(--lit);-webkit-appearance:none;appearance:none}
-.fld::placeholder{color:var(--mu);opacity:1}
-textarea.fld{resize:none}label.lb{display:block;margin-top:12px}label.lb>span{display:block;font-size:14px;color:var(--mu);margin-bottom:4px}
-.it{width:100%;min-height:52px;display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:right;padding:8px 0}
-.it .t{font-weight:500;overflow-wrap:anywhere}.it.kid{min-height:46px;padding-right:18px}.it.kid .t{font-weight:400}
-.it.off{opacity:.55}
-.bar{height:5px;border-radius:3px;background:var(--cut);overflow:hidden;margin-bottom:8px}.bar b{display:block;height:100%;border-radius:3px;background:var(--ac)}
-.bar.near b{background:var(--warn)}.bar.over b{background:var(--out)}
-.day{padding:14px 0 6px}
-.cells{display:flex}.cells>div{flex:1;text-align:center;padding:9px 0}
-.yr{display:grid;grid-template-columns:1.15fr 1fr 1fr 1fr;gap:5px;align-items:center;width:100%;min-height:44px;font-size:13.5px;text-align:right}
-.yr>:not(:first-child){text-align:left}.yr.hd{min-height:30px;color:var(--mu)}
-.card{background:var(--sf);border-radius:16px;padding:15px;box-shadow:0 0 0 1px var(--cut),inset 0 1px 0 var(--lit)}
-.note{margin-bottom:12px;font-size:15px}
-nav{flex:none;display:flex;border-top:1px solid var(--cut);box-shadow:inset 0 1px 0 var(--lit);padding:6px 6px calc(4px + env(safe-area-inset-bottom))}
-nav button{flex:1;min-height:52px;font-size:12.5px;color:var(--mu)}nav [aria-current]{color:var(--ac);font-weight:600}
-svg{width:24px;height:24px;display:block;margin:0 auto 1px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
-#dim{position:fixed;inset:0;background:#0008;display:flex;align-items:flex-end;justify-content:center;z-index:5}
-.sheet{background:var(--bg);width:100%;max-width:560px;max-height:88%;overflow-y:auto;border-radius:20px 20px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom))}
-.sheet p{margin-top:8px}
-#toast{position:fixed;left:18px;right:18px;max-width:524px;margin:auto;bottom:calc(var(--tab) + 14px + env(safe-area-inset-bottom));background:var(--ink);color:var(--bg);border-radius:13px;padding:6px 16px;min-height:48px;z-index:9;display:flex;justify-content:space-between;align-items:center;gap:12px}
-#toast button{font-weight:600;min-height:44px;padding:0 8px}
-.sig{direction:ltr;text-align:center;margin-top:26px;color:var(--mu);font-size:14px}
-.num{font-size:28px;font-weight:300;color:var(--ac);width:24px;flex:none;line-height:1.2}
-.step{display:flex;gap:14px;padding:14px 0}
-@media (max-height:700px){.k{gap:5px;padding-top:6px}.k button{height:38px}#view.rec{padding-top:8px}nav button{min-height:48px}}
-body:has(#dim) #toast{bottom:auto;top:calc(12px + env(safe-area-inset-top))}
-.up .gaps{margin-top:6px}.up .chips{margin-top:7px;gap:7px}
-#view.rec{padding-top:6px;padding-bottom:6px}.rec .up{padding-bottom:2px}.rec .row.mu{line-height:1.2}.rec .chip,.rec .fld{min-height:44px}.rec .k button{height:38px}.rec .money{padding:2px 14px 8px}.rec .money .big{line-height:1.12}.rec .sg.cur button{min-height:32px}.rec .sg:not(.cur) button{min-height:38px}
-.k button{background:var(--key)}
-.pick{flex:1;min-width:0;min-height:54px;border-radius:13px;padding:5px 13px;text-align:right;background:var(--sf);box-shadow:0 0 0 1px var(--cut),inset 0 1px 0 var(--lit)}.pick span{display:block}.pick .mu{font-size:12.5px}.pick .t{font-weight:600;font-size:15px;overflow-wrap:anywhere;line-height:1.3}.pick.on{box-shadow:0 0 0 2px var(--ac)}
-.cells.sum{background:var(--sf);border-radius:14px;box-shadow:0 0 0 1px var(--cut),inset 0 1px 0 var(--lit)}.cells.sum .n{font-size:15px;font-weight:600}
-.card.days{padding:2px 14px}.day{padding:16px 4px 7px}.day h2{font-size:15px}.days .it .t{font-weight:600}
-.three{grid-template-columns:repeat(3,1fr)}.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.two .fld{min-width:0;text-align:right}
-.kv{padding:11px 0}#dim{background:#030813b3}#dim.mid{align-items:center;padding:22px}#dim.mid .sheet{border-radius:20px;padding-bottom:20px;box-shadow:0 0 0 1px var(--lit),0 20px 60px #0008}
-.dayh{gap:12px}.arw{color:var(--ac);width:18px;text-align:center;flex:none}.sums{text-align:left}.sums .n{font-weight:600}.op{padding-right:30px!important}.op .t{font-weight:500!important}
-.chip{background:none;border-radius:99px;box-shadow:inset 0 0 0 1.3px var(--lit)}.chip[aria-pressed=true]{background:var(--ac);box-shadow:none;color:var(--on)}.chip.sub[aria-pressed=true]{background:none;color:var(--ac);box-shadow:inset 0 0 0 2px var(--ac)}
-[data-theme=dark] #toast{background:#f3f6fb;color:#0e1a2f}[data-theme=dark] nav{background:var(--sf)}
-.chip.past{box-shadow:inset 0 0 0 2px var(--warn);color:var(--warn)}
-.fld{background:var(--deep);box-shadow:inset 0 2px 5px #0005,0 1px 0 var(--lit)}[data-theme=light] .fld{box-shadow:inset 0 2px 4px #0e1a2f33,0 1px 0 #fff}.fld:focus{outline:2px solid var(--ac);outline-offset:0}
-.top{margin-bottom:10px;min-height:44px}.rec .top{margin-bottom:0;min-height:38px}
-.pill{display:flex;align-items:center;gap:8px;min-height:44px;padding:4px 14px;border-radius:99px;box-shadow:inset 0 0 0 1.5px var(--ac);color:var(--ac);font-weight:600;max-width:62%}.pill .t{color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rec .pill{min-height:38px}
-.dot{width:12px;height:12px;border-radius:50%;flex:none}
-.boxrow{border-radius:14px;padding:0 12px;margin-bottom:8px;box-shadow:inset 0 0 0 1.3px var(--lit)}.boxrow.cur{box-shadow:inset 0 0 0 2px var(--ac)}[data-theme=light] .boxrow{box-shadow:inset 0 0 0 1.3px var(--cut)}[data-theme=light] .boxrow.cur{box-shadow:inset 0 0 0 2px var(--ac)}
-.sw{width:44px;height:44px;border-radius:50%;background:var(--c);border:5px solid var(--bg);box-shadow:0 0 0 1.5px var(--cut)}.sw[aria-pressed=true]{box-shadow:0 0 0 3px var(--ink)}
-.sec .t,.sec .n{font-weight:600;font-size:17px}.none{padding:14px 0}
-[data-theme=light] .chip{box-shadow:inset 0 0 0 1.3px #9fb0cc}[data-theme=light] .chip[aria-pressed=true]{box-shadow:none}[data-theme=light] .chip.sub[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--ac)}[data-theme=light] .chip.past{box-shadow:inset 0 0 0 2px var(--warn)}
-.boxrow .chip{padding:4px 16px}.days .it.kid{padding-right:48px}.days .it.kid .t{font-weight:400}
-#dim.drop{align-items:flex-start;justify-content:flex-start;padding-inline:18px;background:#03081380}#dim.drop .sheet{width:min(300px,100%);border-radius:18px;padding:4px 14px;background:var(--sf);box-shadow:0 0 0 1px var(--lit),0 18px 44px #000a}#dim.drop h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-.drop .boxrow,[data-theme=light] .drop .boxrow,[data-theme=light] .drop .boxrow.cur,.drop .boxrow.cur{box-shadow:none;border-radius:0;padding:0;margin:0}.drop .cur .t{font-weight:600}.tick{color:var(--ac);font-weight:700}.lnk{color:var(--mu);font-size:14px;min-height:48px;padding:0 4px 0 2px}.new{color:var(--ac);font-weight:600;justify-content:flex-start}
-[data-theme=light] #dim.drop .sheet{box-shadow:0 0 0 1px var(--cut),0 18px 44px #0004}
-#flash{position:fixed;z-index:8;left:50%;top:44%;transform:translate(-50%,-50%);width:210px;padding:16px 16px 18px;border-radius:22px;text-align:center;background:var(--sf);box-shadow:0 0 0 2px var(--c),0 20px 60px #000b;pointer-events:none;animation:pop .14s ease-out;--c:var(--mu)}
-#flash.out{--c:var(--out)}#flash.in{--c:var(--in)}#flash .ok{width:46px;height:46px;border-radius:50%;margin:0 auto 6px;background:var(--c);color:var(--sf);font-size:26px;line-height:46px;font-weight:700}#flash .n{font-size:20px;font-weight:600}#flash.gone .n{color:var(--mu);text-decoration:line-through}#flash .nm{overflow-wrap:anywhere;line-height:1.35;margin-top:2px}#flash .warn{margin-top:6px;font-size:14px;line-height:1.4}#flash.out,#flash.in{color:var(--ink)}
+.grow{flex:1;min-width:0}.wide{width:100%}.c{text-align:center}.gap{margin-top:14px}.gaps{margin-top:9px}
+.mu{color:var(--mu);font-size:14px}.in{color:var(--in)}.out{color:var(--out)}.warn{color:var(--warn)}.ac{color:var(--ac)}
+.n{direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
+.ln{height:1px;background:var(--ln);flex:none}
+h1{font-size:21px;font-weight:600}h2{font-size:17px;font-weight:600}
+svg{width:24px;height:24px;display:block;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.big{font-size:36px;font-weight:600;line-height:1.3}.big.long{font-size:27px}
+/* رأس الصفحة */
+.hdr{min-height:44px;margin-bottom:14px}.hdr h1{overflow-wrap:anywhere;line-height:1.3}
+.ib{min-width:44px;min-height:44px;display:flex;align-items:center;justify-content:center;border-radius:50%;flex:none}.hdr>.ib:first-child{margin-inline-start:-10px}.ib svg{width:26px;height:26px}.ib.flip svg{transform:scaleX(-1)}
+.pill{display:flex;align-items:center;gap:8px;min-height:44px;max-width:60%;color:var(--mu);font-size:15px}.pill .t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dot{width:12px;height:12px;border-radius:50%;flex:none;display:inline-block}
+/* البطاقات والأزرار */
+.card{background:var(--sf);border-radius:20px;padding:16px 18px;box-shadow:var(--sh)}.card.list{padding:3px 18px}.note{margin-top:14px;font-size:15px}
+.btn{min-height:48px;border-radius:15px;padding:8px 18px;font-weight:600;background:var(--sf2)}.card .btn{background:var(--sf2)}
+.btn.pri,.card .btn.pri{background:var(--ac);color:var(--on)}.btn.del{color:var(--out)}.btn.sm{min-height:42px;padding:6px 16px;font-size:15px;border-radius:13px}
+.btn:active,.chip:active,.tile:active,.k button:active,.ai:active{opacity:.7}.btn:disabled{opacity:.45}
+.sg{display:flex;border-radius:16px;background:var(--sf);padding:5px;gap:4px;box-shadow:var(--sh)}
+.sg button{flex:1;min-height:40px;border-radius:12px;color:var(--mu);font-size:15px}
+.sg [aria-pressed=true]{background:var(--sel);color:#fff;font-weight:600}
+.sheet .sg,.card .sg{background:var(--deep);box-shadow:none}
+.chip{min-height:44px;border-radius:13px;padding:6px 16px;font-size:15.5px;line-height:1.3;overflow-wrap:anywhere;position:relative}
+.chip[aria-pressed=true]{background:var(--sel);color:#fff;font-weight:600}
+.chips{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:9px}.chips .chip{background:var(--sf2);padding:6px 8px}.chips .chip[aria-pressed=true]{background:var(--sel)}
+.lnk{color:var(--ac);font-size:15px;min-height:44px;padding:0 4px}
+/* الصفوف والحروف */
+.it{width:100%;min-height:52px;display:flex;justify-content:space-between;align-items:center;gap:13px;text-align:right;padding:10px 0}
+.it .t{overflow-wrap:anywhere;line-height:1.35}.it.kid{min-height:46px;padding-right:55px}.it.off{opacity:.55}.op .t,.sec .t,.dayh .t,.list>.it:not(.opt):first-child .t{font-weight:600}.op .mu,.dayh .mu{line-height:1.4;overflow-wrap:anywhere}
+.av{width:42px;height:42px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:18px;line-height:1;flex:none;background:var(--v1);color:var(--v2)}
+.a0{--v1:#dfe9fb;--v2:#2f62ac}.a1{--v1:#ebe4fb;--v2:#6a47ab}.a2{--v1:#fdebd3;--v2:#96590f}.a3{--v1:#d8f0ec;--v2:#17695f}.a4{--v1:#fbe2ec;--v2:#9c3866}.a5{--v1:#e3e8f1;--v2:#4a5b78}.a6{--v1:#f5eec9;--v2:#74600a}.av.ai{--v1:#d9f3e3;--v2:#1d7646}
+[data-theme=dark] .a0{--v1:#2a4874;--v2:#cfe2ff}[data-theme=dark] .a1{--v1:#40376b;--v2:#e4d9ff}[data-theme=dark] .a2{--v1:#54442f;--v2:#ffe2b5}[data-theme=dark] .a3{--v1:#234c4e;--v2:#c4f2ea}[data-theme=dark] .a4{--v1:#553650;--v2:#ffd5e6}[data-theme=dark] .a5{--v1:#3a4a66;--v2:#dbe4f3}[data-theme=dark] .a6{--v1:#4f4a2b;--v2:#f8ecb0}[data-theme=dark] .av.ai{--v1:#25503f;--v2:#c8f3da}
+.arw{color:var(--mu);width:16px;text-align:center;flex:none;font-size:13px}.tick{color:var(--ac);font-weight:700}.none{padding:16px 0}
+.bar{height:7px;border-radius:5px;background:var(--tr);overflow:hidden;margin-top:7px}.bar b{display:block;height:100%;border-radius:5px;background:var(--ac)}.bar.near b{background:var(--warn)}.bar.over b{background:var(--out)}.list>.bar{margin:0 0 12px}
+.cells{display:flex}.cells>*{flex:1;min-width:0;text-align:center;padding:9px 3px}.cells.sum{background:var(--sf);border-radius:16px;box-shadow:var(--sh)}.cells .n{font-size:15.5px}.cells.sum .t{font-weight:600;font-size:15px}
+/* الرئيسية */
+.strip{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -20px;padding:4px 30px 2px;scrollbar-width:none}.strip::-webkit-scrollbar{display:none}
+.w{flex:0 0 calc(100% - 24px);scroll-snap-align:center;border-radius:26px;padding:19px 22px;background:linear-gradient(135deg,var(--w1),var(--w2));color:#fff;text-align:right;display:flex;flex-direction:column;justify-content:space-between;gap:9px;min-height:178px}.one .w{flex-basis:100%}.one{padding-inline:20px}
+.w .t{font-size:19px;font-weight:600;overflow-wrap:anywhere}.wm{font-size:14px;color:#ffffffdb}.wn{font-size:36px;line-height:1.25}.w .wm .n{font-weight:600;color:#fff}.wc{border-top:1px solid #ffffff30;padding-top:8px}
+.dots{display:flex;justify-content:center;gap:7px;margin-top:12px}.dots i{width:7px;height:7px;border-radius:50%;background:var(--mu);opacity:.45}.dots .on{background:var(--ink);opacity:1}
+.acts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:18px 0 4px}.act{font-size:14.5px;padding:2px 0}span.ai{width:58px;height:58px;border-radius:20px;background:var(--sf);box-shadow:var(--sh);display:flex;align-items:center;justify-content:center;margin:0 auto 6px}.ai svg{width:27px;height:27px}
+.ttl{margin:14px 4px 4px}.ttl .lnk{color:var(--mu)}
+/* التسجيل */
+.kind{font-size:21px;font-weight:600;min-height:44px;padding:0 10px}.kind small{font-size:15px;color:var(--mu);margin-inline-start:7px;font-weight:400}.bn{display:flex;align-items:center;gap:7px;max-width:34%;overflow-wrap:anywhere;line-height:1.25}
+.rec .hdr{margin-bottom:6px;flex:none}.up{flex:1;min-height:0;overflow-y:auto;margin:0 -4px;padding:2px 4px 10px}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}.tile{border-radius:19px;background:var(--sf);box-shadow:var(--sh);padding:11px 4px 9px;font-size:14px;line-height:1.25;display:flex;flex-direction:column;align-items:center;gap:6px;min-height:88px;overflow-wrap:anywhere}.tile[aria-pressed=true]{background:var(--sel);color:#fff;font-weight:600}.tile[aria-pressed=true] .av{background:#ffffff26;color:#fff}
+.kids{margin-top:10px;padding:8px;display:flex;flex-wrap:wrap;gap:5px}.kids .chip{flex:1 0 auto;max-width:100%;padding:6px 14px}
+.owe{margin-top:10px}.owe button{padding:7px 4px;border-radius:16px;line-height:1.4}.owe .on{box-shadow:inset 0 0 0 2px var(--ac)}.owe .on div:first-child{color:var(--ac)}
+.money{flex:none;padding:9px 18px 7px}.money>.row:first-child{min-height:38px}.amt{display:block;width:100%;text-align:right;border-radius:12px}.amt.zero{color:var(--mu)}.money .big{font-size:42px;line-height:1.2}.money .big.long{font-size:32px}.amt.sel .n{background:color-mix(in srgb,currentColor 18%,transparent);border-radius:8px}
+.card .sg.cur{padding:3px;flex:none;border-radius:12px}.sg.cur button{min-height:32px;min-width:56px;font-size:14px;border-radius:9px}.xr{padding:4px 0;min-height:0;font-size:inherit;text-align:start}
+.mrow{gap:14px}.mb{display:flex;align-items:center;gap:7px;min-height:42px;color:var(--mu);font-size:14.5px;position:relative;white-space:nowrap}.mb svg{width:20px;height:20px}.nb{min-width:0}.nb span{overflow:hidden;text-overflow:ellipsis}.nb.on{color:var(--ink)}.past{color:var(--warn)}.date input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.k{direction:ltr;display:grid;grid-template-columns:repeat(3,1fr);gap:9px;flex:none;padding-top:12px}.k button{height:54px;border-radius:17px;font-size:26px;font-weight:500;background:var(--sf2);display:flex;align-items:center;justify-content:center}.k button:nth-child(10),.k button:nth-child(12){background:var(--sf3);color:var(--mu)}.k svg{width:28px;height:28px}
+.sv{margin-top:12px;flex:none}.sv .btn{min-height:56px;border-radius:18px;font-size:17px}
+.note1,.sumc,.done1{display:none}.sumc .n{font-size:22px}.sumc .t{font-weight:600}
+.typing .sumc{display:flex;flex:none;margin-top:4px}.typing .note1{display:block;flex:none;height:120px;margin-top:12px}.typing .done1{display:block;margin-top:12px}.typing .hdr,.typing .up,.typing .money,.typing .k,.typing .sv{display:none}
+/* المناقلة */
+.rec .money+.up{padding-top:12px}.mvc{padding:11px 14px 14px}.mvc>.mu{margin-bottom:6px}.selb{flex:1;min-width:0;min-height:48px;border-radius:14px;padding:4px 13px;text-align:right;background:var(--deep);display:flex;align-items:center;gap:8px;font-weight:600;font-size:15.5px}.selb .t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.selb .t.mu{font-weight:400;font-size:inherit}.ar{color:var(--ac);margin-inline-start:auto}
+.swp{display:flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;margin:-10px auto;position:relative;z-index:1;background:var(--sel);color:#fff}.swp svg{width:22px;height:22px}.grp{padding:12px 0 2px;font-weight:600}
+/* السجل */
+.find{position:relative}.find svg{position:absolute;right:14px;top:13px;width:21px;height:21px;color:var(--mu);pointer-events:none}.find .fld{padding-right:44px;background:var(--sf);box-shadow:var(--sh)}
+.pick{min-height:47px;max-width:52%;border-radius:15px;padding:5px 15px;background:var(--sf);box-shadow:var(--sh);font-size:15px;display:flex;align-items:center;gap:7px}.pick .t{overflow-wrap:anywhere;line-height:1.25}.pick.on{color:var(--ac)}
+.fl{margin:2px 4px 0}.fl .lnk{color:var(--mu)}.fl .on{color:var(--ac)}.days+.days{margin-top:10px}.sums{text-align:left;font-size:15.5px}
+/* التقارير */
+.pg{margin:10px -6px 8px}.pg b{font-weight:600;font-size:17px}.sumr .cells{margin-top:6px}.sumr .cells .n{font-size:18px}
+.cols{display:flex;align-items:stretch;gap:8px;height:120px;margin-top:14px}.cols>span{flex:1;min-width:0;display:flex;flex-direction:column;text-align:center}.cb{flex:1;display:flex;align-items:flex-end}.cb i{width:100%;border-radius:7px;background:var(--tr)}.cb .on{background:var(--ac)}.cols small{font-size:11.5px;color:var(--mu);line-height:1.7;white-space:nowrap}
+.yr{display:grid;grid-template-columns:1.15fr 1fr 1fr 1fr;gap:5px;align-items:center;width:100%;min-height:46px;font-size:13.5px;text-align:right}.yr>:not(:first-child){text-align:left}.yr.hd{color:var(--mu)}.yr.tot{font-weight:600}.yr .n{font-weight:500}.yr.tot .n{font-weight:600}
+/* الأقساط */
+.allr{margin:18px 0 6px}.allr .big{font-size:38px}.plan{display:block;width:100%;text-align:right;margin-top:12px}.pt{gap:13px}.plan .t{font-weight:600;font-size:17px;line-height:1.35;overflow-wrap:anywhere}.plan .bar{margin:12px 0 9px}.plan .rest{font-size:17px;font-weight:600;white-space:nowrap}.plan .row{flex-wrap:wrap}.plan .pt{flex-wrap:nowrap}.plan.done .bar b{background:var(--in)}
+.due{margin-top:5px;font-size:14px;color:var(--mu)}.due .n{color:var(--ac)}.due.warn{color:var(--warn)}.hint{margin-top:12px;padding:10px 14px;border-radius:14px;background:var(--deep);font-size:14.5px;line-height:1.55}
+.duo{display:grid;grid-template-columns:1fr 1.25fr;gap:10px;align-items:end}.duo.eq{grid-template-columns:1.25fr 1fr}.duo .fld{min-width:0}.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.two .fld{min-width:0;text-align:right}
+/* المزيد */
+.bk{background:linear-gradient(135deg,#3c6fb8,#28457d);color:#fff}.bk .lnk{color:#fff}.card .btn.wh{background:#fff;color:#1c2f52;min-height:44px}.late{color:#ffe0a8}
+.part{display:flex;align-items:center;gap:8px;margin:20px 4px 8px;color:var(--mu);font-size:15px;font-weight:400}.oi{width:40px;height:40px;border-radius:13px;background:var(--sf2);color:var(--ac);display:flex;align-items:center;justify-content:center;flex:none}.oi svg{width:21px;height:21px}.opt .mu{text-align:left}.dng{color:var(--out)}.dng .oi{color:var(--out)}.new1{color:var(--warn)}.foot{margin-top:18px;line-height:1.8}
+.sw1{display:block;width:46px;height:28px;border-radius:14px;background:var(--tr);position:relative}.sw1::after{content:"";position:absolute;top:3px;right:21px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0004}.sw1.on{background:var(--sel)}.sw1.on::after{right:3px}
+/* الحقول والنوافذ */
+.fld{width:100%;min-height:47px;border-radius:14px;border:0;padding:9px 14px;background:var(--deep);-webkit-appearance:none;appearance:none}.fld::placeholder{color:var(--mu);opacity:1}.fld:focus{outline:2px solid var(--ac);outline-offset:0}#view>.fld,.note1.fld{background:var(--sf)}textarea.fld{resize:none}.fld.ro{color:var(--mu);display:flex;align-items:center}
+label.lb{display:block;margin-top:12px}label.lb>span{display:block;font-size:14px;color:var(--mu);margin-bottom:5px}
+#dim{position:fixed;inset:0;background:#060d1ab0;display:flex;align-items:flex-end;justify-content:center;z-index:5}
+.sheet{background:var(--sheet);width:100%;max-width:560px;max-height:90%;overflow-y:auto;border-radius:26px 26px 0 0;padding:20px 20px calc(20px + env(safe-area-inset-bottom))}.sheet p{margin-top:8px}.sheet .cells.sum{background:var(--deep)}.kv{padding:12px 0}
+#dim.mid{align-items:center;padding:22px}#dim.mid .sheet{border-radius:24px;padding-bottom:20px;max-height:100%}
+#dim.drop{align-items:flex-start;justify-content:flex-end;padding-inline:20px}#dim.drop .sheet{width:min(300px,100%);border-radius:20px;padding:4px 16px}#dim.drop h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.boxrow .t{line-height:1.35}.boxrow.cur .t{font-weight:600}.new{color:var(--ac);font-weight:600;justify-content:flex-start}
+.sw{width:42px;height:42px;border-radius:50%;background:var(--c);border:5px solid var(--sheet);box-shadow:0 0 0 1.5px var(--tr)}.sw[aria-pressed=true]{box-shadow:0 0 0 3px var(--ink)}
+#toast{position:fixed;left:20px;right:20px;max-width:520px;margin:auto;bottom:calc(104px + env(safe-area-inset-bottom));background:#f3f6fb;color:#14213a;border-radius:16px;padding:6px 17px;min-height:50px;z-index:9;display:flex;justify-content:space-between;align-items:center;gap:12px;box-shadow:0 10px 30px #0005}[data-theme=light] #toast{background:#1c2a44;color:#fff}#toast button{font-weight:600;min-height:44px;padding:0 8px}body:has(#dim) #toast,body:has(.rec) #toast{bottom:auto;top:calc(12px + env(safe-area-inset-top))}
+#flash{position:fixed;z-index:8;left:50%;top:42%;transform:translate(-50%,-50%);width:222px;padding:18px 16px;border-radius:26px;text-align:center;background:var(--sf2);color:var(--ink);box-shadow:0 20px 60px #0008;pointer-events:none;animation:pop .14s ease-out;--c:var(--mu)}[data-theme=light] #flash{background:#fff}
+#flash.out{--c:var(--out)}#flash.in{--c:var(--in)}#flash .ok{width:46px;height:46px;border-radius:50%;margin:0 auto 7px;background:var(--c);color:var(--sf);font-size:25px;line-height:46px;font-weight:700}#flash .n{font-size:20px}#flash.gone .n{color:var(--mu);text-decoration:line-through}#flash .nm{overflow-wrap:anywhere;line-height:1.35;margin-top:2px}#flash .warn{margin-top:6px;font-size:14px;line-height:1.4}
 @keyframes pop{from{opacity:0;transform:translate(-50%,-50%) scale(.9)}}@media (prefers-reduced-motion:reduce){#flash{animation:none}}
-.btn.key{background:var(--key);box-shadow:inset 0 0 0 1.3px var(--lit)}[data-theme=light] .btn.key{box-shadow:inset 0 0 0 1.3px #9fb0cc}.opt .btn{min-width:96px;min-height:44px;padding:6px 16px}
-.opt{min-height:64px;padding:8px 0}.opt .t{font-weight:500}.part{display:flex;align-items:center;gap:9px;margin:24px 0 4px;color:var(--ac);font-size:15px}.ver{color:var(--ac)}
-.picks{display:flex;gap:6px;flex:none}.picks button{min-height:44px;min-width:50px;padding:4px 12px;border-radius:12px;font-size:15px;box-shadow:inset 0 0 0 1.3px var(--lit)}[data-theme=light] .picks button{box-shadow:inset 0 0 0 1.3px #9fb0cc}.picks [aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:600;box-shadow:none}
-.upd{display:flex;align-items:center;gap:8px}.upd svg{width:20px;height:20px;margin:0;stroke-width:2}.btn.danger{margin-top:26px;color:var(--out);background:none;box-shadow:inset 0 0 0 1.5px var(--out)}.foot{margin-top:24px;line-height:1.8}
-.sig{display:flex;align-items:center;justify-content:center;gap:12px;margin:18px 0 8px;color:var(--ink);font-size:16px;font-weight:600}.sig img{width:58px;height:58px;border-radius:50%}
-.tree{position:relative}.tree>svg{position:absolute;inset:0;width:100%;height:100%;margin:0;overflow:visible;pointer-events:none;stroke:var(--lit);stroke-width:1.6}
-.tree .chips{position:relative;column-gap:9px}.tree .kids{row-gap:16px;margin-top:20px!important}.tree .roots{row-gap:14px}
-.tr .it.kid{position:relative;padding-right:44px}.tr .it.kid::before{content:"";position:absolute;right:14px;top:-34px;height:57px;width:22px;border:solid var(--lit);border-width:0 1.6px 1.6px 0;border-bottom-right-radius:9px}[data-theme=light] .tr .it.kid::before{border-color:#9fb0cc}.tr .it:not(.kid) .t{font-weight:600}
-.tr .it:not(.kid)+.it.kid::before{top:-9px;height:32px}.tr .it:not(.kid){padding-right:4px}
-:root{--gr1:#aebbd2;--gr2:#fff}:root[data-theme=dark]{--gr1:#050b16;--gr2:#22365a}
-.tree>svg .lo,[data-theme=light] .tree>svg .lo{stroke:var(--gr1);stroke-width:1.2}.tree>svg .hi{stroke:var(--gr2);stroke-width:1.2;transform:translate(1px,1px)}
-.tr .it.kid::before,[data-theme=light] .tr .it.kid::before{border-color:var(--gr1);border-width:0 1.2px 1.2px 0;filter:drop-shadow(1px 1px 0 var(--gr2))}
-:root{--nv:#33456a}:root[data-theme=dark]{--nv:#c6d2e8}
-.rec .note1{flex:none;height:68px;min-height:68px;margin:4px 0 12px;line-height:1.45}.rec .k{padding-top:0}.rec .k+.row{margin-top:12px}
-nav,[data-theme=dark] nav{margin:4px 12px max(8px,calc(env(safe-area-inset-bottom) - 12px));border:0;border-radius:24px;background:var(--key);box-shadow:0 0 0 1.3px var(--lit),0 10px 26px #0008;padding:6px;gap:3px}[data-theme=light] nav{box-shadow:0 0 0 1px var(--cut),0 8px 22px #0e1a2f2b}
-nav button{min-height:54px;font-size:13px;font-weight:600;border-radius:18px;color:var(--nv)}nav svg{width:26px;height:26px;stroke-width:1.7}nav [aria-current]{background:var(--ac);color:var(--on)}
-@media (max-height:700px){.rec .note1{height:46px;min-height:46px;margin-bottom:8px}.rec .k+.row{margin-top:8px}nav button{min-height:46px}}
-.fld.ro{color:var(--mu);display:flex;align-items:center}
-.xr{padding:4px 0;min-height:0;font-size:inherit;text-align:start}.btn.mv{padding-inline:14px}
-.plan{display:block;width:100%;text-align:right;margin-top:12px;padding:13px 15px}.plan .t{font-weight:600;font-size:17px}.plan .bar{height:7px;margin:10px 0 9px}.plan .rest{font-size:18px;font-weight:600}.plan.done .bar b{background:var(--in)}.plan .row{flex-wrap:wrap;gap:2px 10px}
-.owe{margin-top:12px}.owe button{flex:1;min-width:0;padding:6px 4px;border-radius:14px;line-height:1.4}.owe .on{box-shadow:inset 0 0 0 2px var(--ac)}.owe .on div:first-child{color:var(--ac)}
-.mvc{margin-top:8px;padding:7px 12px 11px}.mvc h2{font-size:14px;color:var(--mu);font-weight:500;margin-bottom:4px}.selb{flex:1;min-width:0;min-height:48px;border-radius:13px;padding:4px 12px;text-align:right;background:var(--deep);box-shadow:inset 0 2px 5px #0005,0 1px 0 var(--lit);display:flex;align-items:center;gap:8px;font-weight:600}.selb .t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.selb .t.mu{font-weight:400;font-size:inherit}.selb .ar{color:var(--ac);margin-inline-start:auto}
-.swp{display:flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;margin:-12px auto -20px;position:relative;z-index:1;background:var(--key);box-shadow:0 0 0 1.3px var(--lit);color:var(--ac);font-size:20px}[data-theme=light] .swp{box-shadow:0 0 0 1.3px #9fb0cc}.grp{padding:12px 0 2px;font-weight:600}
-.sumc{display:none}.sumc .n{font-size:22px;font-weight:600}.typing .sumc{display:flex;flex:none}.typing .up,.typing .k,.typing .k+.row,.typing nav{display:none}.typing .rec .note1{height:120px;margin-top:12px}
-.hint{margin-top:12px;padding:9px 13px;border-radius:12px;box-shadow:inset 0 0 0 1.3px var(--ac);font-size:14.5px;line-height:1.55}.due{margin-top:6px;font-size:14px;color:var(--mu)}.due .n{color:var(--ac);font-weight:600}.due.warn{color:var(--warn)}.duo{display:grid;grid-template-columns:1fr 1.25fr;gap:10px;align-items:end}.duo.eq{grid-template-columns:1.25fr 1fr}.duo .fld{min-width:0}.lb2 .sg button{min-height:38px}.cells.sum>div{min-width:0;padding-inline:4px}
-.cells.sum .t{font-weight:600;font-size:15px}
+/* الواجهة الافتتاحية */
+.intro{text-align:center;display:flex;flex-direction:column;min-height:100%;padding:0 8px}.dial{width:124px;height:124px;margin:16px auto 0;color:var(--ink)}.dial path,.dial circle{fill:none;stroke:currentColor}.dial .hot{stroke:#f3981a}.nm1{font-size:40px;font-weight:700;line-height:1.35;margin-top:6px}.intro>.mu{margin-bottom:16px}.ft{display:flex;gap:14px;align-items:center;text-align:right;padding:11px 2px}.ft b{font-weight:600;line-height:1.35}.fi{width:40px;height:40px;border-radius:50%;background:var(--sf);color:#f3981a;display:flex;align-items:center;justify-content:center;flex:none}[data-theme=light] .fi{color:#b06a00}.fi svg{width:20px;height:20px}
+.made{display:flex;align-items:center;justify-content:center;gap:14px;text-align:left;margin-top:auto;padding-top:26px}.made img{width:62px;height:62px;border-radius:50%}.made b{display:block;font-size:18px;font-weight:600;line-height:1.3}.intro>.cp{font-size:13px;margin:12px 0 0}
+.step{display:flex;gap:14px;padding:15px 0}.num{font-size:26px;font-weight:600;color:var(--ac);width:24px;flex:none;line-height:1.2}
+.hdr+.intro{min-height:0}
+/* شريط التنقل */
+nav{flex:none;display:flex;background:var(--nav);padding:9px 10px calc(7px + env(safe-area-inset-bottom));box-shadow:0 -1px 0 var(--ln)}
+nav button{flex:1;min-height:50px;font-size:12.5px;color:var(--mu)}nav svg{width:25px;height:25px;margin:0 auto 2px}nav button:last-child svg{stroke-width:3.6}nav [aria-current]{color:var(--ac);font-weight:600}
+@media (max-height:780px){.k{gap:7px;padding-top:9px}.k button{height:46px}.sv{margin-top:9px}.sv .btn{min-height:50px}.money{padding:5px 16px 3px}.money .big{font-size:36px}.tile{min-height:78px;padding:8px 4px 7px}.tile .av{width:36px;height:36px}}
+@media (max-height:640px){.k{gap:5px}.k button{height:38px;font-size:22px}.sv .btn{min-height:44px}.rec .hdr{margin-bottom:2px}.money .big{font-size:30px}.mb{min-height:36px}.tile{min-height:0;gap:3px;font-size:13px}.tile .av{width:28px;height:28px;font-size:14px;border-radius:10px}}
+@media (max-width:360px){#view{padding-inline:14px}.strip{margin-inline:-14px}.wn{font-size:29px}.big{font-size:29px}}
 </style>
 </head>
 <body>
@@ -148,7 +133,7 @@ nav button{min-height:54px;font-size:13px;font-weight:600;border-radius:18px;col
 <script>
 'use strict';
 /* قاصة: المنطق الأساسي (حسابات، تشفير، ملفات). لا يلمس الشاشة. */
-const APP_VERSION = 'v12';
+const APP_VERSION = 'v13';
 const KDF_ITERATIONS = 600000; // توصية OWASP لـ PBKDF2-HMAC-SHA256
 const MAX_AMOUNT = 999999999999;
 const MONTHS = ['كانون الثاني', 'شباط', 'آذار', 'نيسان', 'أيار', 'حزيران', 'تموز', 'آب', 'أيلول', 'تشرين الأول', 'تشرين الثاني', 'كانون الأول'];
@@ -588,13 +573,16 @@ function exportSheets(tx, nodes, prefix, box, peer = () => '') {
 /* 🔹 نهاية المقطع: exportSheets */
 /* قاصة: الواجهة والتخزين المحلي. كل نص يكتبه المستخدم يُعرض بـ textContent فقط. */
 const ICONS = {
-  rec: 'M12 7.5v9M7.5 12h9M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z', log: 'M5 4h14v16H5zM8 9h8M8 13h8M8 17h5', box: 'M4 8l2-4h12l2 4v12H4zM4 8h16M10 12h4',
-  month: 'M4 6h16v14H4zM4 10h16M8 4v4M16 4v4', year: 'M4 20h16M7 20v-6M12 20V6M17 20v-10', reload: 'M20 11a8 8 0 1 0-2.3 6.3M20 4v7h-7', menu: 'M4 7h16M4 12h16M4 17h16'
+  home: 'M4 11l8-7 8 7v9h-5v-6H9v6H4z', log: 'M5 6h14M5 12h14M5 18h9', rep: 'M5 20V11M12 20V4M19 20v-6', menu: 'M5 12h.01M12 12h.01M19 12h.01', reload: 'M20 11a8 8 0 1 0-2.3 6.3M20 4v7h-7',
+  back: 'M9 5l7 7-7 7', up: 'M12 20V5M6 11l6-6 6 6', down: 'M12 4v15M6 13l6 6 6-6', swap: 'M4 8h15l-4-4M20 16H5l4 4', swapv: 'M8 4v15l-4-4M16 20V5l4 4', pay: 'M5.5 6h13A2.5 2.5 0 0 1 21 8.500v8a2.500 2.500 0 0 1-2.500 2.500h-13A2.500 2.500 0 0 1 3 16.500v-8A2.500 2.500 0 0 1 5.500 6zM3 11h18',
+  cal: 'M6.500 5h11A2.500 2.500 0 0 1 20 7.500v10a2.500 2.500 0 0 1-2.500 2.500h-11A2.500 2.500 0 0 1 4 17.500v-10A2.500 2.500 0 0 1 6.500 5zM4 10h16M9 3v4M15 3v4', note: 'M5 19l1-4L16 5l3 3L9 18z', find: 'M17.500 11a6.500 6.500 0 1 1-13 0 6.500 6.500 0 0 1 13 0zM16 16l4 4', del: 'M9 6h10a1.500 1.500 0 0 1 1.500 1.500v9A1.500 1.500 0 0 1 19 18H9l-6-6zM11.500 9.500l5 5M16.500 9.500l-5 5',
+  grid: 'M4 6a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zM13 6a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2h-3a2 2 0 0 1-2-2zM4 15a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zM13 15a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2h-3a2 2 0 0 1-2-2z',
+  safe: 'M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z', file: 'M7 3h7l4 4v14H7zM14 3v5h4', moon: 'M19 14A8 8 0 0 1 10 5a8 8 0 1 0 9 9z', info: 'M20.500 12a8.500 8.500 0 1 1-17 0 8.500 8.500 0 0 1 17 0zM12 11v5M12 8v.1', lim: 'M4 17a8 8 0 0 1 16 0M12 17l4-5', bin: 'M5 7h14M10 4h4M7 7l1 13h8l1-13', num: 'M9 4L7 20M17 4l-2 16M4 9h16M4 15h16'
 };
-const TABS = [['rec', 'تسجيل'], ['log', 'السجل'], ['month', 'الشهر'], ['year', 'السنة'], ['menu', 'القائمة']];
-/* لون لكل صندوق: [على الكحلي، على الفاتح]. لا أحمر ولا أخضر لأنهما للمصروف والوارد */
-const COLORS = [['#ff9f1c', '#1d3a6b'], ['#5cc4ff', '#0b6496'], ['#c3a6ff', '#6a3fb5'], ['#ffd84d', '#7a5c00'], ['#ff9ad1', '#a32a6e'], ['#4fdbd0', '#0a6b66']];
-const DEFAULTS = { box: '', theme: 'dark', look: 3, lastRate: 0, lastBackup: 0, firstUse: 0, snooze: 0, welcomed: false };
+const TABS = [['home', 'الرئيسية'], ['log', 'السجل'], ['rep', 'التقارير'], ['menu', 'المزيد']];
+/* لون لكل صندوق: [النقطة على الكحلي، على الفاتح، بداية تدرج البطاقة، نهايته]. لا أحمر ولا أخضر لأنهما للمصروف والوارد */
+const COLORS = [['#6fb1f2', '#2f69b3', '#3c6fb8', '#274a85'], ['#c3a6ff', '#7450b8', '#7a5bb5', '#4c3880'], ['#5fd0c5', '#137a70', '#2b827b', '#1c5553'], ['#ffc766', '#8f5c00', '#a5742c', '#6b4817'], ['#ff9ec7', '#a8396f', '#a84f7d', '#6e3154'], ['#a9b7cf', '#4f617f', '#566a8c', '#36455f']];
+const DEFAULTS = { box: '', theme: 'dark', look: 3, lastRate: 0, lastBackup: 0, firstUse: 0, snooze: 0, welcomed: false, intro: false };
 /* 🔹 الوظيفة: حدود فترة (شهر أو سنة)، وحالة فلاتر السجل. الافتراضي هذا الشهر.
    🔹 الاستخدام: rangeOf('2027-01')، newLog()، newLog({ node })
    🔹 الجزء الذي يستخدمه: السجل. */
@@ -603,9 +591,9 @@ function rangeOf(prefix) {
   if (prefix.length === 4) return { from: prefix + '-01-01', to: prefix + '-12-31' };
   return { from: prefix + '-01', to: dayStr(new Date(+prefix.slice(0, 4), +prefix.slice(5), 0)) };
 }
-function newLog(o) { return { q: '', kind: 'exp', node: '', ...rangeOf(dayStr().slice(0, 7)), max: 60, open: new Set(), ...o }; }
+function newLog(o) { return { q: '', kind: '', node: '', ...rangeOf(dayStr().slice(0, 7)), max: 60, open: new Set(), ...o }; }
 /* 🔹 نهاية المقطع: rangeOf / newLog */
-const S = { all: { boxes: new Map(), nodes: new Map(), tx: new Map() }, zero: false, root: '', tab: 'rec', nodes: [], tx: [], set: { ...DEFAULTS }, ym: dayStr().slice(0, 7), year: dayStr().slice(0, 4), monthMode: 'sum', yearMode: 'months', open: new Set(), log: newLog(), treeKind: 'exp', db: null, memory: false, waiting: null };
+const S = { all: { boxes: new Map(), nodes: new Map(), tx: new Map() }, zero: false, root: '', tab: 'home', from: 'menu', ret: 'home', nodes: [], tx: [], set: { ...DEFAULTS }, ym: dayStr().slice(0, 7), year: dayStr().slice(0, 4), monthMode: 'sum', yearMode: 'months', open: new Set(), log: newLog(), treeKind: 'exp', db: null, memory: false, waiting: null };
 let R = null;
 
 /* 🔹 الوظيفة: إنشاء عنصر في الصفحة بأمان، دون innerHTML.
@@ -815,41 +803,122 @@ const field = (label, input) => h('label', { class: 'lb' }, h('span', null, labe
    🔹 الجزء الذي يستخدمه: كل التطبيق. */
 function render() {
   document.documentElement.dataset.theme = S.set.theme === 'auto' ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : S.set.theme;
-  document.documentElement.style.setProperty('--ac', COLORS[box().color][document.documentElement.dataset.theme === 'dark' ? 0 : 1]);
   document.querySelector('meta[name=theme-color]').content = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();
   const app = document.getElementById('app'), old = document.getElementById('view');
   const same = old && old.dataset.tab === S.tab, top = same ? old.scrollTop : 0, up = same ? old.querySelector('.up')?.scrollTop || 0 : 0;
-  if (!S.set.welcomed) { app.replaceChildren(h('main', { id: 'view' }, viewWelcome())); return; }
-  const view = h('main', { id: 'view', class: S.tab === 'rec' ? 'rec' : '', 'data-tab': S.tab }, S.tab !== 'rec' && topBar(S.tab === 'log' && btn('تصدير', () => exportSheet((S.log.from || S.ym).slice(0, 7)), 'sm')), { rec: viewRec, log: viewLog, month: viewMonth, year: viewYear, menu: viewMenu, tree: viewTree, plans: viewPlans }[S.tab]());
   document.body.classList.remove('typing');
-  const cur = S.tab === 'tree' || S.tab === 'plans' ? 'menu' : S.tab;
-  app.replaceChildren(view, h('nav', null, TABS.map(([k, t]) => h('button', { 'aria-current': k === cur ? 'page' : null, onclick: () => { if (k === 'log') S.log = newLog(); if (R?.edit) R = null; go(k); } }, icon(k), t))));
-  if (S.tab === 'rec' && R) { paintAmount(); drawTree(); }
+  if (!S.set.intro) { app.replaceChildren(h('main', { id: 'view', class: 'full' }, viewIntro('دخول', async () => { if (await saveSet({ intro: true })) render(); }))); return; }
+  if (!S.set.welcomed) { app.replaceChildren(h('main', { id: 'view', class: 'full' }, viewWelcome())); return; }
+  const cur = S.tab === 'month' || S.tab === 'year' ? 'rep' : S.tab, nav = TABS.some(([k]) => k === cur);
+  const view = h('main', { id: 'view', class: S.tab === 'rec' ? 'rec' : nav ? '' : 'full', 'data-tab': S.tab }, { home: viewHome, rec: viewRec, log: viewLog, month: viewMonth, year: viewYear, budget: viewBudget, menu: viewMenu, tree: viewTree, plans: viewPlans, about: () => [pageHead('عن التطبيق', closeSub), viewIntro(), h('p', { class: 'mu c' }, 'الإصدار ', h('span', { class: 'n' }, APP_VERSION))] }[S.tab]());
+  app.replaceChildren(...[view, nav && h('nav', null, TABS.map(([k, t]) => h('button', { 'aria-current': k === cur ? 'page' : null, onclick: () => { if (k === 'log') S.log = newLog(); R = null; go(k === 'rep' ? 'month' : k); } }, icon(k), t)))].filter(Boolean));
+  if (S.tab === 'rec' && R) paintAmount();
+  if (S.tab === 'home') centerWallet();
   view.scrollTop = top;
   const u = view.querySelector('.up'); if (u) u.scrollTop = up;
 }
 function go(tab) { if (tab !== S.tab) { S.open.clear(); S.zero = false; } S.tab = tab; render(); }
+// صفحة فرعية بزر رجوع، تعود إلى التبويب الذي فُتحت منه
+function openSub(tab) { if (S.tab !== tab) S.from = ['home', 'menu', 'month', 'rec'].includes(S.tab) ? S.tab : 'menu'; go(tab); }
+function closeSub() { go(S.from); }
 /* 🔹 نهاية المقطع: render / go */
 
-/* 🔹 الوظيفة: الشريط العلوي: اسم الصندوق الحالي بلونه، والضغط يفتح قائمة الصناديق.
-   🔹 الاستخدام: topBar(عنصر اختياري على اليسار)
-   🔹 الجزء الذي يستخدمه: كل الشاشات. */
+/* 🔹 الوظيفة: نقطة بلون الصندوق.
+   🔹 الاستخدام: dot(b)
+   🔹 الجزء الذي يستخدمه: كل مكان يُذكر فيه الصندوق. */
 const dot = b => { const e = h('span', { class: 'dot' }); e.style.setProperty('background', COLORS[b.color][document.documentElement.dataset.theme === 'light' ? 1 : 0]); return e; };
-function topBar(extra) {
-  return h('div', { class: 'row top' }, h('button', { class: 'pill', 'aria-label': 'الصندوق: ' + box().name, onclick: boxesSheet }, dot(box()), h('span', { class: 't' }, box().name), isUsd() && h('b', null, '$'), '▾'), extra);
+/* 🔹 نهاية المقطع: dot */
+
+/* 🔹 الوظيفة: عناصر التصميم المشتركة: مربع الحرف الأول من الجذر، ورأس الصفحة، وصف العملية، والأعمدة البيانية.
+   🔹 الاستخدام: avatar(node)، pageHead('العنوان', back, extra)، tabHead('السجل')، opRow(t)، bars([{ t, v }])
+   🔹 الجزء الذي يستخدمه: كل الشاشات. */
+const rootOf = n => n.parent ? nodeOf(n.parent) || n : n;
+const avatar = n => { const r = rootOf(n); return h('span', { class: 'av a' + (r.kind === 'inc' ? 'i' : Math.abs(r.order) % 7), 'aria-hidden': 'true' }, Array.from(r.name.replace(/^ال(?=..)/, ''))[0]); };
+const pageHead = (title, back, extra) => h('div', { class: 'row hdr' }, h('button', { class: 'ib', 'aria-label': 'رجوع', onclick: back }, icon('back')), h('h1', null, title), extra || h('span', { class: 'ib' }));
+const tabHead = title => h('div', { class: 'row hdr' }, h('h1', null, title), h('button', { class: 'pill', 'aria-label': 'الصندوق: ' + box().name, onclick: boxesSheet }, dot(box()), h('span', { class: 't' }, box().name), isUsd() && h('b', null, '$'), '▾'));
+function opRow(t, when) {
+  const n = nodeOf(t.node), sub = [when && (t.date === dayStr() ? 'اليوم' : dayName(t.date)), n.parent && nodeOf(n.parent).name, planText(t), peerText(t), t.usd && unparseAmount(t.usd, 2) + ' دولار', t.note].filter(Boolean).join('، ');
+  return h('button', { class: 'it op', onclick: () => txSheet(t) }, avatar(n), h('span', { class: 'grow' }, h('div', { class: 't' }, n.name), sub && h('div', { class: 'mu' }, sub)), signed(t));
 }
-/* 🔹 نهاية المقطع: topBar */
+function bars(list, note) {
+  const max = Math.max(...list.map(x => x.v));
+  if (!(max > 0)) return null;
+  return [h('div', { class: 'cols', role: 'img', 'aria-label': note }, list.map(x => { const b = h('i', { class: x.v === max ? 'on' : '' }); b.style.setProperty('height', Math.max(3, x.v / max * 100) + '%'); return h('span', null, h('span', { class: 'cb' }, b), h('small', null, x.t)); })), h('div', { class: 'mu c' }, note)];
+}
+/* 🔹 نهاية المقطع: عناصر التصميم المشتركة */
+
+/* 🔹 الوظيفة: الصفحة الرئيسية: بطاقة لكل صندوق تُسحب للتبديل، ثم الأزرار السريعة، ثم آخر العمليات.
+   🔹 الاستخدام: go('home')
+   🔹 الجزء الذي يستخدمه: أول شاشة عند فتح التطبيق. */
+function wallet(b) {
+  const tx = [...S.all.tx.values()].filter(t => t.box === b.id), ym = dayStr().slice(0, 7), t = totals(tx, [...S.all.nodes.values()].filter(n => n.box === b.id), ym), c = COLORS[b.color];
+  const m = v => h('bdi', { class: 'n' }, moneyIn(b, v, v < 0)), e = h('button', { class: 'w', 'data-id': b.id, 'aria-label': 'صندوق ' + b.name, onclick: () => { if (b.id === box().id) boxesSheet(); else e.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' }); } },
+    h('div', { class: 'row' }, h('b', { class: 't' }, b.name), h('span', { class: 'wm' }, monthName(ym))),
+    h('div', null, h('div', { class: 'wm' }, 'الصافي'), h('div', { class: 'wn' }, m(t.net))),
+    h('div', { class: 'row wm' }, h('span', null, 'وارد ', m(t.inc)), h('span', null, 'مصروف ', m(t.exp))),
+    b.carry && h('div', { class: 'row wm wc' }, h('span', null, 'التراكمي'), m(runningBalance(tx, b.opening, ym + '-31'))));
+  e.style.setProperty('--w1', c[2]); e.style.setProperty('--w2', c[3]);
+  return e;
+}
+function homeLow() {
+  const act = (k, t, cls, f) => h('button', { class: 'act', onclick: f }, h('span', { class: 'ai ' + cls }, icon(k)), t), many = boxes().length > 1;
+  const rec = kind => () => { S.ret = 'home'; R = blank(kind); go('rec'); }, last = [...S.tx].sort((a, b) => a.date === b.date ? b.ts - a.ts : a.date < b.date ? 1 : -1).slice(0, 5);
+  return [many && h('div', { class: 'dots', 'aria-hidden': 'true' }, boxes().map(b => h('i', { class: b.id === box().id ? 'on' : '' }))), banner(),
+    h('div', { class: 'acts' }, act('up', 'مصروف', 'out', rec('exp')), act('down', 'وارد', 'in', rec('inc')), act('swap', 'مناقلة', 'ac', () => { if (!many) return toast('المناقلة تحتاج إلى صندوقين. أضف صندوقاً من «المزيد»'); S.ret = 'home'; R = blank('exp'); S.tab = 'rec'; startMove(); }), act('pay', 'الأقساط', 'warn', () => { S.plan = ''; openSub('plans'); })),
+    !S.nodes.length ? h('div', { class: 'card gap' }, h('h2', null, 'ابدأ بالتبويبات'), h('p', { class: 'mu gaps' }, 'أنشئ بنود مصروفاتك ومصادر وارداتك، ثم سجّل أول عملية.'), h('div', { class: 'gap' }, btn('إنشاء التبويبات', () => openSub('tree'), 'pri wide')))
+      : [h('div', { class: 'row ttl' }, h('h2', null, 'آخر العمليات'), last.length > 0 && h('button', { class: 'lnk', onclick: () => { S.log = newLog(); go('log'); } }, 'الكل')), h('div', { class: 'card list' }, last.length ? last.map((t, i) => [i ? line() : null, opRow(t, true)]) : h('p', { class: 'mu c none' }, 'لا عمليات بعد'))]];
+}
+function viewHome() {
+  const near = s => { const r = s.getBoundingClientRect(), mid = (r.left + r.right) / 2; return [...s.children].sort((a, b) => { const d = e => { const q = e.getBoundingClientRect(); return Math.abs((q.left + q.right) / 2 - mid); }; return d(a) - d(b); })[0]; };
+  let timer;
+  // بعد أن تستقر البطاقة يتبدل الصندوق، ولا يُعاد رسم البطاقات نفسها حتى لا تقفز تحت الإصبع
+  const settle = async () => {
+    if (!strip.isConnected) return;
+    const id = near(strip)?.dataset.id;
+    if (!id || id === box().id || !await saveSet({ box: id })) return;
+    R = null; S.root = ''; S.log = newLog(); S.open.clear(); S.treeKind = 'exp';
+    if (strip.isConnected) document.getElementById('low').replaceChildren(h('div', null, homeLow()));
+  };
+  const strip = h('div', { class: 'strip' + (boxes().length > 1 ? '' : ' one'), onscroll: () => { clearTimeout(timer); timer = setTimeout(settle, 120); } }, boxes().map(wallet));
+  return [strip, h('div', { id: 'low' }, h('div', null, homeLow()))];
+}
+function centerWallet() {
+  const s = document.querySelector('.strip'), e = s && [...s.children].find(x => x.dataset.id === box().id);
+  if (!e) return;
+  const a = s.getBoundingClientRect(), b = e.getBoundingClientRect(); s.scrollLeft += (b.left + b.right - a.left - a.right) / 2;
+}
+/* 🔹 نهاية المقطع: الصفحة الرئيسية */
+
+/* 🔹 الوظيفة: الواجهة الافتتاحية: شعار التطبيق، وتعريف بأقسامه، ثم المصمم والحقوق. تظهر مرة واحدة، ثم من «عن التطبيق».
+   🔹 الاستخدام: viewIntro('دخول', f)
+   🔹 الجزء الذي يستخدمه: أول فتح، و«المزيد». */
+function dial() {
+  const ns = 'http://www.w3.org/2000/svg', s = document.createElementNS(ns, 'svg'), add = (tag, o) => { const e = document.createElementNS(ns, tag); for (const k in o) e.setAttribute(k, o[k]); s.append(e); };
+  s.setAttribute('viewBox', '0 0 512 512'); s.setAttribute('class', 'dial'); s.setAttribute('aria-hidden', 'true');
+  for (let a = 0; a < 360; a += 10) { const c = Math.cos(a * Math.PI / 180), n = Math.sin(a * Math.PI / 180), r = a % 30 ? 208 : 196; add('path', { d: `M${256 + c * r} ${256 + n * r}L${256 + c * 228} ${256 + n * 228}`, 'stroke-width': a === 270 ? 12 : a % 30 ? 3.4 : 7, class: a === 270 ? 'hot' : '' }); }
+  add('circle', { cx: 256, cy: 256, r: 150, 'stroke-width': 8 }); add('path', { d: 'M256 146v74M256 292v74M146 256h74M292 256h74', 'stroke-width': 9 }); add('circle', { cx: 256, cy: 256, r: 36, 'stroke-width': 10, class: 'hot' });
+  return s;
+}
+function viewIntro(label, f) {
+  const part = (k, t, x) => [h('div', { class: 'ft' }, h('span', { class: 'fi' }, icon(k)), h('div', null, h('b', null, t), h('div', { class: 'mu' }, x))), line()];
+  return h('div', { class: 'intro' }, dial(), h('div', { class: 'nm1' }, 'قاصة'), h('p', { class: 'mu' }, 'دفتر حساباتك الشخصي'), line(),
+    part('swapv', 'الواردات والمصروفات', 'كل مبلغ في بنده، بملخص للشهر والسنة'), part('grid', 'صناديق منفصلة', 'لكل صندوق بنوده وعملته، ومناقلة بينها'), part('pay', 'الأقساط', 'ما عليك وما لك: المسدد والباقي'), part('safe', 'خصوصية كاملة', 'بياناتك على هاتفك فقط، ويعمل دون إنترنت'),
+    f && h('div', { class: 'gap' }, btn(label, f, 'pri wide')),
+    h('div', { class: 'made', dir: 'ltr' }, h('img', { src: 'logo.svg', alt: '' }), h('div', null, h('span', { class: 'mu' }, 'Designed & Developed by'), h('b', null, 'Eng. Harith Albayati'))), h('div', { class: 'cp mu', dir: 'ltr' }, '© 2026 Harith Albayati. All rights reserved.'));
+}
+/* 🔹 نهاية المقطع: الواجهة الافتتاحية */
 
 /* 🔹 الوظيفة: قائمة الصناديق المنسدلة تحت اسم الصندوق: تبديل، وتعديل، وصندوق جديد. الضغط خارجها يغلقها.
    🔹 الاستخدام: boxesSheet()
    🔹 الجزء الذي يستخدمه: الشريط العلوي والقائمة. */
 function boxesSheet() {
   const cur = box().id, pill = document.querySelector('.pill');
-  if (S.tab !== 'rec') document.getElementById('view').scrollTop = 0;
+  if (pill) document.getElementById('view').scrollTop = 0;
   const close = sheet('الصناديق', boxes().map(b => [h('div', { class: 'row boxrow' + (b.id === cur ? ' cur' : '') }, h('button', { class: 'it grow', 'aria-pressed': String(b.id === cur), onclick: () => { close(); if (b.id !== cur) useBox(b.id); } }, dot(b), h('span', { class: 't grow' }, b.name, b.cur === 'USD' && h('span', { class: 'mu' }, '  $')), b.id === cur && h('span', { class: 'tick' }, '✓')), h('button', { class: 'lnk', 'aria-label': 'تعديل ' + b.name, onclick: () => boxSheet(b) }, 'تعديل')), line()]),
     h('button', { class: 'it new', onclick: () => boxSheet(null) }, '+ صندوق جديد'));
+  if (!pill) return middle();
   const dim = document.getElementById('dim'); dim.className = 'drop';
-  dim.style.setProperty('padding-top', Math.max(8, (pill ? pill.getBoundingClientRect().bottom : 60) + 6) + 'px');
+  dim.style.setProperty('padding-top', Math.max(8, pill.getBoundingClientRect().bottom + 6) + 'px');
 }
 /* 🔹 نهاية المقطع: boxesSheet */
 
@@ -919,7 +988,7 @@ function viewWelcome() {
   const step = (i, t, x) => h('div', { class: 'step' }, h('div', { class: 'num' }, i), h('div', null, h('h2', null, t), h('div', { class: 'mu' }, x)));
   const start = async () => { if (await saveSet({ welcomed: true, firstUse: Date.now() })) { navigator.storage?.persist?.().catch(() => { }); render(); } };
   const on = installed();
-  return h('div', null, h('div', { class: 'big gap' }, 'قاصة'), h('p', { class: 'mu gaps' }, 'وارداتك ومصروفاتك، على هاتفك فقط.'), h('div', { class: 'gap' }), line(),
+  return h('div', null, h('h1', { class: 'gap' }, 'قبل أن تبدأ'), h('div', { class: 'gap' }), line(),
     step('1', on ? 'التطبيق مثبّت' : 'ثبّت التطبيق أولاً', on ? 'افتحه دائماً من هذه الأيقونة.' : 'من Safari اضغط «مشاركة»، ثم «إضافة إلى الشاشة الرئيسية»، وافتحه من الأيقونة. ما تسجله هنا في المتصفح لا ينتقل إلى التطبيق المثبّت.'), line(),
     step('2', 'بياناتك هنا فقط', 'لا حساب ولا خادم. لا يصل إلى المصمم أي شيء مما تكتبه.'), line(),
     step('3', 'احفظ نسخة احتياطية', 'حذف التطبيق أو بياناته يمسح كل شيء. النسخة المشفرة في «الملفات» هي طريق استعادتها.'), line(),
@@ -995,82 +1064,38 @@ function paintGo(v) {
 const peerMoney = v => { const a = peerAmount(v, rUsd(), !rUsd(), R.rate); return rUsd() ? fmt(a) + ' دينار' : fmtUsd(a); };
 /* 🔹 نهاية المقطع: paintAmount */
 
-/* 🔹 الوظيفة: مربع المبلغ واختيار دينار أو دولار.
+/* 🔹 الوظيفة: بطاقة المبلغ: العملة، ثم المبلغ، ثم التاريخ والملاحظة في سطر واحد.
    🔹 الاستخدام: amountCard()
    🔹 الجزء الذي يستخدمه: شاشة التسجيل، وشاشة المناقلة. */
-const amountCard = () => h('div', { class: 'money ' + R.kind }, h('button', { id: 'amt', class: 'amt', 'aria-label': 'المبلغ', onclick: () => { R.sel = true; paintAmount(); } }),
-  h('div', { class: 'row' }, h('div', { id: 'sub', class: 'mu' }), !rUsd() && h('div', { class: 'sg cur' }, h('button', { 'aria-pressed': String(!R.usd), onclick: () => { if (R.usd) { R.usd = false; R.str = ''; render(); } } }, 'دينار'), h('button', { 'aria-pressed': String(R.usd), onclick: currencySheet }, 'دولار'))));
+const amountCard = () => h('div', { class: 'card money' }, h('div', { class: 'row' }, h('div', { id: 'sub', class: 'mu' }), !rUsd() && h('div', { class: 'sg cur' }, h('button', { 'aria-pressed': String(!R.usd), onclick: () => { if (R.usd) { R.usd = false; R.str = ''; render(); } } }, 'دينار'), h('button', { 'aria-pressed': String(R.usd), onclick: currencySheet }, 'دولار'))),
+  h('button', { id: 'amt', class: 'amt', 'aria-label': 'المبلغ', onclick: () => { R.sel = true; paintAmount(); } }),
+  h('div', { class: 'row mrow' }, dateBtn(), h('button', { class: 'mb nb' + (R.note ? ' on' : ''), 'aria-label': 'الملاحظة', onclick: openNote }, icon('note'), h('span', null, R.note || 'إضافة ملاحظة'))));
 /* 🔹 نهاية المقطع: amountCard */
 
-/* 🔹 الوظيفة: سطر اليوم والتاريخ: تاريخ اليوم تلقائياً، وسهمان لليوم السابق والتالي، والضغط يفتح التقويم.
-   🔹 الاستخدام: dateRow()
-   🔹 الجزء الذي يستخدمه: viewRec. */
-function dateRow() {
-  const today = R.date === dayStr();
-  const set = d => { if (validDay(d)) { R.date = d; render(); } };
-  const move = by => () => set(dayStr(new Date(+R.date.slice(0, 4), +R.date.slice(5, 7) - 1, +R.date.slice(8) + by)));
-  const input = h('input', { type: 'date', value: R.date, 'aria-label': 'التاريخ', onclick: e => { try { e.target.showPicker(); } catch { /* يفتحه النظام */ } }, onchange: e => set(e.target.value) });
-  const arrow = (t, label, by) => h('button', { class: 'chip arr', 'aria-label': label, onclick: move(by) }, h('span', { dir: 'ltr' }, t));
-  return h('div', { class: 'row gaps dates' }, arrow('›', 'اليوم السابق', -1), h('div', { class: 'chip date grow' + (today ? '' : ' past') }, dayName(R.date) + ' ' + R.date.slice(0, 4), input), arrow('‹', 'اليوم التالي', 1), !today && h('button', { class: 'chip', onclick: () => set(dayStr()) }, 'اليوم'));
+/* 🔹 الوظيفة: زر التاريخ: اليوم تلقائياً، والضغط يفتح تقويم الهاتف. التاريخ غير اليوم يظهر بلون التنبيه.
+   🔹 الاستخدام: dateBtn()
+   🔹 الجزء الذي يستخدمه: amountCard. */
+function dateBtn() {
+  const today = R.date === dayStr(), y = R.date.slice(0, 4);
+  const input = h('input', { type: 'date', value: R.date, 'aria-label': 'التاريخ', onclick: e => { try { e.target.showPicker(); } catch { /* يفتحه النظام */ } }, onchange: e => { if (validDay(e.target.value)) { R.date = e.target.value; render(); } } });
+  return h('div', { class: 'mb date' + (today ? '' : ' past') }, icon('cal'), h('span', null, (today ? 'اليوم، ' : '') + dayName(R.date) + (y === dayStr().slice(0, 4) ? '' : ' ' + y)), input);
 }
-/* 🔹 نهاية المقطع: dateRow */
+/* 🔹 نهاية المقطع: dateBtn */
 
-/* 🔹 الوظيفة: رسم خطوط محفورة خفيفة من الجذر المختار إلى فروعه.
-   🔹 الاستخدام: drawTree() بعد رسم شاشة التسجيل أو تغيير حجمها
-   🔹 الجزء الذي يستخدمه: render. */
-function drawTree() {
-  const tree = document.querySelector('.tree'), root = tree?.querySelector('.roots [aria-pressed=true]'), kids = [...(tree?.querySelectorAll('.kids .chip') || [])];
-  tree?.querySelector('svg')?.remove();
-  if (!root || !kids.length) return;
-  const o = tree.getBoundingClientRect(), R4 = e => { const r = e.getBoundingClientRect(); return { l: r.left - o.left, r: r.right - o.left, t: r.top - o.top, b: r.bottom - o.top, x: (r.left + r.right) / 2 - o.left, y: (r.top + r.bottom) / 2 - o.top }; };
-  // خط بزوايا مستديرة يمر بالنقاط المعطاة
-  const path = pts => {
-    pts = pts.filter((p, i) => !i || Math.abs(p[0] - pts[i - 1][0]) + Math.abs(p[1] - pts[i - 1][1]) > .5);
-    let d = 'M' + pts[0];
-    for (let i = 1; i < pts.length; i++) {
-      const [a, b, c] = [pts[i - 1], pts[i], pts[i + 1]];
-      if (!c) { d += 'L' + b; continue; }
-      const la = Math.hypot(b[0] - a[0], b[1] - a[1]), lc = Math.hypot(c[0] - b[0], c[1] - b[1]), r = Math.min(7, la / 2, lc / 2);
-      d += 'L' + [b[0] + (a[0] - b[0]) / la * r, b[1] + (a[1] - b[1]) / la * r] + 'Q' + b + ' ' + [b[0] + (c[0] - b[0]) / lc * r, b[1] + (c[1] - b[1]) / lc * r];
-    }
-    return d;
-  };
-  const s = R4(root), svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), lines = [];
-  const all = [...tree.querySelectorAll('.chip')].map(R4), tops = [...new Set(all.map(k => Math.round(k.t)))].sort((a, b) => a - b);
-  for (const e of kids) {
-    const k = R4(e);
-    const pts = [[s.x, s.b]]; let x = s.x;
-    // ينزل المسار صفاً صفاً، ويمر من الفراغ بين زرين إن وُجد صف في الطريق
-    for (const t of tops.filter(t => t > s.t + 2 && t <= Math.round(k.t))) {
-      const above = Math.max(...all.filter(a => a.t < t - 2).map(a => a.b)), bus = (above + t) / 2, last = t === Math.round(k.t);
-      pts.push([x, bus]);
-      if (last) { pts.push([k.x, bus], [k.x, k.t]); break; }
-      const row = all.filter(a => Math.abs(a.t - t) < 2).sort((a, b) => a.l - b.l), gaps = row.slice(1).map((a, i) => (row[i].r + a.l) / 2).concat(row[0].l > 12 ? [row[0].l - 5] : []);
-      x = gaps.sort((a, b) => Math.abs(a - x) - Math.abs(b - x))[0] ?? x;
-      pts.push([x, bus]);
-    }
-    lines.push(path(pts));
-  }
-  // خطان: حافة مضيئة خافتة تحت خط داكن، فيبدو محفوراً
-  for (const cls of ['hi', 'lo']) { const p = document.createElementNS(svg.namespaceURI, 'path'); p.setAttribute('d', lines.join('')); p.setAttribute('class', cls); svg.append(p); }
-  svg.setAttribute('aria-hidden', 'true'); tree.prepend(svg);
-}
-/* 🔹 نهاية المقطع: drawTree */
-
-/* 🔹 الوظيفة: حقل الملاحظة. أثناء الكتابة يختفي كل ما قد يقع تحت لوحة المفاتيح، ويبقى ملخص العملية والحقل.
-   🔹 الاستخدام: noteBox()، وkeyPad() للأرقام
+/* 🔹 الوظيفة: الملاحظة: تُفتح وحدها أعلى الشاشة مع ملخص العملية، ويختفي الباقي حتى لا يقع شيء تحت لوحة المفاتيح.
+   🔹 الاستخدام: noteBox()، وopenNote() من زر الملاحظة، وkeyPad() للأرقام
    🔹 الجزء الذي يستخدمه: شاشة التسجيل، وشاشة المناقلة. */
-function noteBox() {
-  const sum = h('div', { class: 'card row sumc' }), end = () => document.body.classList.remove('typing');
-  const on = () => {
-    const v = amountOf(R), n = S.all.nodes.get(R.move ? R.from.node : R.kid || R.root), to = R.move && S.all.boxes.get(R.to.box);
-    const p = n && n.parent && S.all.nodes.get(n.parent);
-    sum.replaceChildren(h('span', null, h('div', { class: 't' }, R.move ? 'مناقلة' + (to ? ' إلى ' + to.name : '') : n ? (p ? p.name + '، ' : '') + n.name : R.kind === 'exp' ? 'مصروف' : 'وارد'), h('div', { class: 'mu' }, dayName(R.date) + ' ' + R.date.slice(0, 4))), h('span', { class: 'n ' + (R.kind === 'exp' ? 'out' : 'in') }, moneyIn(rBox(), R.kind === 'exp' ? -v : v)));
-    document.body.classList.add('typing');
-  };
-  return [sum, h('textarea', { class: 'fld note1', rows: 2, enterkeyhint: 'done', onfocus: on, onblur: () => { end(); scrollTo(0, 0); }, onkeydown: e => { if (e.key === 'Enter') { e.preventDefault(); e.target.blur(); } }, placeholder: 'ملاحظة (اختيارية)', maxlength: 200, value: R.note, 'aria-label': 'ملاحظة', oninput: e => { R.note = e.target.value; } })];
+function openNote() {
+  const v = amountOf(R), n = S.all.nodes.get(R.move ? R.from.node : R.kid || R.root), to = R.move && S.all.boxes.get(R.to.box), p = n && n.parent && S.all.nodes.get(n.parent);
+  document.querySelector('.sumc').replaceChildren(h('span', null, h('div', { class: 't' }, R.move ? 'مناقلة' + (to ? ' إلى ' + to.name : '') : n ? (p ? p.name + '، ' : '') + n.name : R.kind === 'exp' ? 'مصروف' : 'وارد'), h('div', { class: 'mu' }, dayName(R.date) + ' ' + R.date.slice(0, 4))), h('span', { class: 'n ' + (R.kind === 'exp' ? 'out' : 'in') }, moneyIn(rBox(), R.kind === 'exp' ? -v : v)));
+  document.body.classList.add('typing');
+  document.querySelector('.note1').focus();
 }
-const keyPad = () => h('div', { class: 'k' }, ['1', '2', '3', '4', '5', '6', '7', '8', '9', '.', '0', 'del'].map(k => h('button', { 'aria-label': k === 'del' ? 'مسح' : k === '.' ? 'فاصلة' : k, onclick: () => press(k) }, k === 'del' ? '⌫' : k)));
+function noteBox() {
+  const end = () => { if (!document.body.classList.contains('typing')) return; document.body.classList.remove('typing'); scrollTo(0, 0); render(); };
+  return [h('div', { class: 'card row sumc' }), h('textarea', { class: 'fld note1', rows: 3, enterkeyhint: 'done', onblur: end, onkeydown: e => { if (e.key === 'Enter') { e.preventDefault(); e.target.blur(); } }, placeholder: 'اكتب ملاحظة', maxlength: 200, value: R.note, 'aria-label': 'نص الملاحظة', oninput: e => { R.note = e.target.value; } }), h('div', { class: 'done1' }, btn('تم', () => document.activeElement?.blur(), 'pri wide'))];
+}
+const keyPad = () => h('div', { class: 'k' }, ['1', '2', '3', '4', '5', '6', '7', '8', '9', '.', '0', 'del'].map(k => h('button', { 'aria-label': k === 'del' ? 'مسح' : k === '.' ? 'فاصلة' : k, onclick: () => press(k) }, k === 'del' ? icon('del') : k)));
 /* 🔹 نهاية المقطع: noteBox / keyPad */
 
 /* 🔹 الوظيفة: شاشة المناقلة: المبلغ، ثم من (صندوق وبند)، ثم إلى (صندوق وبند)، ثم نقل. لا تغيّر الصندوق المفتوح.
@@ -1100,7 +1125,7 @@ function pickItem(side) {
   const b = S.all.boxes.get(R[side].box), list = itemsOf(b.id, side === 'from' ? 'exp' : 'inc');
   const pick = n => () => { R[side].node = n.id; close(); render(); if (side === 'to' && crossed() && !R.usd) askRate(); };
   const row = (n, kid) => [h('button', { class: 'it' + (kid ? ' kid' : ''), onclick: pick(n) }, h('span', { class: 't grow' }, n.name), R[side].node === n.id && h('span', { class: 'tick' }, '✓')), line()];
-  const close = sheet('البند في ' + b.name, list.length ? list.map(({ node, kids }) => kids.length ? [h('div', { class: 'mu grp' }, node.name), kids.map(k => row(k, true))] : row(node)) : h('p', { class: 'mu' }, 'لا توجد بنود ' + (side === 'from' ? 'مصروفات' : 'واردات') + ' في هذا الصندوق. أضفها من القائمة ثم التبويبات.'), h('div', { class: 'gap' }, btn('إلغاء', () => close(), 'wide')));
+  const close = sheet('البند في ' + b.name, list.length ? list.map(({ node, kids }) => kids.length ? [h('div', { class: 'mu grp' }, node.name), kids.map(k => row(k, true))] : row(node)) : h('p', { class: 'mu' }, 'لا توجد بنود ' + (side === 'from' ? 'مصروفات' : 'واردات') + ' في هذا الصندوق. أضفها من «المزيد» ثم التبويبات.'), h('div', { class: 'gap' }, btn('إلغاء', () => close(), 'wide')));
   middle();
 }
 const askRate = () => rateSheet('سعر الصرف', v => { R.rate = v; });
@@ -1108,13 +1133,11 @@ function viewMove() {
   const part = (side, title) => {
     const b = S.all.boxes.get(R[side].box), n = S.all.nodes.get(R[side].node);
     const sel = (label, f, ...kids) => h('button', { class: 'selb', 'aria-label': label, onclick: f }, kids, h('span', { class: 'ar' }, '▾'));
-    return h('div', { class: 'card mvc' }, h('h2', null, title), h('div', { class: 'row' }, sel(title + ' صندوق', () => pickBox(side), b && dot(b), h('span', { class: 't' + (b ? '' : ' mu') }, b ? b.name + (b.cur === 'USD' ? ' $' : '') : 'الصندوق')), sel(title + ' بند', () => pickItem(side), h('span', { class: 't' + (n ? '' : ' mu') }, n ? n.name : 'البند'))));
+    return h('div', { class: 'card mvc' }, h('div', { class: 'mu' }, title), h('div', { class: 'row' }, sel(title + ' صندوق', () => pickBox(side), b && dot(b), h('span', { class: 't' + (b ? '' : ' mu') }, b ? b.name + (b.cur === 'USD' ? ' $' : '') : 'الصندوق')), sel(title + ' بند', () => pickItem(side), h('span', { class: 't' + (n ? '' : ' mu') }, n ? n.name : 'البند'))));
   };
   const swap = () => { if (!R.to.box) return; const was = rBox(); [R.from, R.to] = [{ box: R.to.box, node: '' }, { box: R.from.box, node: '' }]; R.usd = false; if (shiftOf(false) !== (was.cur === 'USD' ? 2 : was.thousands ? 3 : 0)) R.str = ''; render(); };
-  return [
-    h('div', { class: 'up' }, h('div', { class: 'row' }, h('h1', null, 'مناقلة'), btn('إلغاء', () => { R = null; render(); }, 'sm')), amountCard(), h('div', { class: 'gaps' }), dateRow(),
-      part('from', 'من'), h('button', { class: 'swp', 'aria-label': 'عكس الاتجاه', onclick: swap }, '↓'), part('to', 'إلى')),
-    noteBox(), keyPad(), h('div', { class: 'row gaps' }, h('button', { id: 'go', class: 'btn grow pri', onclick: saveMove }, 'نقل'))];
+  return [pageHead('مناقلة', leaveRec), amountCard(), h('div', { class: 'up' }, part('from', 'من'), h('button', { class: 'swp', 'aria-label': 'عكس الاتجاه', onclick: swap }, icon('down')), part('to', 'إلى')),
+    noteBox(), keyPad(), h('div', { class: 'row sv' }, h('button', { id: 'go', class: 'btn grow pri', onclick: saveMove }, 'نقل'))];
 }
 /* حفظ الطرفين معاً في معاملة واحدة */
 async function saveMove() {
@@ -1135,35 +1158,29 @@ async function saveMove() {
   const ok = await save([['tx', 'put', t], ['tx', 'put', p], ['meta', 'put', R.usd || cross ? { ...S.set, lastRate: R.rate } : S.set, 'settings']]);
   saving = false;
   if (!ok) return;
-  R = null; render();
+  R = null; go('home');
   flash('تم النقل', 'من ' + a.name + ' إلى ' + b.name, moneyIn(b, p.amount), 'in');
 }
 /* 🔹 نهاية المقطع: المناقلة */
 
-/* 🔹 الوظيفة: شاشة التسجيل والتعديل: المبلغ، ثم التاريخ، ثم الجذر والفرع، ثم الملاحظة، ثم حفظ.
-   🔹 الاستخدام: go('rec')
-   🔹 الجزء الذي يستخدمه: التبويب الأول، والضغط على عملية في السجل. */
+/* 🔹 الوظيفة: شاشة التسجيل والتعديل: الجذر، ثم الفرع، ثم المبلغ والتاريخ والملاحظة، ثم حفظ. تبقى مفتوحة لتسجيل التالية.
+   🔹 الاستخدام: R = blank('exp'); go('rec')
+   🔹 الجزء الذي يستخدمه: الأزرار السريعة، وتعديل عملية، ودفعة القسط. */
+function leaveRec() { const edit = !!R?.edit; R = null; go(edit ? 'log' : S.ret); }
 function viewRec() {
   if (!R) R = blank('exp');
   if (R.move) return viewMove();
-  const many = boxes().length > 1;
-  if (!S.nodes.length) return h('div', { class: 'up' }, topBar(), banner(), h('h1', null, 'ابدأ بالتبويبات'), h('p', { class: 'mu gaps' }, 'أنشئ جذور مصروفاتك وفروعها ومصادر وارداتك، ثم سجّل أول عملية.'), h('div', { class: 'gap' }, btn('إنشاء التبويبات', () => go('tree'), 'pri wide')));
-  const tree = treeOf(S.nodes, R.kind), show = n => !n.hidden || n.id === R.root || n.id === R.kid;
+  if (!S.nodes.length) return [pageHead('التسجيل', leaveRec), h('div', { class: 'card gap' }, h('h2', null, 'ابدأ بالتبويبات'), h('p', { class: 'mu gaps' }, 'أنشئ بنود مصروفاتك ومصادر وارداتك، ثم سجّل أول عملية.'), h('div', { class: 'gap' }, btn('إنشاء التبويبات', () => openSub('tree'), 'pri wide')))];
+  const tree = treeOf(S.nodes, R.kind), show = n => !n.hidden || n.id === R.root || n.id === R.kid, exp = R.kind === 'exp';
   const roots = tree.filter(t => show(t.node)), cur = tree.find(t => t.node.id === R.root), kids = cur ? cur.kids.filter(show) : [];
-  const chip = (n, on, f, cls = '') => h('button', { class: 'chip ' + cls, 'aria-pressed': String(on), onclick: f }, n.name);
-  const month = totals(S.tx, S.nodes, dayStr().slice(0, 7));
+  const flip = () => { if (R.edit && peerOf(R.edit)) return toast('عملية نقل، فلا يتغير نوعها'); R.kind = exp ? 'inc' : 'exp'; R.plan = undefined; R.root = R.kid = ''; render(); };
   return [
-    h('div', { class: 'up' }, R.edit ? h('div', { class: 'row' }, h('h1', null, 'تعديل العملية'), btn('إلغاء', () => { R = null; go('log'); }, 'sm')) : [topBar(h('span', { class: 'mu' }, 'صافي الشهر ', net(month.net))), banner()],
-      h('div', { class: 'gaps' }), seg([['exp', '− مصروف', 'exp'], ['inc', '+ وارد', 'inc']], R.kind, k => { if (R.edit && peerOf(R.edit)) return toast('عملية نقل، فلا يتغير نوعها'); if (k !== R.kind) { R.kind = k; R.plan = undefined; R.root = R.kid = ''; render(); } }),
-      amountCard(),
-      dateRow(),
-      h('div', { class: 'gaps' }, line()),
-      roots.length ? h('div', { class: 'tree' }, h('div', { class: 'chips roots' }, roots.map(({ node }) => chip(node, node.id === R.root, () => { R.root = node.id; R.kid = ''; R.plan = undefined; render(); document.querySelector('.up .sub:last-child')?.scrollIntoView({ block: 'nearest' }); }))),
-        kids.length ? h('div', { class: 'chips kids' }, kids.map(n => chip(n, n.id === R.kid, () => { R.kid = n.id; R.plan = undefined; render(); }, 'sub'))) : null, planRow())
-        : h('div', { class: 'gap' }, btn(R.kind === 'inc' ? 'إضافة مصدر وارد' : 'إضافة جذر', () => { S.treeKind = R.kind; go('tree'); }, 'wide'))),
-    noteBox(), keyPad(),
-    h('div', { class: 'row gaps' }, R.edit && btn('حذف', () => removeTx(R.edit), 'del'), !R.edit && many && btn('مناقلة', startMove, 'mv'),
-      btn(R.edit ? 'حفظ التعديل' : (R.kind === 'exp' ? 'حفظ المصروف' : 'حفظ الوارد') + (many ? ' في ' + box().name : ''), saveRec, 'grow ' + R.kind))
+    h('div', { class: 'row hdr' }, h('button', { class: 'ib', 'aria-label': 'رجوع', onclick: leaveRec }, icon('back')), h('button', { class: 'kind ' + (exp ? 'out' : 'in'), 'aria-label': 'تغيير النوع إلى ' + (exp ? 'وارد' : 'مصروف'), onclick: flip }, (R.edit ? 'تعديل ' : '') + (exp ? 'مصروف' : 'وارد'), h('small', null, '⇄')), h('span', { class: 'mu bn' }, dot(box()), box().name)),
+    h('div', { class: 'up' }, roots.length ? [h('div', { class: 'tiles' }, roots.map(({ node }) => h('button', { class: 'tile', 'aria-pressed': String(node.id === R.root), onclick: () => { R.root = node.id; R.kid = ''; R.plan = undefined; render(); document.querySelector('.kids')?.scrollIntoView({ block: 'nearest' }); } }, avatar(node), h('span', null, node.name)))),
+      kids.length ? h('div', { class: 'card kids' }, kids.map(n => h('button', { class: 'chip', 'aria-pressed': String(n.id === R.kid), onclick: () => { R.kid = n.id; R.plan = undefined; render(); document.querySelector('.owe')?.scrollIntoView({ block: 'nearest' }); } }, n.name))) : null, planRow()]
+      : h('div', { class: 'gap' }, btn(exp ? 'إضافة جذر' : 'إضافة مصدر وارد', () => { S.treeKind = R.kind; openSub('tree'); }, 'wide'))),
+    amountCard(), noteBox(), keyPad(),
+    h('div', { class: 'row sv' }, R.edit && h('button', { class: 'btn del', 'aria-label': 'حذف', onclick: () => removeTx(R.edit) }, icon('bin')), btn(R.edit ? 'حفظ التعديل' : exp ? 'حفظ المصروف' : 'حفظ الوارد', saveRec, 'grow pri'))
   ];
 }
 /* 🔹 نهاية المقطع: viewRec */
@@ -1284,12 +1301,11 @@ function openLog(node, prefix) { S.log = newLog({ node, kind: nodeOf(node).kind,
 function viewLog() {
   const f = S.log, list = h('div'), def = newLog();
   const paint = () => list.replaceChildren(...logList());
-  const pick = (label, value, on, open) => h('button', { class: 'pick' + (on ? ' on' : ''), onclick: open }, h('span', { class: 'mu' }, label), h('span', { class: 't' }, value + '  ▾'));
   const ranged = f.from !== def.from || f.to !== def.to;
   paint();
-  return [seg([['exp', 'المصروفات', 'exp'], ['inc', 'الواردات', 'inc'], ['', 'الكل']], f.kind, k => { f.kind = k; if (f.node && k && nodeOf(f.node).kind !== k) f.node = ''; f.max = 60; render(); }),
-    h('div', { class: 'row gaps' }, pick('الفترة', rangeName(f), ranged, periodSheet), pick('البند', f.node ? fullName(nodeOf(f.node)) : 'الكل', !!f.node, itemSheet)),
-    h('div', { class: 'row gaps' }, h('input', { class: 'fld grow', type: 'search', placeholder: 'بحث في الاسم أو الملاحظة أو المبلغ', value: f.q, 'aria-label': 'بحث', oninput: e => { f.q = e.target.value; f.max = 60; paint(); } }), (f.node || f.q || ranged) && h('button', { class: 'chip', onclick: () => { S.log = newLog({ kind: f.kind }); render(); } }, 'مسح الفلاتر')), list];
+  return [tabHead('السجل'), h('div', { class: 'row' }, h('div', { class: 'find grow' }, icon('find'), h('input', { class: 'fld', type: 'search', placeholder: 'بحث', value: f.q, 'aria-label': 'بحث', oninput: e => { f.q = e.target.value; f.max = 60; paint(); } })), h('button', { class: 'pick' + (ranged ? ' on' : ''), 'aria-label': 'الفترة: ' + rangeName(f), onclick: periodSheet }, h('span', { class: 't' }, rangeName(f)), '▾')),
+    h('div', { class: 'gaps' }, seg([['', 'الكل'], ['exp', 'المصروفات', 'exp'], ['inc', 'الواردات', 'inc']], f.kind, k => { f.kind = k; if (f.node && k && nodeOf(f.node).kind !== k) f.node = ''; f.max = 60; render(); })),
+    h('div', { class: 'row fl' }, h('button', { class: 'lnk' + (f.node ? ' on' : ''), onclick: itemSheet }, 'البند: ' + (f.node ? fullName(nodeOf(f.node)) : 'الكل') + ' ▾'), (f.node || f.q || ranged) && h('button', { class: 'lnk', onclick: () => { S.log = newLog({ kind: f.kind }); render(); } }, 'مسح الفلاتر'), h('button', { class: 'lnk', onclick: () => exportSheet((f.from || S.ym).slice(0, 7)) }, 'تصدير')), list];
 }
 /* 🔹 نهاية المقطع: viewLog */
 
@@ -1347,13 +1363,10 @@ function logList() {
   const out = [h('div', { class: 'cells sum gap' }, show('inc') && cell('الواردات', num(all.inc, 'in', true)), show('exp') && cell('المصروفات', num(-all.exp, 'out')), !f.kind && cell('الصافي', net(all.net)), f.kind && cell('العمليات', h('span', { class: 'n' }, fmt(rows.length))))];
   for (const [day, d] of [...days].slice(0, f.max)) {
     const open = f.open.has(day) || !!q;
-    out.push(h('div', { class: 'card days gaps' }, h('button', { class: 'it dayh', 'aria-expanded': String(open), onclick: () => { open ? f.open.delete(day) : f.open.add(day); render(); } },
-      h('span', { class: 'arw' }, open ? '▴' : '▾'), h('span', { class: 'grow' }, h('div', { class: 't' }, day === dayStr() ? 'اليوم' : dayName(day)), h('div', { class: 'mu' }, d.list.length === 1 ? 'عملية واحدة' : 'العمليات: ' + d.list.length)),
-      h('span', { class: 'sums' }, d.exp ? h('div', null, num(-d.exp, 'out')) : null, d.inc ? h('div', null, num(d.inc, 'in', true)) : null)),
-      open && [...d.list].sort(byAmount).map(t => {
-        const n = nodeOf(t.node), sub = [n.parent && nodeOf(n.parent).name, planText(t), peerText(t), t.usd && unparseAmount(t.usd, 2) + ' دولار', t.note].filter(Boolean).join('، ');
-        return [line(), h('button', { class: 'it op', onclick: () => txSheet(t) }, h('span', null, h('div', { class: 't' }, n.name), sub && h('div', { class: 'mu' }, sub)), signed(t))];
-      })));
+    out.push(h('div', { class: 'card list days gaps' }, h('button', { class: 'it dayh', 'aria-expanded': String(open), onclick: () => { open ? f.open.delete(day) : f.open.add(day); render(); } },
+      h('span', { class: 'grow' }, h('div', { class: 't' }, day === dayStr() ? 'اليوم' : dayName(day)), h('div', { class: 'mu' }, d.list.length === 1 ? 'عملية واحدة' : 'العمليات: ' + d.list.length)),
+      h('span', { class: 'sums' }, d.exp ? h('div', null, num(-d.exp, 'out')) : null, d.inc ? h('div', null, num(d.inc, 'in', true)) : null), h('span', { class: 'arw' }, open ? '▴' : '▾')),
+      open && [...d.list].sort(byAmount).map(t => [line(), opRow(t)])));
   }
   if (days.size > f.max) out.push(h('div', { class: 'gap' }, btn('عرض المزيد', () => { f.max += 120; render(); }, 'wide')));
   return out;
@@ -1371,35 +1384,35 @@ function txSheet(t) {
 }
 /* 🔹 نهاية المقطع: txSheet */
 
-/* 🔹 الوظيفة: سهما التنقل بين الأشهر أو السنوات، ثم الصافي، والسابق والتراكمي إن فُعّل في الصندوق.
-   🔹 الاستخدام: pager('كانون الثاني 2027', back, next) و head(t, 'صافي الشهر', '2027-01')
-   🔹 الجزء الذي يستخدمه: الشهر والسنة. */
+/* 🔹 الوظيفة: التنقل بين الأشهر أو السنوات، وبطاقة الملخص: الصافي، والوارد والمصروف، والتراكمي إن فُعّل، والأعمدة.
+   🔹 الاستخدام: pager('كانون الثاني 2027', back, next) و head(t, 'صافي الشهر', '2027-01', chart)
+   🔹 الجزء الذي يستخدمه: التقارير وحدود الموازنة. */
 function pager(title, back, next) {
-  return h('div', { class: 'row' }, h('button', { class: 'btn sm', 'aria-label': 'السابق', onclick: back }, h('span', { dir: 'ltr' }, '›')), h('h1', null, title), h('button', { class: 'btn sm', 'aria-label': 'التالي', onclick: next }, h('span', { dir: 'ltr' }, '‹')));
+  return h('div', { class: 'row pg' }, h('button', { class: 'ib', 'aria-label': 'السابق', onclick: back }, icon('back')), h('b', null, title), h('button', { class: 'ib flip', 'aria-label': 'التالي', onclick: next }, icon('back')));
 }
-function head(t, label, prefix) {
-  const b = box(), last = prefix + (prefix.length === 4 ? '-12-31' : '-31'), cum = b.carry && runningBalance(S.tx, b.opening, last);
-  return [h('div', { class: 'c gaps' }, h('div', { class: 'mu' }, label), big(t.net, t.net < 0 ? 'out' : t.net > 0 ? 'in' : '', true)),
-    b.carry && h('div', { class: 'cells sum gaps' }, h('div', null, h('div', { class: 'mu' }, 'السابق'), num(cum - t.net)), h('div', null, h('div', { class: 'mu' }, 'التراكمي'), num(cum, cum < 0 ? 'out' : '')))];
+function head(t, label, prefix, chart) {
+  const b = box(), last = prefix + (prefix.length === 4 ? '-12-31' : '-31'), cum = b.carry && runningBalance(S.tx, b.opening, last), cell = (n, e) => h('div', null, h('div', { class: 'mu' }, n), e);
+  return h('div', { class: 'card sumr' }, h('div', { class: 'c' }, h('div', { class: 'mu' }, label), big(t.net, t.net < 0 ? 'out' : t.net > 0 ? 'in' : '', true)),
+    h('div', { class: 'cells' }, cell('الواردات', num(t.inc, 'in', true)), cell('المصروفات', num(-t.exp, 'out'))),
+    b.carry && [line(), h('div', { class: 'cells' }, cell('السابق', num(cum - t.net)), cell('التراكمي', num(cum, cum < 0 ? 'out' : '')))], chart);
 }
 /* 🔹 نهاية المقطع: pager / head */
 
-/* 🔹 الوظيفة: قوائم مطوية: المصروفات والواردات ← الجذور ← الفروع، والفرع يفتح عملياته في السجل. كلها مغلقة عند دخول الشاشة.
+/* 🔹 الوظيفة: حسب البند: المصروفات بجذورها مرتبة من الأعلى، والجذر يفتح فروعه، والفرع يفتح عملياته في السجل. الواردات مطوية.
    🔹 الاستخدام: breakdown(totals(...), '2027-01')
-   🔹 الجزء الذي يستخدمه: ملخص الشهر، وبنود السنة. */
+   🔹 الجزء الذي يستخدمه: التقارير. */
 function breakdown(t, prefix) {
   const out = [], get = n => t.sum.get(n.id) || 0, flip = k => () => { S.open.has(k) ? S.open.delete(k) : S.open.add(k); render(); };
   const arw = open => h('span', { class: 'arw' }, open ? '▴' : '▾');
   for (const [kind, title, cls] of [['exp', 'المصروفات', 'out'], ['inc', 'الواردات', 'in']]) {
-    const open = S.open.has(kind), tree = sortTree(treeOf(S.nodes, kind), get), card = h('div', { class: 'card days gap' });
+    const open = S.open.has(kind) !== (kind === 'exp'), tree = sortTree(treeOf(S.nodes, kind), get), card = h('div', { class: 'card list gap' });
     out.push(card);
-    card.append(h('button', { class: 'it sec', 'aria-expanded': String(open), onclick: flip(kind) }, arw(open), h('span', { class: 't grow' }, title), num(kind === 'exp' ? -t.exp : t.inc, cls, kind === 'inc')));
+    card.append(h('button', { class: 'it sec', 'aria-expanded': String(open), onclick: flip(kind) }, h('span', { class: 't grow' }, title), num(kind === 'exp' ? -t.exp : t.inc, cls, kind === 'inc'), arw(open)));
     if (!open) continue;
     const full = tree.filter(x => get(x.node)), rest = tree.filter(x => !get(x.node) && !x.node.hidden);
     for (const { node, kids } of S.zero ? tree.filter(x => get(x.node) || !x.node.hidden) : full) {
-      const op = S.open.has(node.id), v = get(node);
-      card.append(line(), h('button', { class: 'it', 'aria-expanded': kids.length ? String(op) : null, onclick: kids.length ? flip(node.id) : () => openLog(node.id, prefix) }, kids.length ? arw(op) : h('span', { class: 'arw' }), h('span', { class: 't grow' }, node.name), num(v)));
-      if (v) card.append(h('div', { class: 'bar' }, h('b', { width: (v / t[kind] * 100).toFixed(1) + '%' })));
+      const op = S.open.has(node.id), v = get(node), bar = v && h('div', { class: 'bar' }, h('b', { width: (v / t[kind] * 100).toFixed(1) + '%' }));
+      card.append(line(), h('button', { class: 'it', 'aria-expanded': kids.length ? String(op) : null, onclick: kids.length ? flip(node.id) : () => openLog(node.id, prefix) }, avatar(node), h('span', { class: 'grow' }, h('span', { class: 'row' }, h('span', { class: 't' }, node.name), num(v)), bar || ''), kids.length ? arw(op) : h('span', { class: 'arw' })));
       if (!op) continue;
       if (t.own.get(node.id)) card.append(h('div', { class: 'it kid' }, h('span', { class: 't' }, 'بدون فرع'), num(t.own.get(node.id))));
       for (const k of kids) if (get(k) || (S.zero && !k.hidden)) card.append(h('button', { class: 'it kid', onclick: () => openLog(k.id, prefix) }, h('span', { class: 't' }, k.name), num(get(k))));
@@ -1411,21 +1424,33 @@ function breakdown(t, prefix) {
 }
 /* 🔹 نهاية المقطع: breakdown */
 
-/* 🔹 الوظيفة: شاشة الشهر بتبويبي الملخص والموازنة. كل شهر مستقل دون ترحيل.
-   🔹 الاستخدام: go('month')
-   🔹 الجزء الذي يستخدمه: التبويب الثالث. */
+/* 🔹 الوظيفة: التقارير: شهر أو سنة في صفحة واحدة. كل شهر مستقل دون ترحيل. وحدود الموازنة صفحة فرعية.
+   🔹 الاستخدام: go('month')، go('year')، openSub('budget')
+   🔹 الجزء الذي يستخدمه: التبويب الثالث، والمزيد. */
+const repHead = () => [tabHead('التقارير'), seg([['month', 'شهر'], ['year', 'سنة']], S.tab, go)];
+function monthChart() {
+  const now = dayStr(), day = S.tx.filter(t => t.kind === 'exp' && t.date.slice(0, 7) === S.ym), sum = f => day.filter(f).reduce((s, t) => s + t.amount, 0);
+  if (S.ym === now.slice(0, 7)) {
+    const all = S.tx.filter(t => t.kind === 'exp'), d = Array.from({ length: 7 }, (_, i) => dayStr(new Date(+now.slice(0, 4), +now.slice(5, 7) - 1, +now.slice(8) - 6 + i)));
+    return bars(d.map(x => ({ t: String(+x.slice(8)), v: all.filter(t => t.date === x).reduce((s, t) => s + t.amount, 0) })), 'المصروف في آخر 7 أيام');
+  }
+  return bars([[1, 7], [8, 14], [15, 21], [22, 28], [29, 31]].map(([a, b]) => ({ t: a + '–' + b, v: sum(t => +t.date.slice(8) >= a && +t.date.slice(8) <= b) })), 'المصروف حسب أيام الشهر');
+}
 function viewMonth() {
   const t = totals(S.tx, S.nodes, S.ym), move = by => () => { S.ym = shiftMonth(S.ym, by); render(); };
-  return [banner(), pager(monthName(S.ym), move(-1), move(1)), h('div', { class: 'gaps' }), seg([['sum', 'الملخص'], ['plan', 'الموازنة']], S.monthMode, m => { S.monthMode = m; render(); }),
-    S.monthMode === 'sum' ? [head(t, 'صافي الشهر', S.ym), breakdown(t, S.ym)] : planList(t)];
+  return [repHead(), pager(monthName(S.ym), move(-1), move(1)), head(t, 'صافي الشهر', S.ym, monthChart()), breakdown(t, S.ym), h('div', { class: 'gap' }, btn('حدود الموازنة', () => openSub('budget'), 'wide'))];
 }
-/* 🔹 نهاية المقطع: viewMonth */
+function viewBudget() {
+  const t = totals(S.tx, S.nodes, S.ym), move = by => () => { S.ym = shiftMonth(S.ym, by); render(); };
+  return [pageHead('حدود الموازنة', closeSub), pager(monthName(S.ym), move(-1), move(1)), planList(t)];
+}
+/* 🔹 نهاية المقطع: التقارير */
 
 /* 🔹 الوظيفة: الموازنة: المخطط والمصروف والمتبقي لكل بند، والضغط يعدّل الحد.
    🔹 الاستخدام: planList(totals)
    🔹 الجزء الذي يستخدمه: viewMonth. */
 function planList(t) {
-  const out = [h('p', { class: 'mu gaps' }, 'اضغط على بند لوضع حد شهري له. الحد اختياري.')];
+  let out = [];
   const row = (n, kid) => {
     const lim = limitFor(n, S.ym), v = t.sum.get(n.id) || 0, st = limitState(v, lim), cls = { near: 'warn', over: 'out' }[st] || '';
     out.push(h('button', { class: 'it' + (kid ? ' kid' : ''), onclick: () => limitSheet(n) }, h('span', null, h('div', { class: 't' }, n.name), h('div', { class: 'mu' }, lim ? [num(v), ' من ', num(lim)] : 'بلا حد'), cls && h('div', { class: 'mu ' + cls }, st === 'near' ? 'اقترب من الحد' : 'تجاوز الحد')),
@@ -1433,13 +1458,15 @@ function planList(t) {
     if (lim) out.push(h('div', { class: 'bar ' + st }, h('b', { width: Math.min(100, v / lim * 100).toFixed(1) + '%' })));
   };
   const tree = sortTree(treeOf(S.nodes, 'exp'), n => t.sum.get(n.id) || 0);
-  if (!tree.length) return [h('p', { class: 'mu gap' }, 'أنشئ التبويبات أولاً من القائمة.')];
+  if (!tree.length) return [h('p', { class: 'mu gap' }, 'أنشئ التبويبات أولاً من «المزيد».')];
+  const cards = [h('p', { class: 'mu gaps' }, 'اضغط على بند لوضع حد شهري له. الحد اختياري.')];
   for (const { node, kids } of tree) {
     if (node.hidden && !t.sum.get(node.id)) continue;
-    out.push(line()); row(node);
+    out = []; row(node);
     for (const k of kids) if (!k.hidden || t.sum.get(k.id)) row(k, true);
+    cards.push(h('div', { class: 'card list gap' }, out));
   }
-  return out;
+  return cards;
 }
 function limitSheet(n) {
   const cur = limitFor(n, S.ym), sh = shiftOf(false);
@@ -1481,9 +1508,8 @@ function viewPlans() {
   const kind = S.planKind || 'exp', w = planWords(kind), mine = all.filter(x => x.n.kind === kind), now = mine.filter(x => x.left > 0), old = mine.filter(x => x.left <= 0), open = S.open.has('oldplans');
   const cell = (t, v, c) => h('div', null, h('div', { class: 'mu' }, t), num(v, c)), sum = f => now.reduce((s, x) => s + f(x), 0);
   const empty = kind === 'exp' ? 'ثبّت المبلغ مرة واحدة: سيارة، أو مدرسة، أو أثاث، أو دين عليك. ثم سجّل كل دفعة كأي مصروف، فيُحسب المدفوع والباقي تلقائياً.' : 'مبلغ يسدده لك شخص على دفعات: دين، أو بيع بالتقسيط. ثبّته مرة واحدة، ثم سجّل كل دفعة تستلمها كوارد.';
-  return [h('div', { class: 'row' }, h('h1', null, 'الأقساط'), h('div', { class: 'row' }, btn('رجوع', () => go('menu'), 'sm'), btn('+ قسط', () => planSheet(), 'sm pri'))),
-    h('div', { class: 'gap' }), seg([['exp', 'عليّ'], ['inc', 'لي']], kind, k => { S.planKind = k; S.open.delete('oldplans'); render(); }),
-    now.length ? [h('div', { class: 'cells sum gap' }, cell('المجموع', sum(x => x.p.total)), cell(w.total, sum(x => x.paid), 'in'), cell('الباقي', sum(x => x.left), 'out')), now.map(planCard)] : h('p', { class: 'mu gap' }, mine.length ? 'لا أقساط مفتوحة الآن.' : empty),
+  return [pageHead('الأقساط', closeSub, btn('+ قسط', () => planSheet(), 'sm pri')), seg([['exp', 'عليّ'], ['inc', 'لي']], kind, k => { S.planKind = k; S.open.delete('oldplans'); render(); }),
+    now.length ? [h('div', { class: 'c allr' }, h('div', { class: 'mu' }, 'مجموع الباقي'), big(sum(x => x.left)), h('div', { class: 'mu' }, w.total + ' ', num(sum(x => x.paid)), ' من ', num(sum(x => x.p.total)))), now.map(planCard)] : h('p', { class: 'mu gap' }, mine.length ? 'لا أقساط مفتوحة الآن.' : empty),
     old.length ? [h('button', { class: 'it gap', 'aria-expanded': String(open), onclick: () => { open ? S.open.delete('oldplans') : S.open.add('oldplans'); render(); } }, h('span', { class: 't' }, (open ? '▴ ' : '▾ ') + 'المكتملة'), h('span', { class: 'mu' }, fmt(old.length))), open && old.map(planCard)] : null];
 }
 const planBar = x => h('div', { class: 'bar' }, h('b', { width: Math.min(100, x.paid / x.p.total * 100).toFixed(1) + '%' }));
@@ -1492,7 +1518,7 @@ const planRest = x => x.left > 0 ? h('span', { class: 'rest' }, 'بقي ', num(x
 const planDue = x => x.left > 0 && x.t && (x.t.over ? h('div', { class: 'due warn' }, 'انتهت المدة في ' + monthName(x.t.end)) : h('div', { class: 'due' }, planWords(x.n.kind).need + ' ', num(x.t.need), '، حتى ' + monthName(x.t.end)));
 function planCard(x) {
   return h('button', { class: 'card plan' + (x.left > 0 ? '' : ' done'), onclick: () => { S.plan = x.p.id; render(); document.getElementById('view').scrollTop = 0; } },
-    h('div', { class: 'row' }, h('span', { class: 't' }, planName(x.p)), h('span', { class: 'mu' }, x.p.months ? spanText(x.p.months) : 'بلا مدة')), planBar(x), h('div', { class: 'row' }, planRest(x), planSum(x)), planDue(x), h('div', { class: 'due' }, 'يُقيَّد على: ' + fullName(x.n)));
+    h('div', { class: 'row pt' }, avatar(x.n), h('span', { class: 'grow' }, h('div', { class: 't' }, planName(x.p)), h('div', { class: 'mu' }, 'يُقيَّد على: ' + fullName(x.n))), planRest(x)), planBar(x), h('div', { class: 'row' }, planSum(x), h('span', { class: 'mu' }, x.p.months ? spanText(x.p.months) : 'بلا مدة')), planDue(x));
 }
 function viewPlan(x) {
   const w = planWords(x.n.kind), list = [...x.list].sort((a, b) => a.date === b.date ? b.ts - a.ts : a.date < b.date ? 1 : -1), years = new Map(), rows = [];
@@ -1503,14 +1529,14 @@ function viewPlan(x) {
     if (open) rows.push(...l.map(t => h('button', { class: 'it kid', onclick: () => txSheet(t) }, h('span', null, h('div', { class: 't' }, dayName(t.date)), t.note && h('div', { class: 'mu' }, t.note)), num(t.amount))));
   }
   if (x.p.paid) rows.push(h('div', { class: 'it' }, h('span', { class: 't' }, w.before), num(x.p.paid)));
-  const pay = () => { S.tab = 'rec'; S.open.clear(); R = { ...blank(x.n.kind), root: x.n.parent || x.n.id, kid: x.n.parent ? x.n.id : '', plan: x.p.id }; render(); };
+  const pay = () => { S.open.clear(); S.ret = 'plans'; S.tab = 'rec'; R = { ...blank(x.n.kind), root: x.n.parent || x.n.id, kid: x.n.parent ? x.n.id : '', plan: x.p.id }; render(); };
   const back = () => { S.plan = ''; for (const k of [...S.open]) if (k.startsWith('py')) S.open.delete(k); render(); };
   const cell = (t, v) => h('div', null, h('div', { class: 'mu' }, t), v), word = t => h('div', { class: 't' }, t);
-  return [h('div', { class: 'row' }, h('h1', null, planName(x.p)), btn('رجوع', back, 'sm')),
+  return [pageHead(planName(x.p), back),
     h('div', { class: 'card plan' + (x.left > 0 ? '' : ' done') }, h('div', { class: 'row' }, planRest(x), h('span', { class: 'mu' }, w.paid + ' ' + Math.floor(x.paid / x.p.total * 100) + '%')), planBar(x), planSum(x), h('div', { class: 'due' }, 'يُقيَّد على: ' + fullName(x.n))),
     x.left > 0 && x.t && (x.t.over ? h('div', { class: 'card gap warn' }, 'انتهت المدة في ' + monthName(x.t.end) + '، وبقي ', num(x.left), '. يمكنك تمديدها من «تعديل القسط».')
       : h('div', { class: 'cells sum gap' }, cell('المدة الباقية', word(spanText(x.t.left))), cell(w.need, num(x.t.need)), cell('ينتهي في', word(monthName(x.t.end))))),
-    h('h2', { class: 'part' }, w.year), rows.length ? h('div', { class: 'card days' }, rows.map((r, i) => [i ? line() : null, r])) : h('p', { class: 'mu' }, 'لا دفعات بعد'),
+    h('h2', { class: 'part' }, w.year), rows.length ? h('div', { class: 'card list days' }, rows.map((r, i) => [i ? line() : null, r])) : h('p', { class: 'mu' }, 'لا دفعات بعد'),
     h('div', { class: 'row gap' }, btn('تعديل القسط', () => planSheet(x), 'grow'), x.left > 0 && btn('+ دفعة', pay, 'grow pri')),
     x.left > 0 && x.t && !x.t.over && h('p', { class: 'mu gap' }, w.need + ' للاسترشاد فقط، ويتغير حسب ما تسدده.')];
 }
@@ -1596,14 +1622,11 @@ function planSheet(x) {
    🔹 الاستخدام: go('year')
    🔹 الجزء الذي يستخدمه: التبويب الرابع. */
 function viewYear() {
-  const t = totals(S.tx, S.nodes, S.year), move = by => () => { S.year = String(+S.year + by); render(); };
-  const top = [pager(S.year, move(-1), move(1)), h('div', { class: 'gaps' }), seg([['months', 'الأشهر'], ['items', 'البنود']], S.yearMode, m => { S.yearMode = m; render(); }), head(t, 'صافي السنة', S.year)];
+  const t = totals(S.tx, S.nodes, S.year), move = by => () => { S.year = String(+S.year + by); render(); }, by = MONTHS.map((m, i) => S.year + '-' + String(i + 1).padStart(2, '0')).map(ym => ({ ym, r: totals(S.tx, S.nodes, ym) }));
+  const top = [repHead(), pager(S.year, move(-1), move(1)), head(t, 'صافي السنة', S.year, bars(by.map((x, i) => ({ t: String(i + 1), v: x.r.exp })), 'المصروف حسب الشهر')), h('div', { class: 'gap' }), seg([['months', 'الأشهر'], ['items', 'البنود']], S.yearMode, m => { S.yearMode = m; render(); })];
   if (S.yearMode === 'items') return [...top, breakdown(t, S.year)];
-  const rows = MONTHS.map((m, i) => {
-    const ym = S.year + '-' + String(i + 1).padStart(2, '0'), r = totals(S.tx, S.nodes, ym);
-    return [line(), h('button', { class: 'yr' + (r.count ? '' : ' mu'), onclick: () => { S.ym = ym; S.monthMode = 'sum'; go('month'); } }, h('span', null, m), num(r.inc), num(r.exp), net(r.net))];
-  });
-  return [...top, h('div', { class: 'yr hd gaps' }, ['الشهر', 'الواردات', 'المصروفات', 'الصافي'].map(x => h('span', null, x))), rows, line(), h('div', { class: 'yr' }, h('h2', null, 'المجموع'), num(t.inc), num(t.exp), net(t.net))];
+  const rows = by.map(({ ym, r }, i) => [line(), h('button', { class: 'yr' + (r.count ? '' : ' mu'), onclick: () => { S.ym = ym; go('month'); } }, h('span', null, MONTHS[i]), num(r.inc), num(r.exp), net(r.net))]);
+  return [...top, h('div', { class: 'card list gap' }, h('div', { class: 'yr hd' }, ['الشهر', 'الواردات', 'المصروفات', 'الصافي'].map(x => h('span', null, x))), rows, line(), h('div', { class: 'yr tot' }, h('span', null, 'المجموع'), num(t.inc), num(t.exp), net(t.net)))];
 }
 /* 🔹 نهاية المقطع: viewYear */
 
@@ -1615,26 +1638,18 @@ function planMenu() {
   return a || b ? h('span', null, a, a && b && '، ', b) : 'ما عليك وما لك على دفعات';
 }
 function viewMenu() {
-  const days = S.set.lastBackup ? Math.floor((Date.now() - S.set.lastBackup) / 864e5) : -1, b = box();
-  const opt = (t, sub, ctl) => [h('div', { class: 'row opt' }, h('div', null, h('div', { class: 't' }, t), sub && h('div', { class: 'mu' }, sub)), ctl), line()];
-  const pick = (items, cur, f, label) => h('div', { class: 'picks', role: 'group', 'aria-label': label }, items.map(([k, t]) => h('button', { 'aria-pressed': String(k === cur), onclick: () => { if (k !== cur) f(k); } }, t)));
-  const small = (t, f, cls = '') => btn(t, f, 'key ' + cls);
-  const offline = !!navigator.serviceWorker?.controller;
-  return [S.memory ? banner() : null,
-    h('div', { class: 'card' }, h('div', { class: 'row' }, h('h2', null, 'النسخة الاحتياطية'), h('span', { class: 'mu ' + (days < 0 || days > 7 ? 'warn' : '') }, days < 0 ? 'لا توجد نسخة بعد' : days === 0 ? 'آخر نسخة اليوم' : 'آخر نسخة قبل ' + days + ' يوم')), h('div', { class: 'row gap' }, btn('حفظ نسخة', backupSheet, 'pri grow'), btn('استعادة', restoreSheet, 'key grow'))),
-    h('h2', { class: 'part' }, dot(b), 'صندوق ' + b.name),
-    opt('التبويبات', 'الجذور والفروع والواردات', small('تعديل', () => go('tree'))),
-opt('الأقساط', planMenu(), small('فتح', () => { S.plan = ''; go('plans'); })),
-    opt('حدود الموازنة', 'حد شهري اختياري لكل بند', small('تعديل', () => { S.monthMode = 'plan'; go('month'); })),
-    !isUsd() && opt('الإدخال بالآلاف', b.thousands ? 'تكتب 40 فتُسجَّل 40,000' : 'تكتب المبلغ كاملاً', pick([[true, 'نعم'], [false, 'لا']], b.thousands, async v => { await save([['boxes', 'put', { ...box(), thousands: v }]]); R = null; render(); }, 'الإدخال بالآلاف')),
-    opt('ملف Excel', 'لشهر أو سنة', small('تصدير', () => exportSheet(S.ym))),
-    h('h2', { class: 'part' }, 'التطبيق'),
-    opt('الصناديق', 'العدد: ' + boxes().length, small('إدارة', boxesSheet)),
-    opt('المظهر', '', pick([['dark', 'كحلي'], ['light', 'فاتح'], ['auto', 'تلقائي']], S.set.theme, async v => { await saveSet({ theme: v }); render(); }, 'المظهر')),
-    opt('تحديث التطبيق', h('span', { class: 'ver' }, 'الإصدار ', h('span', { class: 'n' }, APP_VERSION), S.waiting ? '، تتوفر نسخة جديدة' : ''), h('button', { class: 'btn pri upd', onclick: applyUpdate }, icon('reload'), 'تحديث')),
-    btn('حذف بيانات الصندوق', wipeSheet, 'wide danger'),
-    h('p', { class: 'mu c foot' }, 'بياناتك محفوظة على هذا الجهاز', offline && h('br'), offline && 'جاهز للعمل دون إنترنت ✓'),
-    h('div', { class: 'sig' }, h('img', { src: 'logo.svg', alt: '', width: false }), h('span', null, 'Eng.Harith Albayati'))];
+  const days = S.set.lastBackup ? Math.floor((Date.now() - S.set.lastBackup) / 864e5) : -1, b = box(), late = days < 0 || days > 7;
+  const row = (k, t, f, val, cls = '') => h('button', { class: 'it opt ' + cls, onclick: f }, h('span', { class: 'oi' }, icon(k)), h('span', { class: 'grow t' }, t), h('span', { class: 'mu' }, val === undefined ? '‹' : val)), group = (...l) => h('div', { class: 'card list' }, l.filter(Boolean).map((x, i) => [i ? line() : null, x]));
+  const themes = { dark: 'كحلي', light: 'فاتح', auto: 'تلقائي' }, offline = !!navigator.serviceWorker?.controller;
+  const themeSheet = () => { const close = sheet('المظهر', Object.entries(themes).map(([k, t]) => [h('button', { class: 'it', onclick: async () => { close(); await saveSet({ theme: k }); render(); } }, h('span', { class: 't grow' }, t), S.set.theme === k && h('span', { class: 'tick' }, '✓')), line()]), h('div', { class: 'gap' }, btn('إلغاء', () => close(), 'wide'))); middle(); };
+  return [h('div', { class: 'row hdr' }, h('h1', null, 'المزيد')), S.memory ? banner() : null,
+    h('div', { class: 'card bk' }, h('div', { class: 'row' }, h('div', null, h('h2', null, 'النسخة الاحتياطية'), h('div', { class: 'wm' + (late ? ' late' : '') }, days < 0 ? 'لا توجد نسخة بعد' : days === 0 ? 'آخر نسخة اليوم' : 'آخر نسخة قبل ' + days + ' يوم')), h('div', { class: 'row' }, h('button', { class: 'lnk', onclick: restoreSheet }, 'استعادة'), h('button', { class: 'btn wh', onclick: backupSheet }, 'حفظ نسخة')))),
+    h('div', { class: 'part' }, dot(b), 'صندوق ' + b.name),
+    group(row('log', 'التبويبات', () => openSub('tree')), row('pay', 'الأقساط', () => { S.plan = ''; openSub('plans'); }, planMenu()), row('lim', 'حدود الموازنة', () => openSub('budget')), !isUsd() && row('num', 'الإدخال بالآلاف', async () => { await save([['boxes', 'put', { ...box(), thousands: !b.thousands }]]); R = null; render(); toast(box().thousands ? 'تكتب 40 فتُسجَّل 40,000' : 'تكتب المبلغ كاملاً'); }, h('span', { class: 'sw1' + (b.thousands ? ' on' : ''), role: 'img', 'aria-label': b.thousands ? 'مفعّل' : 'متوقف' })), row('file', 'ملف Excel', () => exportSheet(S.ym))),
+    h('div', { class: 'part' }, 'التطبيق'),
+    group(row('grid', 'الصناديق', boxesSheet, fmt(boxes().length)), row('moon', 'المظهر', themeSheet, themes[S.set.theme]), row('reload', 'تحديث التطبيق', applyUpdate, h('span', { class: 'n' + (S.waiting ? ' new1' : '') }, (S.waiting ? 'نسخة جديدة، ' : '') + APP_VERSION)), row('info', 'عن التطبيق', () => openSub('about'))),
+    h('div', { class: 'gap' }), group(row('bin', 'حذف بيانات الصندوق', wipeSheet, '', 'dng')),
+    h('p', { class: 'mu c foot' }, 'بياناتك محفوظة على هذا الجهاز', offline && h('br'), offline && 'جاهز للعمل دون إنترنت ✓')];
 }
 /* 🔹 نهاية المقطع: viewMenu */
 
@@ -1643,10 +1658,10 @@ opt('الأقساط', planMenu(), small('فتح', () => { S.plan = ''; go('plans
    🔹 الجزء الذي يستخدمه: القائمة، وأول استخدام. */
 function viewTree() {
   const k = S.treeKind, exp = k === 'exp', out = [];
-  const row = (n, kid) => h('button', { class: 'it' + (kid ? ' kid' : '') + (n.hidden ? ' off' : ''), onclick: () => nodeSheet(n) }, h('span', { class: 't' }, n.name + (n.hidden ? ' (مخفي)' : '')), h('span', { class: 'mu' }, 'تعديل'));
-  for (const { node, kids } of treeOf(S.nodes, k)) out.push(line(), row(node), kids.map(x => row(x, true)), exp && h('button', { class: 'it kid', onclick: () => addSheet(node) }, h('span', { class: 'mu' }, '+ إضافة فروع')));
-  return [h('div', { class: 'row' }, h('h1', null, 'التبويبات'), btn('تم', () => go(S.tx.length ? 'menu' : 'rec'), 'sm pri')), h('div', { class: 'gap' }), seg([['exp', 'المصروفات'], ['inc', 'الواردات']], k, x => { S.treeKind = x; render(); }),
-    h('div', { class: 'row gap' }, btn(exp ? '+ جذر' : '+ مصدر وارد', () => addSheet(null), 'grow pri'), exp && btn('لصق قائمة', pasteSheet, 'grow')), h('div', { class: 'gap' }), out.length ? h('div', { class: 'tr' }, out) : h('p', { class: 'mu c' }, exp ? 'مثال: جذر «سيارة» وتحته «وقود» و«أخرى».' : 'مثال: راتب، حوافز، أخرى.')];
+  const row = (n, kid) => h('button', { class: 'it' + (kid ? ' kid' : '') + (n.hidden ? ' off' : ''), onclick: () => nodeSheet(n) }, !kid && avatar(n), h('span', { class: 't grow' }, n.name + (n.hidden ? ' (مخفي)' : '')), h('span', { class: 'mu' }, 'تعديل'));
+  for (const { node, kids } of treeOf(S.nodes, k)) out.push(h('div', { class: 'card list gaps' }, row(node), kids.map(x => row(x, true)), exp && h('button', { class: 'it kid', onclick: () => addSheet(node) }, h('span', { class: 'ac' }, '+ إضافة فروع'))));
+  return [pageHead('التبويبات', closeSub, btn('تم', closeSub, 'sm pri')), seg([['exp', 'المصروفات'], ['inc', 'الواردات']], k, x => { S.treeKind = x; render(); }),
+    h('div', { class: 'row gap' }, btn(exp ? '+ جذر' : '+ مصدر وارد', () => addSheet(null), 'grow'), exp && btn('لصق قائمة', pasteSheet, 'grow')), h('div', { class: 'gaps' }), out.length ? out : h('p', { class: 'mu c gap' }, exp ? 'مثال: جذر «سيارة» وتحته «وقود» و«أخرى».' : 'مثال: راتب، حوافز، أخرى.')];
 }
 /* 🔹 نهاية المقطع: viewTree */
 
@@ -1764,13 +1779,13 @@ function restoreSheet() {
       const d = await decryptBackup(await file.files[0].text(), pw.value);
       const last = d.tx.reduce((m, t) => t.date > m ? t.date : m, '');
       ask('استعادة النسخة؟', 'الصناديق: ' + d.boxes.map(b => b.name).join('، ') + '. العمليات: ' + fmt(d.tx.length) + (last ? '، آخرها ' + dayName(last) + ' ' + last.slice(0, 4) : '') + '. ستحل محل كل بياناتك الحالية (العمليات: ' + fmt(S.all.tx.size) + ').', 'استعادة', async () => {
-        const set = { ...S.set, ...d.settings, welcomed: true, firstUse: S.set.firstUse || Date.now() };
+        const set = { ...S.set, ...d.settings, welcomed: true, intro: true, firstUse: S.set.firstUse || Date.now() };
         if (!await save([['boxes', 'clear'], ['nodes', 'clear'], ['tx', 'clear'], ...d.boxes.map(b => ['boxes', 'put', b]), ...d.nodes.map(n => ['nodes', 'put', n]), ...d.tx.map(t => ['tx', 'put', t]), ['meta', 'put', set, 'settings']])) return;
         S.open.clear(); S.log = newLog(); R = null; go2(); toast('تمت الاستعادة');
       });
     } catch (e) { go.disabled = false; go.textContent = 'فتح النسخة'; toast(e.message === 'password' ? 'كلمة المرور خاطئة، أو الملف تالف' : 'الملف ليس نسخة صالحة من قاصة'); }
   }, 'pri grow');
-  const go2 = () => { S.tab = 'month'; render(); };
+  const go2 = () => { S.tab = 'home'; render(); };
   const close = sheet('استعادة نسخة', field('ملف النسخة', file), field('كلمة مرور النسخة', pw), h('div', { class: 'row gap' }, go, btn('إلغاء', () => close())));
 }
 /* 🔹 نهاية المقطع: restoreSheet */
@@ -1785,17 +1800,27 @@ function exportSheet(prefix) {
 }
 /* 🔹 نهاية المقطع: exportSheet */
 
-/* 🔹 الوظيفة: حذف بيانات الصندوق الحالي بعد كتابة كلمة «حذف».
+/* 🔹 الوظيفة: حذف بيانات الصندوق الحالي بعد كتابة كلمة «حذف»، مع السؤال عن الرصيد الافتتاحي والأقساط لأنهما ليسا من العمليات.
    🔹 الاستخدام: wipeSheet()
-   🔹 الجزء الذي يستخدمه: القائمة، مثلاً بعد انتهاء التجربة. */
+   🔹 الجزء الذي يستخدمه: المزيد، مثلاً بعد انتهاء التجربة. */
 function wipeSheet() {
-  const inp = h('input', { class: 'fld', placeholder: 'حذف' });
+  const inp = h('input', { class: 'fld', placeholder: 'حذف' }), b = box(), plans = S.nodes.reduce((s, n) => s + (n.plans?.length || 0), 0), open = b.carry && b.opening;
+  let zero = true, dropPlans = false;
+  const q1 = h('div'), q2 = h('div'), yes = (cur, f) => seg([[true, 'نعم'], [false, 'لا']], cur, f);
+  const paint = () => {
+    if (open) q1.replaceChildren(h('label', { class: 'lb' }, h('span', null, 'الرصيد الافتتاحي ', num(b.opening), '. هل تريد تصفيره أيضاً؟')), yes(zero, v => { zero = v; paint(); }));
+    if (plans) q2.replaceChildren(h('label', { class: 'lb' }, h('span', null, 'الأقساط: ' + fmt(plans) + '. حذف العمليات يحذف دفعاتها، فيعود الباقي كأنها لم تُدفع. هل تُحذف الأقساط أيضاً؟')), yes(dropPlans, v => { dropPlans = v; paint(); }));
+  };
+  paint();
   const wipe = keep => async () => {
     if (inp.value.trim() !== 'حذف') return toast('اكتب كلمة: حذف');
-    if (!await save([...S.tx.map(t => ['tx', 'delete', t.id]), ...unlink(S.tx, box().name), ...(keep ? [] : S.nodes.map(n => ['nodes', 'delete', n.id]))])) return;
+    const ops = [...S.tx.map(t => ['tx', 'delete', t.id]), ...unlink(S.tx, b.name)];
+    if (!keep) ops.push(...S.nodes.map(n => ['nodes', 'delete', n.id])); else if (dropPlans) ops.push(...S.nodes.filter(n => n.plans?.length).map(n => ['nodes', 'put', { ...n, plans: [] }]));
+    if (open && zero) ops.push(['boxes', 'put', { ...b, opening: 0 }]);
+    if (!await save(ops)) return;
     R = null; S.open.clear(); close(); render(); toast('تم الحذف');
   };
-  const close = sheet('حذف بيانات صندوق ' + box().name, h('p', null, 'الحذف نهائي ويخص هذا الصندوق فقط. احفظ نسخة احتياطية أولاً إن كنت تحتاجها.'), field('اكتب كلمة «حذف» للتأكيد', inp), h('div', { class: 'gap' }, btn('حذف العمليات فقط، مع إبقاء التبويبات', wipe(true), 'del wide')), h('div', { class: 'gap' }, btn('حذف العمليات والتبويبات', wipe(false), 'del wide')), h('div', { class: 'gap' }, btn('إلغاء', () => close(), 'wide')));
+  const close = sheet('حذف بيانات صندوق ' + b.name, h('p', null, 'الحذف نهائي ويخص هذا الصندوق فقط. احفظ نسخة احتياطية أولاً إن كنت تحتاجها.'), q1, q2, field('اكتب كلمة «حذف» للتأكيد', inp), h('div', { class: 'gap' }, btn('حذف العمليات فقط، مع إبقاء التبويبات', wipe(true), 'del wide')), h('div', { class: 'gap' }, btn('حذف العمليات والتبويبات' + (plans ? ' والأقساط' : ''), wipe(false), 'del wide')), h('div', { class: 'gap' }, btn('إلغاء', () => close(), 'wide')));
 }
 /* 🔹 نهاية المقطع: wipeSheet */
 
@@ -1836,7 +1861,6 @@ async function start() {
   render(); startWorker();
   let today = dayStr();
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', render);
-  addEventListener('resize', drawTree);
   // بعد إغلاق لوحة مفاتيح الآيفون نعيد الصفحة إلى مكانها
   document.addEventListener('focusout', () => setTimeout(() => { if (!/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName || '')) scrollTo(0, 0); }, 60));
   document.addEventListener('visibilitychange', () => {
