@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Zd62UN1oDn6H8PSzlyeFBPLdIK1uliNjKIQhcfAnRjM='; style-src 'sha256-j6AhERW7lo2jEBbneMTrQtsF4GOHE4n0XbpavjBhcTY='; img-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-n6zZlY8tyWwQZlRzHluW245C46wV1U3Tbvn2UlB6lFM='; style-src 'sha256-pjaYHp8NQdRiLU6gsbVDOjZ5SS88pSNI1c2QLdcoaGc='; img-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex">
@@ -76,14 +76,14 @@ svg{width:24px;height:24px;display:block;fill:none;stroke:currentColor;stroke-wi
 .rec .hdr{margin-bottom:6px;flex:none}.up{flex:1;min-height:0;overflow-y:auto;margin:0 -4px;padding:2px 4px 10px}
 .tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}.tile{border-radius:19px;background:var(--sf);box-shadow:var(--sh);padding:11px 4px 9px;font-size:14px;line-height:1.25;display:flex;flex-direction:column;align-items:center;gap:6px;min-height:88px;overflow-wrap:anywhere}.tile[aria-pressed=true]{background:var(--sel);color:#fff;font-weight:600}.tile[aria-pressed=true] .av{background:#ffffff26;color:#fff}
 .kids{margin-top:11px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.kids .chip{min-height:48px;border-radius:15px;padding:6px 8px;font-weight:500;background:var(--sf2);box-shadow:inset 0 0 0 1.4px var(--edge)}.kids .chip[aria-pressed=true]{background:var(--sel);box-shadow:none;font-weight:600}
-.owe{margin-top:10px}.owe button{padding:7px 4px;border-radius:16px;line-height:1.4}.owe .on{box-shadow:inset 0 0 0 2px var(--ac)}.owe .on div:first-child{color:var(--ac)}
+.owe{display:grid;grid-template-columns:1fr 1fr;gap:9px;flex:none;margin:8px 0}.owe button{background:var(--sf);border-radius:16px;box-shadow:var(--sh);padding:7px 8px;line-height:1.4;font-weight:600;overflow-wrap:anywhere}.owe small{display:block;font-size:13.5px;font-weight:400;color:var(--mu)}.owe .on{box-shadow:inset 0 0 0 2px var(--ac);color:var(--ac)}.owe.bad button{box-shadow:inset 0 0 0 2px var(--out)}
 .money{flex:none;padding:9px 18px 7px;box-shadow:inset 0 0 0 2px var(--hot)}.money .big{display:flex;align-items:center;justify-content:flex-end;gap:5px}.money .big::after{content:"";width:3px;height:1em;border-radius:2px;background:var(--hot);flex:none;animation:caret 1.1s steps(1) infinite}@keyframes caret{50%{opacity:0}}.money>.row:first-child{min-height:38px}.amt{display:block;width:100%;text-align:right;border-radius:12px}.amt.zero{color:var(--mu)}.money .big{font-size:42px;line-height:1.2}.money .big.long{font-size:32px}.amt.sel .n{background:color-mix(in srgb,currentColor 18%,transparent);border-radius:8px}
 .card .sg.cur{padding:3px;flex:none;border-radius:12px}.sg.cur button{min-height:32px;min-width:56px;font-size:14px;border-radius:9px}.xr{padding:4px 0;min-height:0;font-size:inherit;text-align:start}
 .mrow{gap:14px}.mb{display:flex;align-items:center;gap:7px;min-height:42px;color:var(--mu);font-size:14.5px;position:relative;white-space:nowrap}.mb svg{width:20px;height:20px}.nb{min-width:0}.nb span{overflow:hidden;text-overflow:ellipsis}.nb.on{color:var(--ink)}.past{color:var(--warn)}.date input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
 .k{direction:ltr;display:grid;grid-template-columns:repeat(3,1fr);gap:9px;flex:none;padding-top:12px}.k button{height:54px;border-radius:17px;font-size:26px;font-weight:500;background:var(--sf2);display:flex;align-items:center;justify-content:center}.k button:nth-child(10),.k button:nth-child(12){background:var(--sf3);color:var(--mu)}.k svg{width:28px;height:28px}
 .sv{margin-top:12px;flex:none}.sv .btn{min-height:56px;border-radius:18px;font-size:17px}
 .note1,.sumc,.done1{display:none}.sumc .n{font-size:22px}.sumc .t{font-weight:600}
-.typing .sumc{display:flex;flex:none;margin-top:4px}.typing .note1{display:block;flex:none;height:120px;margin-top:12px}.typing .done1{display:block;margin-top:12px}.typing .hdr,.typing .up,.typing .money,.typing .k,.typing .sv{display:none}
+.typing .sumc{display:flex;flex:none;margin-top:4px}.typing .note1{display:block;flex:none;height:120px;margin-top:12px}.typing .done1{display:block;margin-top:12px}.typing .hdr,.typing .owe,.typing .up,.typing .money,.typing .k,.typing .sv{display:none}
 /* المناقلة */
 .rec .money+.up{padding-top:12px}.mvc{padding:11px 14px 14px}.mvc>.mu{margin-bottom:6px}.selb{flex:1;min-width:0;min-height:48px;border-radius:14px;padding:4px 13px;text-align:right;background:var(--deep);display:flex;align-items:center;gap:8px;font-weight:600;font-size:15.5px}.selb .t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.selb .t.mu{font-weight:400;font-size:inherit}.ar{color:var(--ac);margin-inline-start:auto}
 .swp{display:flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;margin:-10px auto;position:relative;z-index:1;background:var(--sel);color:#fff}.swp svg{width:22px;height:22px}.grp{padding:12px 0 2px;font-weight:600}
@@ -173,6 +173,9 @@ nav .plus{flex:0 0 64px;height:64px;border-radius:50%;background:var(--hot);colo
 /* تنبيه النسخ في الرئيسية، وسطر الاطمئنان */
 .mk{display:flex;align-items:center;gap:12px;margin-top:14px;padding:12px 16px;border-radius:20px;background:color-mix(in srgb,var(--warn) 9%,var(--sf));box-shadow:inset 0 0 0 1.5px var(--warn)}.mk b{display:block;line-height:1.5}.mk small{display:block;font-size:13.5px;color:var(--mu)}
 [data-skin=duo] .mk{background:#fff4e6;box-shadow:inset 0 0 0 1.5px var(--hot)}.okl{text-align:center;font-size:14px;font-weight:600;color:var(--in);margin-top:12px}.okl.mu{color:var(--mu);font-weight:400}
+/* إدارة البنود: ثلاثة مربعات في السطر */
+.t3{grid-template-columns:repeat(3,1fr);gap:11px;margin-top:14px}.t3 .tile{padding:14px 6px 12px;font-size:16px;font-weight:600;min-height:112px}.t3 small,.kidr small{display:block;font-size:13px;font-weight:400;color:var(--mu)}.t3 .off,.kidr.off{opacity:.55}.kidr{padding-block:8px}.kidr .t{font-weight:500}.kidr .go{width:40px;height:40px}.kidr .go svg{width:18px;height:18px;stroke-width:2}
+@media (max-height:640px){.owe{margin:5px 0;gap:6px}.owe button{padding:3px 6px;font-size:14px;border-radius:12px}.owe small{font-size:12px}.t3 .tile{min-height:92px}}
 </style>
 </head>
 <body>
@@ -180,7 +183,7 @@ nav .plus{flex:0 0 64px;height:64px;border-radius:50%;background:var(--hot);colo
 <script>
 'use strict';
 /* قاصة: المنطق الأساسي (حسابات، تشفير، ملفات). لا يلمس الشاشة. */
-const APP_VERSION = 'v21';
+const APP_VERSION = 'v22';
 const KDF_ITERATIONS = 600000; // توصية OWASP لـ PBKDF2-HMAC-SHA256
 const MAX_AMOUNT = 999999999999;
 const MONTHS = ['كانون الثاني', 'شباط', 'آذار', 'نيسان', 'أيار', 'حزيران', 'تموز', 'آب', 'أيلول', 'تشرين الأول', 'تشرين الثاني', 'كانون الأول'];
@@ -666,7 +669,7 @@ function rangeOf(prefix) {
 }
 function newLog(o) { return { q: '', kind: '', node: '', ...rangeOf(dayStr().slice(0, 7)), max: 60, open: new Set(), ...o }; }
 /* 🔹 نهاية المقطع: rangeOf / newLog */
-const S = { all: { boxes: new Map(), nodes: new Map(), tx: new Map() }, zero: false, root: '', tab: 'home', from: 'menu', ret: 'home', entered: false, boxPer: 'month', nodes: [], tx: [], set: { ...DEFAULTS }, ym: dayStr().slice(0, 7), year: dayStr().slice(0, 4), monthMode: 'sum', yearMode: 'months', open: new Set(), log: newLog(), treeKind: 'exp', db: null, bk: null, memory: false, waiting: null };
+const S = { all: { boxes: new Map(), nodes: new Map(), tx: new Map() }, zero: false, root: '', tab: 'home', from: 'menu', ret: 'home', entered: false, boxPer: 'month', nodes: [], tx: [], set: { ...DEFAULTS }, ym: dayStr().slice(0, 7), year: dayStr().slice(0, 4), monthMode: 'sum', yearMode: 'months', open: new Set(), log: newLog(), treeKind: 'exp', treeRoot: '', db: null, bk: null, memory: false, waiting: null };
 let R = null;
 
 /* 🔹 الوظيفة: إنشاء عنصر في الصفحة بأمان، دون innerHTML.
@@ -933,7 +936,7 @@ function render() {
 }
 function go(tab) { if (tab !== S.tab) { S.open.clear(); S.zero = false; } S.tab = tab; render(); }
 // صفحة فرعية بزر رجوع، تعود إلى التبويب الذي فُتحت منه
-function openSub(tab) { if (S.tab !== tab) S.from = ['home', 'menu', 'month', 'rec'].includes(S.tab) ? S.tab : 'menu'; go(tab); }
+function openSub(tab) { S.treeRoot = ''; if (S.tab !== tab) S.from = ['home', 'menu', 'month', 'rec'].includes(S.tab) ? S.tab : 'menu'; go(tab); }
 function closeSub() { go(S.from); }
 /* 🔹 نهاية المقطع: render / go */
 
@@ -1342,9 +1345,9 @@ function viewRec() {
   return [
     h('div', { class: 'row hdr' }, h('button', { class: 'ib', 'aria-label': 'رجوع', onclick: leaveRec }, icon('back')), h('button', { class: 'kind ' + (exp ? 'out' : 'in'), 'aria-label': 'تغيير النوع إلى ' + (exp ? 'وارد' : 'مصروف'), onclick: flip }, (R.edit ? 'تعديل ' : '') + (exp ? 'مصروف' : 'وارد'), h('small', null, '⇄')), h('span', { class: 'mu bn' }, dot(box(), true), box().name)),
     h('div', { class: 'up' }, roots.length ? [h('div', { class: 'tiles' }, roots.map(({ node }) => h('button', { class: 'tile', 'aria-pressed': String(node.id === R.root), onclick: () => { R.root = node.id; R.kid = ''; R.plan = undefined; render(); document.querySelector('.kids')?.scrollIntoView({ block: 'nearest' }); } }, avatar(node), h('span', null, node.name)))),
-      kids.length ? h('div', { class: 'kids' }, kids.map(n => h('button', { class: 'chip', 'aria-pressed': String(n.id === R.kid), onclick: () => { R.kid = n.id; R.plan = undefined; render(); document.querySelector('.owe')?.scrollIntoView({ block: 'nearest' }); } }, n.name))) : null, planRow()]
+      kids.length ? h('div', { class: 'kids' }, kids.map(n => h('button', { class: 'chip', 'aria-pressed': String(n.id === R.kid), onclick: () => { R.kid = n.id; R.plan = undefined; render(); document.querySelector('.chip[aria-pressed=true]')?.scrollIntoView({ block: 'nearest' }); } }, n.name))) : null]
       : h('div', { class: 'gap' }, btn(exp ? 'إضافة جذر' : 'إضافة مصدر وارد', () => { S.treeKind = R.kind; openSub('tree'); }, 'wide'))),
-    amountCard(), noteBox(), keyPad(),
+    planRow(), amountCard(), noteBox(), keyPad(),
     h('div', { class: 'row sv' }, R.edit && h('button', { class: 'btn del', 'aria-label': 'حذف', onclick: () => removeTx(R.edit) }, icon('bin')), btn(R.edit ? 'حفظ التعديل' : exp ? 'حفظ المصروف' : 'حفظ الوارد', saveRec, 'grow pri'))
   ];
 }
@@ -1398,7 +1401,7 @@ let saving = false;
 async function saveRec(sure) {
   if (saving) return;
   const amount = amountOf(R), root = nodeOf(R.root);
-  if (needBar([!(amount > 0), '.money', 'اكتب المبلغ'], [!root, '.tiles', R.kind === 'exp' ? 'اختر الجذر' : 'اختر مصدر الوارد'], [root && !R.kid && kidsOf(R.root).some(k => !k.hidden) && !(R.edit && R.edit.node === R.root), '.kids', 'اختر الفرع'])) return;
+  if (needBar([!(amount > 0), '.money', 'اكتب المبلغ'], [!root, '.tiles', R.kind === 'exp' ? 'اختر الجذر' : 'اختر مصدر الوارد'], [root && !R.kid && kidsOf(R.root).some(k => !k.hidden) && !(R.edit && R.edit.node === R.root), '.kids', 'اختر الفرع'], [root && planAsk(), '.owe', 'اختر: مبلغ عادي أم دفعة قسط؟'])) return;
   const t = { id: R.edit ? R.edit.id : newId(), box: box().id, kind: R.kind, node: R.kid || R.root, amount, date: R.date, note: R.note.replace(/\s+/g, ' ').trim(), ts: R.edit ? R.edit.ts : Date.now() };
   if (R.usd) { t.usd = parseAmount(R.str, 2); t.rate = R.rate; }
   const old = R.edit && peerOf(R.edit), ops = [['tx', 'put', t]], cross = crossed();
@@ -1541,9 +1544,13 @@ function logList() {
    🔹 الجزء الذي يستخدمه: السجل. */
 function txSheet(t) {
   const row = (a, b) => [h('div', { class: 'row kv' }, h('span', { class: 'mu' }, a), h('span', null, b)), line()];
+  // المبلغ يبقى على البند نفسه، ويتغير احتسابه من القسط فقط
+  const open = (nodeOf(t.node).plans || []).map(p => ({ p, left: planState(p, S.tx).left })).filter(x => x.left >= t.amount).sort((a, b) => byFrom(a.p, b.p));
+  const count = p => async () => { const { plan, ...rest } = t; if (!await save([['tx', 'put', p ? { ...rest, plan: p.id } : rest]])) return; close(); render(); toast(p ? planLeft(p) : 'صار مبلغاً عادياً، وعاد إلى الباقي من القسط'); };
+  const fix = planText(t) ? [btn('ليست دفعة قسط', count(null), 'wide')] : open.map(({ p }) => btn(open.length > 1 ? 'دفعة من ' + planName(p) : 'احسبها دفعة قسط', count(p), 'wide'));
   const close = sheet(t.kind === 'inc' ? 'وارد' : 'مصروف', h('div', { class: 'c' }, big(t.kind === 'inc' ? t.amount : -t.amount, t.kind === 'inc' ? 'in' : 'out', true)),
     row('البند', fullName(nodeOf(t.node))), row('التاريخ', dayName(t.date) + ' ' + t.date.slice(0, 4)), t.usd && row('الدولار', unparseAmount(t.usd, 2) + ' بسعر ' + fmt(t.rate)), planText(t) && row('القسط', planText(t).slice(5)), peerText(t) && row('النقل', peerText(t) + (peerOf(t) ? '، ' + S.all.nodes.get(peerOf(t).node).name : '')), t.xr && row('سعر الصرف', fmt(t.xr)), t.note && row('الملاحظة', t.note),
-    h('div', { class: 'row gap' }, btn('تعديل', () => { close(); R = fromTx(t); go('rec'); }, 'pri grow'), btn('حذف', () => removeTx(t), 'del grow')), h('div', { class: 'gap' }, btn('إغلاق', () => close(), 'wide')));
+    h('div', { class: 'row gap' }, btn('تعديل', () => { close(); R = fromTx(t); go('rec'); }, 'pri grow'), btn('حذف', () => removeTx(t), 'del grow')), fix.map(b => h('div', { class: 'gap' }, b)), h('div', { class: 'gap' }, btn('إغلاق', () => close(), 'wide')));
 }
 /* 🔹 نهاية المقطع: txSheet */
 
@@ -1684,10 +1691,13 @@ const rPlans = () => {
   if (own && !l.includes(own)) l.push(own);
   return l.map(p => ({ p, left: planState(p, S.tx, R.edit?.id).left })).filter(x => x.left > 0).sort((a, b) => byFrom(a.p, b.p));
 };
-const planOf = () => { if (R.plan === '') return null; const l = rPlans(); return (l.find(x => x.p.id === R.plan) || l[0])?.p || null; };
+// لا يُحسب مبلغ من القسط إلا باختيار المستخدم: undefined لم يختر بعد، و'' مبلغ عادي، ومعرّف القسط دفعة منه
+const planOf = () => rPlans().find(x => x.p.id === R.plan)?.p || null;
+const planAsk = () => R.plan === undefined && rPlans().length > 0;
 function planRow() {
-  const l = rPlans(), cur = planOf();
-  return l.length ? h('div', { class: 'cells sum owe' }, l.map(({ p, left }) => h('button', { class: p === cur ? 'on' : '', 'aria-pressed': String(p === cur), onclick: () => { R.plan = p === cur ? '' : p.id; render(); } }, h('div', { class: 'mu' }, (p === cur ? '✓ ' : '') + planName(p)), h('div', null, h('span', { class: 'mu' }, p === cur ? 'بقي ' : 'لا تُحسب، بقي '), num(left))))) : null;
+  const l = rPlans(), cur = planOf(), set = v => () => { R.plan = v; render(); };
+  const one = (on, t, x, v, name) => h('button', { class: on ? 'on' : '', 'aria-pressed': String(on), 'aria-label': name, onclick: set(v) }, h('span', null, (on ? '✓ ' : '') + t), h('small', null, x));
+  return l.length ? h('div', { class: 'owe' }, one(R.plan !== undefined && !cur, R.kind === 'exp' ? 'مصروف عادي' : 'وارد عادي', 'القسط لا يتغير', '', R.kind === 'exp' ? 'مصروف عادي' : 'وارد عادي'), l.map(({ p, left }) => one(p === cur, l.length > 1 ? planName(p) : 'دفعة قسط', ['الباقي ', num(left)], p.id, 'دفعة قسط ' + planName(p)))) : null;
 }
 const planWords = kind => kind === 'inc' ? { paid: 'استُلم', total: 'المستلم', before: 'مستلم سابقاً', year: 'المستلم كل سنة', need: 'المتوقع شهرياً' } : { paid: 'دُفع', total: 'المدفوع', before: 'مدفوع سابقاً', year: 'المدفوع كل سنة', need: 'المطلوب شهرياً' };
 function viewPlans() {
@@ -1716,12 +1726,13 @@ function viewPlan(x) {
     rows.push(h('button', { class: 'it', 'aria-expanded': String(open), onclick: () => { open ? S.open.delete(k) : S.open.add(k); render(); } }, h('span', { class: 't' }, (open ? '▴ ' : '▾ ') + y), num(l.reduce((s, t) => s + t.amount, 0))));
     if (open) rows.push(...l.map(t => h('button', { class: 'it kid', onclick: () => txSheet(t) }, h('span', null, h('div', { class: 't' }, dayName(t.date)), t.note && h('div', { class: 'mu' }, t.note)), num(t.amount))));
   }
+  const other = S.tx.reduce((s, t) => s + (t.node === x.n.id && !t.plan ? t.amount : 0), 0);
   if (x.p.paid) rows.push(h('div', { class: 'it' }, h('span', { class: 't' }, w.before), num(x.p.paid)));
   const pay = () => { S.open.clear(); S.ret = 'plans'; S.tab = 'rec'; R = { ...blank(x.n.kind), root: x.n.parent || x.n.id, kid: x.n.parent ? x.n.id : '', plan: x.p.id }; render(); };
   const back = () => { S.plan = ''; for (const k of [...S.open]) if (k.startsWith('py')) S.open.delete(k); render(); };
   const cell = (t, v) => h('div', null, h('div', { class: 'mu' }, t), v), word = t => h('div', { class: 't' }, t);
   return [pageHead(planName(x.p), back),
-    h('div', { class: 'card plan' + (x.left > 0 ? '' : ' done') }, h('div', { class: 'row' }, planRest(x), h('span', { class: 'mu' }, w.paid + ' ' + Math.floor(x.paid / x.p.total * 100) + '%')), planBar(x), planSum(x), h('div', { class: 'due' }, 'يُقيَّد على: ' + fullName(x.n))),
+    h('div', { class: 'card plan' + (x.left > 0 ? '' : ' done') }, h('div', { class: 'row' }, planRest(x), h('span', { class: 'mu' }, w.paid + ' ' + Math.floor(x.paid / x.p.total * 100) + '%')), planBar(x), planSum(x), h('div', { class: 'due' }, 'يُقيَّد على: ' + fullName(x.n)), other > 0 && h('div', { class: 'due' }, (x.n.kind === 'exp' ? 'مصاريف' : 'واردات') + ' أخرى على البند: ', num(other), '، لا تُحسب من القسط')),
     x.left > 0 && x.t && (x.t.over ? h('div', { class: 'card gap warn' }, 'انتهت المدة في ' + monthName(x.t.end) + '، وبقي ', num(x.left), '. يمكنك تمديدها من «تعديل القسط».')
       : h('div', { class: 'cells sum gap' }, cell('المدة الباقية', word(spanText(x.t.left))), cell(w.need, num(x.t.need)), cell('ينتهي في', word(monthName(x.t.end))))),
     h('h2', { class: 'part' }, w.year), rows.length ? h('div', { class: 'card list days' }, rows.map((r, i) => [i ? line() : null, r])) : h('p', { class: 'mu' }, 'لا دفعات بعد'),
@@ -1836,15 +1847,25 @@ function viewMenu() {
 }
 /* 🔹 نهاية المقطع: viewMenu */
 
-/* 🔹 الوظيفة: شاشة التبويبات: الجذور وفروعها، ومصادر الوارد.
-   🔹 الاستخدام: go('tree')
-   🔹 الجزء الذي يستخدمه: القائمة، وأول استخدام. */
+/* 🔹 الوظيفة: إدارة البنود: مربعات للجذور ومصادر الوارد، وصفحة لكل جذر فيها فروعه.
+   🔹 الاستخدام: openSub('tree')، و S.treeRoot للجذر المفتوح
+   🔹 الجزء الذي يستخدمه: الإعدادات، وأول استخدام، والتسجيل حين لا توجد بنود. */
+const kidsText = n => n === 0 ? 'بلا فروع' : n === 1 ? 'فرع واحد' : n === 2 ? 'فرعان' : n + (n < 11 ? ' فروع' : ' فرعاً');
+const hiddenTag = n => n.hidden ? ' (مخفي)' : '';
+function viewRoot({ node, kids }) {
+  const back = () => { S.treeRoot = ''; render(); };
+  return [pageHead(node.name + hiddenTag(node), back, h('button', { class: 'lnk', onclick: () => nodeSheet(node) }, 'تعديل')),
+    h('div', { class: 'part' }, kidsText(kids.length) + (node.plans?.length ? '، وعليه قسط' : '')),
+    kids.length ? h('div', { class: 'card list' }, kids.map((k, i) => [i ? line() : null, h('button', { class: 'it kidr' + (k.hidden ? ' off' : ''), 'aria-label': 'تعديل ' + k.name, onclick: () => nodeSheet(k) }, h('span', { class: 't grow' }, k.name + hiddenTag(k), k.plans?.length > 0 && h('small', null, 'عليه قسط')), h('span', { class: 'go', 'aria-hidden': 'true' }, icon('note')))]))
+      : h('p', { class: 'mu c gap' }, 'يمكنك التسجيل على هذا البند مباشرة، أو إضافة فروع تحته، مثل: سيارة، وتحتها وقود وصيانة.'),
+    h('div', { class: 'dock' }, btn('+ إضافة فروع', () => addSheet(node), 'pri grow'))];
+}
 function viewTree() {
-  const k = S.treeKind, exp = k === 'exp', out = [];
-  const row = (n, kid) => h('button', { class: 'it' + (kid ? ' kid' : '') + (n.hidden ? ' off' : ''), onclick: () => nodeSheet(n) }, !kid && avatar(n), h('span', { class: 't grow' }, n.name + (n.hidden ? ' (مخفي)' : '')), h('span', { class: 'mu' }, 'تعديل'));
-  for (const { node, kids } of treeOf(S.nodes, k)) out.push(h('div', { class: 'card list gaps' }, row(node), kids.map(x => row(x, true)), exp && h('button', { class: 'it kid', onclick: () => addSheet(node) }, h('span', { class: 'ac' }, '+ إضافة فروع'))));
+  const k = S.treeKind, exp = k === 'exp', all = treeOf(S.nodes, k), cur = exp && all.find(x => x.node.id === S.treeRoot);
+  if (cur) return viewRoot(cur);
+  const tile = ({ node, kids }) => h('button', { class: 'tile' + (node.hidden ? ' off' : ''), 'aria-label': (exp ? 'فتح ' : 'تعديل ') + node.name, onclick: () => { if (!exp) return nodeSheet(node); S.treeRoot = node.id; render(); document.getElementById('view').scrollTop = 0; } }, avatar(node), h('span', null, node.name + hiddenTag(node), h('small', null, exp ? kidsText(kids.length) : 'تعديل')));
   return [pageHead('البنود', closeSub), seg([['exp', 'المصروفات'], ['inc', 'الواردات']], k, x => { S.treeKind = x; render(); }),
-    h('div', { class: 'gaps' }), out.length ? out : h('p', { class: 'mu c gap' }, exp ? 'مثال: جذر «سيارة» وتحته «وقود» و«أخرى».' : 'مثال: راتب، حوافز، أخرى.'),
+    all.length ? h('div', { class: 'tiles t3' }, all.map(tile)) : h('p', { class: 'mu c gap' }, exp ? 'مثال: جذر «سيارة» وتحته «وقود» و«أخرى».' : 'مثال: راتب، حوافز، أخرى.'),
     // شريط الإضافة: ثابت أسفل الشاشة مهما طالت القائمة
     h('div', { class: 'dock' }, btn(exp ? '+ إضافة جذر' : '+ إضافة مصدر وارد', () => addSheet(null), 'pri grow'), exp && btn('لصق قائمة', pasteSheet))];
 }
