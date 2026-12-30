@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ahE/LIFnP34Zfz4C3tEvQCgIXuINP0gzOVyyI0G8amo='; style-src 'sha256-ls8RFWq1pSfPMIHkZujHUkhWx3IVfJXBdjgeveHIl1s='; img-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-o+qtg/aU/wRrJClJYYM29p67Vo3eqz5Xrmhf796JhEg='; style-src 'sha256-U1wwiKkzaZe2CCXF8mQgpZbwXR85hf5mjd9MTiiSOAg='; img-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex">
@@ -16,8 +16,8 @@
 <link rel="icon" href="icon-180.png">
 <style>
 /* ألوان المظهرين. --ac للأزرار والروابط، --sel للعنصر المختار، --deep للحقول داخل البطاقات */
-:root{--bg:#f0f3f8;--sf:#fff;--sf2:#e4eaf3;--sf3:#edf1f7;--deep:#eff3f9;--ink:#1c2a44;--mu:#5a6983;--ln:#e6ebf3;--ac:#2a63ab;--on:#fff;--sel:#2f69b3;--in:#1d7646;--out:#b5423a;--warn:#865000;--tr:#dfe6f1;--nav:#fff;--sheet:#fff;--sh:0 2px 12px #1c2a440d;color-scheme:light}
-:root[data-theme=dark]{--bg:#1a2740;--sf:#24344f;--sf2:#2b3d5e;--sf3:#223251;--deep:#1b2944;--ink:#f2f5fb;--mu:#a9b7cf;--ln:#ffffff12;--ac:#6fb1f2;--on:#0d1a30;--sel:#3c6fb8;--in:#86dcab;--out:#f5aaa2;--warn:#ffcf86;--tr:#2f4166;--nav:#1f2e4b;--sheet:#1f2e4a;--sh:none;color-scheme:dark}
+:root{--bg:#f0f3f8;--sf:#fff;--sf2:#e4eaf3;--sf3:#edf1f7;--deep:#eff3f9;--ink:#1c2a44;--mu:#5a6983;--ln:#e6ebf3;--ac:#2a63ab;--on:#fff;--sel:#2f69b3;--in:#1d7646;--out:#b5423a;--warn:#865000;--tr:#dfe6f1;--navf:#fff;--navi:#4d5c77;--sheet:#fff;--sh:0 2px 12px #1c2a440d;--edge:#b4c3db;color-scheme:light}
+:root[data-theme=dark]{--bg:#1a2740;--sf:#24344f;--sf2:#2b3d5e;--sf3:#223251;--deep:#1b2944;--ink:#f2f5fb;--mu:#a9b7cf;--ln:#ffffff12;--ac:#6fb1f2;--on:#0d1a30;--sel:#3c6fb8;--in:#86dcab;--out:#f5aaa2;--warn:#ffcf86;--tr:#2f4166;--navf:#2b3d5e;--navi:#c9d6ec;--sheet:#1f2e4a;--sh:none;--edge:#46608f;color-scheme:dark}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;overflow:hidden;background:var(--bg)}
 body{font:16px/1.5 -apple-system,"SF Arabic","Segoe UI",Tahoma,sans-serif;color:var(--ink);-webkit-text-size-adjust:100%}
@@ -67,7 +67,7 @@ svg{width:24px;height:24px;display:block;fill:none;stroke:currentColor;stroke-wi
 /* الرئيسية */
 .strip{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -20px;padding:4px 30px 2px;scrollbar-width:none}.strip::-webkit-scrollbar{display:none}
 .w{flex:0 0 calc(100% - 24px);scroll-snap-align:center;border-radius:26px;padding:19px 22px;background:linear-gradient(135deg,var(--w1),var(--w2));color:#fff;text-align:right;display:flex;flex-direction:column;justify-content:space-between;gap:9px;min-height:178px}.one .w{flex-basis:100%}.one{padding-inline:20px}
-.w .t{font-size:19px;font-weight:600;overflow-wrap:anywhere}.wm{font-size:14px;color:#ffffffdb}.wn{font-size:36px;line-height:1.25}.w .wm .n{font-weight:600;color:#fff}.wc{border-top:1px solid #ffffff30;padding-top:8px}
+.w .t{font-size:19px;font-weight:600;overflow-wrap:anywhere}.wm{font-size:14px;color:#ffffffdb}.wn{font-size:36px;line-height:1.25}.w .wm .n{font-weight:600;color:#fff}.w .wm .wi,.w .wm .we{font-weight:700;font-size:16px}.w .wm .wi{color:#a4f7c4}.w .wm .we{color:#ffc4bd}.wc{border-top:1px solid #ffffff30;padding-top:8px}
 .dots{display:flex;justify-content:center;gap:7px;margin-top:12px}.dots i{width:7px;height:7px;border-radius:50%;background:var(--mu);opacity:.45}.dots .on{background:var(--ink);opacity:1}
 .acts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:18px 0 4px}.act{font-size:14.5px;padding:2px 0}span.ai{width:58px;height:58px;border-radius:20px;background:var(--sf);box-shadow:var(--sh);display:flex;align-items:center;justify-content:center;margin:0 auto 6px}.ai svg{width:27px;height:27px}
 .ttl{margin:14px 4px 4px}.ttl .lnk{color:var(--mu)}
@@ -75,9 +75,9 @@ svg{width:24px;height:24px;display:block;fill:none;stroke:currentColor;stroke-wi
 .kind{font-size:21px;font-weight:600;min-height:44px;padding:0 10px}.kind small{font-size:15px;color:var(--mu);margin-inline-start:7px;font-weight:400}.bn{display:flex;align-items:center;gap:7px;max-width:34%;overflow-wrap:anywhere;line-height:1.25}
 .rec .hdr{margin-bottom:6px;flex:none}.up{flex:1;min-height:0;overflow-y:auto;margin:0 -4px;padding:2px 4px 10px}
 .tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}.tile{border-radius:19px;background:var(--sf);box-shadow:var(--sh);padding:11px 4px 9px;font-size:14px;line-height:1.25;display:flex;flex-direction:column;align-items:center;gap:6px;min-height:88px;overflow-wrap:anywhere}.tile[aria-pressed=true]{background:var(--sel);color:#fff;font-weight:600}.tile[aria-pressed=true] .av{background:#ffffff26;color:#fff}
-.kids{margin-top:10px;padding:8px;display:flex;flex-wrap:wrap;gap:5px}.kids .chip{flex:1 0 auto;max-width:100%;padding:6px 14px}
+.kids{margin-top:11px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.kids .chip{min-height:48px;border-radius:15px;padding:6px 8px;font-weight:500;background:var(--sf2);box-shadow:inset 0 0 0 1.4px var(--edge)}.kids .chip[aria-pressed=true]{background:var(--sel);box-shadow:none;font-weight:600}
 .owe{margin-top:10px}.owe button{padding:7px 4px;border-radius:16px;line-height:1.4}.owe .on{box-shadow:inset 0 0 0 2px var(--ac)}.owe .on div:first-child{color:var(--ac)}
-.money{flex:none;padding:9px 18px 7px}.money>.row:first-child{min-height:38px}.amt{display:block;width:100%;text-align:right;border-radius:12px}.amt.zero{color:var(--mu)}.money .big{font-size:42px;line-height:1.2}.money .big.long{font-size:32px}.amt.sel .n{background:color-mix(in srgb,currentColor 18%,transparent);border-radius:8px}
+.money{flex:none;padding:9px 18px 7px;box-shadow:inset 0 0 0 2px var(--ac)}.money .big{display:flex;align-items:center;justify-content:flex-end;gap:5px}.money .big::after{content:"";width:3px;height:1em;border-radius:2px;background:var(--ac);flex:none;animation:caret 1.1s steps(1) infinite}@keyframes caret{50%{opacity:0}}.money>.row:first-child{min-height:38px}.amt{display:block;width:100%;text-align:right;border-radius:12px}.amt.zero{color:var(--mu)}.money .big{font-size:42px;line-height:1.2}.money .big.long{font-size:32px}.amt.sel .n{background:color-mix(in srgb,currentColor 18%,transparent);border-radius:8px}
 .card .sg.cur{padding:3px;flex:none;border-radius:12px}.sg.cur button{min-height:32px;min-width:56px;font-size:14px;border-radius:9px}.xr{padding:4px 0;min-height:0;font-size:inherit;text-align:start}
 .mrow{gap:14px}.mb{display:flex;align-items:center;gap:7px;min-height:42px;color:var(--mu);font-size:14.5px;position:relative;white-space:nowrap}.mb svg{width:20px;height:20px}.nb{min-width:0}.nb span{overflow:hidden;text-overflow:ellipsis}.nb.on{color:var(--ink)}.past{color:var(--warn)}.date input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
 .k{direction:ltr;display:grid;grid-template-columns:repeat(3,1fr);gap:9px;flex:none;padding-top:12px}.k button{height:54px;border-radius:17px;font-size:26px;font-weight:500;background:var(--sf2);display:flex;align-items:center;justify-content:center}.k button:nth-child(10),.k button:nth-child(12){background:var(--sf3);color:var(--mu)}.k svg{width:28px;height:28px}
@@ -111,21 +111,26 @@ label.lb{display:block;margin-top:12px}label.lb>span{display:block;font-size:14p
 #dim.mid{align-items:center;padding:22px}#dim.mid .sheet{border-radius:24px;padding-bottom:20px;max-height:100%}
 #dim.drop{align-items:flex-start;justify-content:flex-end;padding-inline:20px}#dim.drop .sheet{width:min(300px,100%);border-radius:20px;padding:4px 16px}#dim.drop h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.boxrow .t{line-height:1.35}.boxrow.cur .t{font-weight:600}.new{color:var(--ac);font-weight:600;justify-content:flex-start}
 .sw{width:42px;height:42px;border-radius:50%;background:var(--c);border:5px solid var(--sheet);box-shadow:0 0 0 1.5px var(--tr)}.sw[aria-pressed=true]{box-shadow:0 0 0 3px var(--ink)}
-#toast{position:fixed;left:20px;right:20px;max-width:520px;margin:auto;bottom:calc(104px + env(safe-area-inset-bottom));background:#f3f6fb;color:#14213a;border-radius:16px;padding:6px 17px;min-height:50px;z-index:9;display:flex;justify-content:space-between;align-items:center;gap:12px;box-shadow:0 10px 30px #0005}[data-theme=light] #toast{background:#1c2a44;color:#fff}#toast button{font-weight:600;min-height:44px;padding:0 8px}body:has(#dim) #toast,body:has(.rec) #toast{bottom:auto;top:calc(12px + env(safe-area-inset-top))}
+#toast{position:fixed;left:20px;right:20px;max-width:520px;margin:auto;bottom:calc(112px + env(safe-area-inset-bottom));background:#f3f6fb;color:#14213a;border-radius:16px;padding:6px 17px;min-height:50px;z-index:9;display:flex;justify-content:space-between;align-items:center;gap:12px;box-shadow:0 10px 30px #0005}[data-theme=light] #toast{background:#1c2a44;color:#fff}#toast button{font-weight:600;min-height:44px;padding:0 8px}body:has(#dim) #toast,body:has(.rec) #toast{bottom:auto;top:calc(12px + env(safe-area-inset-top))}
 #flash{position:fixed;z-index:8;left:50%;top:42%;transform:translate(-50%,-50%);width:222px;padding:18px 16px;border-radius:26px;text-align:center;background:var(--sf2);color:var(--ink);box-shadow:0 20px 60px #0008;pointer-events:none;animation:pop .14s ease-out;--c:var(--mu)}[data-theme=light] #flash{background:#fff}
 #flash.out{--c:var(--out)}#flash.in{--c:var(--in)}#flash .ok{width:46px;height:46px;border-radius:50%;margin:0 auto 7px;background:var(--c);color:var(--sf);font-size:25px;line-height:46px;font-weight:700}#flash .n{font-size:20px}#flash.gone .n{color:var(--mu);text-decoration:line-through}#flash .nm{overflow-wrap:anywhere;line-height:1.35;margin-top:2px}#flash .warn{margin-top:6px;font-size:14px;line-height:1.4}
-@keyframes pop{from{opacity:0;transform:translate(-50%,-50%) scale(.9)}}@media (prefers-reduced-motion:reduce){#flash{animation:none}}
+@keyframes pop{from{opacity:0;transform:translate(-50%,-50%) scale(.9)}}@media (prefers-reduced-motion:reduce){#flash,.money .big::after{animation:none}}
+/* تفاصيل الصندوق */
+.hero{min-height:0;cursor:default}.st{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}.st .card{padding:13px 16px;min-width:0}.st b{display:block;font-weight:600;font-size:18px;line-height:1.4;overflow-wrap:anywhere}.st .mu{font-size:13.5px;overflow-wrap:anywhere}.st .mu .n{font-weight:500}.sech{margin:20px 4px 8px}.lgd{display:flex;align-items:center;gap:6px}.lgd i{width:11px;height:11px;border-radius:3px}.lgd .be{margin-inline-start:8px}.bi,.cb .bi{background:var(--in)}.be,.cb .be{background:var(--out)}
+.duoc{margin-top:0;gap:12px}.duoc .cb{gap:4px}.duoc .cb i{border-radius:5px 5px 2px 2px}.lc{width:100%;height:auto;stroke:var(--ac);stroke-width:3}.lc .fillc{fill:var(--ac);fill-opacity:.13;stroke:none}.lc .endc{fill:var(--ac);stroke:none}.lcx{display:flex;text-align:center;color:var(--mu)}.lcx small{flex:1;font-size:11.5px}.bar.binc b{background:var(--in)}
 /* الواجهة الافتتاحية */
 .intro{text-align:center;display:flex;flex-direction:column;min-height:100%;padding:0 8px}.dial{width:124px;height:124px;margin:16px auto 0;color:var(--ink)}.dial path,.dial circle{fill:none;stroke:currentColor}.dial .hot{stroke:#f3981a}.nm1{font-size:40px;font-weight:700;line-height:1.35;margin-top:6px}.intro>.mu{margin-bottom:16px}.ft{display:flex;gap:14px;align-items:center;text-align:right;padding:11px 2px}.ft b{font-weight:600;line-height:1.35}.fi{width:40px;height:40px;border-radius:50%;background:var(--sf);color:#f3981a;display:flex;align-items:center;justify-content:center;flex:none}[data-theme=light] .fi{color:#b06a00}.fi svg{width:20px;height:20px}
 .made{display:flex;align-items:center;justify-content:center;gap:14px;text-align:left;margin-top:auto;padding-top:26px}.made img{width:62px;height:62px;border-radius:50%}.made b{display:block;font-size:18px;font-weight:600;line-height:1.3}.intro>.cp{font-size:13px;margin:12px 0 0}
 .step{display:flex;gap:14px;padding:15px 0}.num{font-size:26px;font-weight:600;color:var(--ac);width:24px;flex:none;line-height:1.2}
 .hdr+.intro{min-height:0}
 /* شريط التنقل */
-nav{flex:none;display:flex;background:var(--nav);padding:9px 10px calc(7px + env(safe-area-inset-bottom));box-shadow:0 -1px 0 var(--ln)}
-nav button{flex:1;min-height:50px;font-size:12.5px;color:var(--mu)}nav svg{width:25px;height:25px;margin:0 auto 2px}nav button:last-child svg{stroke-width:3.6}nav [aria-current]{color:var(--ac);font-weight:600}
+nav{flex:none;display:flex;gap:3px;background:var(--navf);margin:0 14px max(12px,calc(env(safe-area-inset-bottom) - 8px));border-radius:26px;padding:7px;box-shadow:0 8px 24px #0005,inset 0 0 0 1px var(--ln);position:relative;z-index:2}[data-theme=light] nav{box-shadow:0 6px 22px #1c2a4426}
+nav button{flex:1;min-width:0;min-height:54px;font-size:13px;color:var(--navi);border-radius:20px}nav svg{width:25px;height:25px;margin:0 auto 1px}nav button:last-child svg{stroke-width:3.6}nav [aria-current]{background:var(--sel);color:#fff;font-weight:700}nav [aria-current]:not(:last-child) svg{stroke-width:2.4}
+nav .plus{flex:0 0 64px;height:64px;border-radius:50%;background:var(--ac);color:var(--on);margin:-20px 5px 0;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 20px #0005}nav .plus svg{width:32px;height:32px;margin:0;stroke-width:2.4}#view:has(+nav){padding-bottom:40px}
 @media (max-height:780px){.k{gap:7px;padding-top:9px}.k button{height:46px}.sv{margin-top:9px}.sv .btn{min-height:50px}.money{padding:5px 16px 3px}.money .big{font-size:36px}.tile{min-height:78px;padding:8px 4px 7px}.tile .av{width:36px;height:36px}}
 @media (max-height:640px){.k{gap:5px}.k button{height:38px;font-size:22px}.sv .btn{min-height:44px}.rec .hdr{margin-bottom:2px}.money .big{font-size:30px}.mb{min-height:36px}.tile{min-height:0;gap:3px;font-size:13px}.tile .av{width:28px;height:28px;font-size:14px;border-radius:10px}}
 @media (max-width:360px){#view{padding-inline:14px}.strip{margin-inline:-14px}.wn{font-size:29px}.big{font-size:29px}}
+.st .card:last-child:nth-child(odd){grid-column:1/-1}
 </style>
 </head>
 <body>
@@ -133,7 +138,7 @@ nav button{flex:1;min-height:50px;font-size:12.5px;color:var(--mu)}nav svg{width
 <script>
 'use strict';
 /* قاصة: المنطق الأساسي (حسابات، تشفير، ملفات). لا يلمس الشاشة. */
-const APP_VERSION = 'v13';
+const APP_VERSION = 'v14';
 const KDF_ITERATIONS = 600000; // توصية OWASP لـ PBKDF2-HMAC-SHA256
 const MAX_AMOUNT = 999999999999;
 const MONTHS = ['كانون الثاني', 'شباط', 'آذار', 'نيسان', 'أيار', 'حزيران', 'تموز', 'آب', 'أيلول', 'تشرين الأول', 'تشرين الثاني', 'كانون الأول'];
@@ -215,6 +220,30 @@ const byFrom = (a, b) => (a.from || '') < (b.from || '') ? -1 : (a.from || '') >
 // أقساط v11 كانت بعام دراسي y: يصبح العام جزءاً من الاسم، بلا مدة
 function fixPlan(p, node) { return p.name !== undefined ? p : { id: p.id, name: node.name.slice(0, 28).trim() + (p.y ? ' ' + p.y + '–' + (p.y + 1) : ''), total: p.total, paid: p.paid, from: p.y ? p.y + '-09' : '', months: 0 }; }
 /* 🔹 نهاية المقطع: planState / planTime / planName */
+
+/* 🔹 الوظيفة: إحصائيات صندوق واحد لفترة: شهر أو سنة أو كل الفترات. المقارنة عادلة: حتى اليوم نفسه من الفترة السابقة.
+   🔹 الاستخدام: boxStats(tx, nodes, box, 'month', '2027-06-20')
+   🔹 الجزء الذي يستخدمه: صفحة تفاصيل الصندوق. */
+function boxStats(tx, nodes, box, per, today) {
+  const ym = today.slice(0, 7), prefix = per === 'month' ? ym : per === 'year' ? ym.slice(0, 4) : '', t = totals(tx, nodes, prefix), inP = tx.filter(x => x.date.startsWith(prefix));
+  const first = tx.reduce((m, x) => !m || x.date < m ? x.date : m, ''), exp = (from, to) => tx.reduce((s, x) => x.kind === 'exp' && x.date >= from && x.date <= to ? s + x.amount : s, 0);
+  const start = per === 'month' ? ym + '-01' : per === 'year' ? prefix + '-01-01' : '', from = first > start ? first : start, day = s => Date.UTC(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8)) / 864e5;
+  const days = first && from <= today ? day(today) - day(from) + 1 : 0, spent = exp(from, today), max = kind => inP.filter(x => x.kind === kind).reduce((m, x) => !m || x.amount > m.amount ? x : m, null);
+  let cmp = null;
+  if (per !== 'all') {
+    const p = per === 'month' ? shiftMonth(ym, -1) : String(+prefix - 1), tail = today.slice(p.length), old = exp(p, p + tail);
+    if (old) cmp = { p, exp: old, pct: Math.round((spent - old) / old * 100) };
+  }
+  // الأشهر الأخيرة، من أول شهر فيه عمليات، حتى ستة
+  const months = [];
+  for (let i = 5; i >= 0; i--) { const m = shiftMonth(ym, -i); if (first && m >= first.slice(0, 7)) { const q = totals(tx, nodes, m); months.push({ ym: m, inc: q.inc, exp: q.exp, bal: runningBalance(tx, box.opening, m + '-31') }); } }
+  const bal = runningBalance(tx, box.opening, ym + '-31'), before = start ? runningBalance(tx, box.opening, shiftMonth(start.slice(0, 7), -1) + '-31') : box.opening;
+  // المعدل الشهري من الأشهر المكتملة فقط، لأن الشهر الحالي لم ينته
+  const full = months.slice(0, -1), monthly = full.length ? Math.round(full.reduce((s, m) => s + m.exp, 0) / full.length) : 0;
+  const byDay = new Map(); for (const x of inP) if (x.kind === 'exp') byDay.set(x.date, (byDay.get(x.date) || 0) + x.amount);
+  return { t, cmp, months, bal, before, change: bal - before, monthly, lasts: box.carry && monthly && bal > 0 ? Math.floor(bal / monthly) : null, days, daily: days && spent ? Math.round(spent / days) : 0, maxExp: max('exp'), maxInc: max('inc'), topDay: [...byDay].sort((p, q) => q[1] - p[1] || (p[0] < q[0] ? 1 : -1))[0]?.[0] || '' };
+}
+/* 🔹 نهاية المقطع: boxStats */
 
 /* 🔹 الوظيفة: تاريخ محلي بصيغة YYYY-MM-DD.
    🔹 الاستخدام: dayStr() لليوم، أو dayStr(date)
@@ -573,7 +602,7 @@ function exportSheets(tx, nodes, prefix, box, peer = () => '') {
 /* 🔹 نهاية المقطع: exportSheets */
 /* قاصة: الواجهة والتخزين المحلي. كل نص يكتبه المستخدم يُعرض بـ textContent فقط. */
 const ICONS = {
-  home: 'M4 11l8-7 8 7v9h-5v-6H9v6H4z', log: 'M5 6h14M5 12h14M5 18h9', rep: 'M5 20V11M12 20V4M19 20v-6', menu: 'M5 12h.01M12 12h.01M19 12h.01', reload: 'M20 11a8 8 0 1 0-2.3 6.3M20 4v7h-7',
+  plus: 'M12 5v14M5 12h14', home: 'M4 11l8-7 8 7v9h-5v-6H9v6H4z', log: 'M5 6h14M5 12h14M5 18h9', rep: 'M5 20V11M12 20V4M19 20v-6', menu: 'M5 12h.01M12 12h.01M19 12h.01', reload: 'M20 11a8 8 0 1 0-2.3 6.3M20 4v7h-7',
   back: 'M9 5l7 7-7 7', up: 'M12 20V5M6 11l6-6 6 6', down: 'M12 4v15M6 13l6 6 6-6', swap: 'M4 8h15l-4-4M20 16H5l4 4', swapv: 'M8 4v15l-4-4M16 20V5l4 4', pay: 'M5.5 6h13A2.5 2.5 0 0 1 21 8.500v8a2.500 2.500 0 0 1-2.500 2.500h-13A2.500 2.500 0 0 1 3 16.500v-8A2.500 2.500 0 0 1 5.500 6zM3 11h18',
   cal: 'M6.500 5h11A2.500 2.500 0 0 1 20 7.500v10a2.500 2.500 0 0 1-2.500 2.500h-11A2.500 2.500 0 0 1 4 17.500v-10A2.500 2.500 0 0 1 6.500 5zM4 10h16M9 3v4M15 3v4', note: 'M5 19l1-4L16 5l3 3L9 18z', find: 'M17.500 11a6.500 6.500 0 1 1-13 0 6.500 6.500 0 0 1 13 0zM16 16l4 4', del: 'M9 6h10a1.500 1.500 0 0 1 1.500 1.500v9A1.500 1.500 0 0 1 19 18H9l-6-6zM11.500 9.500l5 5M16.500 9.500l-5 5',
   grid: 'M4 6a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zM13 6a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2h-3a2 2 0 0 1-2-2zM4 15a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zM13 15a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2h-3a2 2 0 0 1-2-2z',
@@ -582,7 +611,7 @@ const ICONS = {
 const TABS = [['home', 'الرئيسية'], ['log', 'السجل'], ['rep', 'التقارير'], ['menu', 'المزيد']];
 /* لون لكل صندوق: [النقطة على الكحلي، على الفاتح، بداية تدرج البطاقة، نهايته]. لا أحمر ولا أخضر لأنهما للمصروف والوارد */
 const COLORS = [['#6fb1f2', '#2f69b3', '#3c6fb8', '#274a85'], ['#c3a6ff', '#7450b8', '#7a5bb5', '#4c3880'], ['#5fd0c5', '#137a70', '#2b827b', '#1c5553'], ['#ffc766', '#8f5c00', '#a5742c', '#6b4817'], ['#ff9ec7', '#a8396f', '#a84f7d', '#6e3154'], ['#a9b7cf', '#4f617f', '#566a8c', '#36455f']];
-const DEFAULTS = { box: '', theme: 'dark', look: 3, lastRate: 0, lastBackup: 0, firstUse: 0, snooze: 0, welcomed: false, intro: false };
+const DEFAULTS = { box: '', theme: 'dark', look: 3, lastRate: 0, lastBackup: 0, firstUse: 0, snooze: 0, welcomed: false };
 /* 🔹 الوظيفة: حدود فترة (شهر أو سنة)، وحالة فلاتر السجل. الافتراضي هذا الشهر.
    🔹 الاستخدام: rangeOf('2027-01')، newLog()، newLog({ node })
    🔹 الجزء الذي يستخدمه: السجل. */
@@ -593,7 +622,7 @@ function rangeOf(prefix) {
 }
 function newLog(o) { return { q: '', kind: '', node: '', ...rangeOf(dayStr().slice(0, 7)), max: 60, open: new Set(), ...o }; }
 /* 🔹 نهاية المقطع: rangeOf / newLog */
-const S = { all: { boxes: new Map(), nodes: new Map(), tx: new Map() }, zero: false, root: '', tab: 'home', from: 'menu', ret: 'home', nodes: [], tx: [], set: { ...DEFAULTS }, ym: dayStr().slice(0, 7), year: dayStr().slice(0, 4), monthMode: 'sum', yearMode: 'months', open: new Set(), log: newLog(), treeKind: 'exp', db: null, memory: false, waiting: null };
+const S = { all: { boxes: new Map(), nodes: new Map(), tx: new Map() }, zero: false, root: '', tab: 'home', from: 'menu', ret: 'home', entered: false, boxPer: 'month', nodes: [], tx: [], set: { ...DEFAULTS }, ym: dayStr().slice(0, 7), year: dayStr().slice(0, 4), monthMode: 'sum', yearMode: 'months', open: new Set(), log: newLog(), treeKind: 'exp', db: null, memory: false, waiting: null };
 let R = null;
 
 /* 🔹 الوظيفة: إنشاء عنصر في الصفحة بأمان، دون innerHTML.
@@ -807,11 +836,13 @@ function render() {
   const app = document.getElementById('app'), old = document.getElementById('view');
   const same = old && old.dataset.tab === S.tab, top = same ? old.scrollTop : 0, up = same ? old.querySelector('.up')?.scrollTop || 0 : 0;
   document.body.classList.remove('typing');
-  if (!S.set.intro) { app.replaceChildren(h('main', { id: 'view', class: 'full' }, viewIntro('دخول', async () => { if (await saveSet({ intro: true })) render(); }))); return; }
+  if (!S.entered) { const enter = () => { if (S.entered) return; S.entered = true; render(); }; app.replaceChildren(h('main', { id: 'view', class: 'full', onclick: enter }, viewIntro('دخول', enter))); return; }
   if (!S.set.welcomed) { app.replaceChildren(h('main', { id: 'view', class: 'full' }, viewWelcome())); return; }
   const cur = S.tab === 'month' || S.tab === 'year' ? 'rep' : S.tab, nav = TABS.some(([k]) => k === cur);
-  const view = h('main', { id: 'view', class: S.tab === 'rec' ? 'rec' : nav ? '' : 'full', 'data-tab': S.tab }, { home: viewHome, rec: viewRec, log: viewLog, month: viewMonth, year: viewYear, budget: viewBudget, menu: viewMenu, tree: viewTree, plans: viewPlans, about: () => [pageHead('عن التطبيق', closeSub), viewIntro(), h('p', { class: 'mu c' }, 'الإصدار ', h('span', { class: 'n' }, APP_VERSION))] }[S.tab]());
-  app.replaceChildren(...[view, nav && h('nav', null, TABS.map(([k, t]) => h('button', { 'aria-current': k === cur ? 'page' : null, onclick: () => { if (k === 'log') S.log = newLog(); R = null; go(k === 'rep' ? 'month' : k); } }, icon(k), t)))].filter(Boolean));
+  const view = h('main', { id: 'view', class: S.tab === 'rec' ? 'rec' : nav ? '' : 'full', 'data-tab': S.tab }, { home: viewHome, rec: viewRec, log: viewLog, month: viewMonth, year: viewYear, budget: viewBudget, menu: viewMenu, tree: viewTree, plans: viewPlans, box: viewBox, about: () => [pageHead('عن التطبيق', closeSub), viewIntro(), h('p', { class: 'mu c' }, 'الإصدار ', h('span', { class: 'n' }, APP_VERSION))] }[S.tab]());
+  const tabs = TABS.map(([k, t]) => h('button', { 'aria-current': k === cur ? 'page' : null, onclick: () => { if (k === 'log') S.log = newLog(); R = null; go(k === 'rep' ? 'month' : k); } }, icon(k), t));
+  tabs.splice(2, 0, h('button', { class: 'plus', 'aria-label': 'تسجيل مصروف', onclick: () => { S.ret = S.tab; R = blank('exp'); go('rec'); } }, icon('plus')));
+  app.replaceChildren(...[view, nav && h('nav', null, tabs)].filter(Boolean));
   if (S.tab === 'rec' && R) paintAmount();
   if (S.tab === 'home') centerWallet();
   view.scrollTop = top;
@@ -852,10 +883,10 @@ function bars(list, note) {
    🔹 الجزء الذي يستخدمه: أول شاشة عند فتح التطبيق. */
 function wallet(b) {
   const tx = [...S.all.tx.values()].filter(t => t.box === b.id), ym = dayStr().slice(0, 7), t = totals(tx, [...S.all.nodes.values()].filter(n => n.box === b.id), ym), c = COLORS[b.color];
-  const m = v => h('bdi', { class: 'n' }, moneyIn(b, v, v < 0)), e = h('button', { class: 'w', 'data-id': b.id, 'aria-label': 'صندوق ' + b.name, onclick: () => { if (b.id === box().id) boxesSheet(); else e.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' }); } },
+  const m = (v, cls = '') => h('bdi', { class: 'n ' + cls }, moneyIn(b, v, v < 0)), e = h('button', { class: 'w', 'data-id': b.id, 'aria-label': 'صندوق ' + b.name, onclick: () => { if (b.id === box().id) openSub('box'); else e.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' }); } },
     h('div', { class: 'row' }, h('b', { class: 't' }, b.name), h('span', { class: 'wm' }, monthName(ym))),
     h('div', null, h('div', { class: 'wm' }, 'الصافي'), h('div', { class: 'wn' }, m(t.net))),
-    h('div', { class: 'row wm' }, h('span', null, 'وارد ', m(t.inc)), h('span', null, 'مصروف ', m(t.exp))),
+    h('div', { class: 'row wm' }, h('span', null, 'وارد ', m(t.inc, 'wi')), h('span', null, 'مصروف ', m(t.exp, 'we'))),
     b.carry && h('div', { class: 'row wm wc' }, h('span', null, 'التراكمي'), m(runningBalance(tx, b.opening, ym + '-31'))));
   e.style.setProperty('--w1', c[2]); e.style.setProperty('--w2', c[3]);
   return e;
@@ -889,7 +920,53 @@ function centerWallet() {
 }
 /* 🔹 نهاية المقطع: الصفحة الرئيسية */
 
-/* 🔹 الوظيفة: الواجهة الافتتاحية: شعار التطبيق، وتعريف بأقسامه، ثم المصمم والحقوق. تظهر مرة واحدة، ثم من «عن التطبيق».
+/* 🔹 الوظيفة: صفحة تفاصيل الصندوق: إحصائيات تناسب نوعه (شهري أو تراكمي)، وما ليس له بيانات لا يظهر.
+   🔹 الاستخدام: openSub('box') للصندوق الحالي
+   🔹 الجزء الذي يستخدمه: الضغط على بطاقة الصندوق في الرئيسية. */
+const SHORT = ['ك2', 'شباط', 'آذار', 'نيسان', 'أيار', 'حزيران', 'تموز', 'آب', 'أيلول', 'ت1', 'ت2', 'ك1'];
+const shortMonth = ym => SHORT[+ym.slice(5) - 1];
+function duoBars(list) {
+  const max = Math.max(...list.map(x => Math.max(x.inc, x.exp))), col = (v, c) => { const b = h('i', { class: c }); b.style.setProperty('height', (v ? Math.max(3, v / max * 100) : 0) + '%'); return b; };
+  return h('div', { class: 'card' }, h('div', { class: 'cols duoc', role: 'img', 'aria-label': 'الوارد والمصروف في آخر الأشهر' }, list.map(x => h('span', null, h('span', { class: 'cb' }, col(x.inc, 'bi'), col(x.exp, 'be')), h('small', null, shortMonth(x.ym))))));
+}
+function lineChart(list) {
+  const ns = 'http://www.w3.org/2000/svg', s = document.createElementNS(ns, 'svg'), v = list.map(x => x.bal), hi = Math.max(...v, 0), lo = Math.min(...v, 0), w = 360, step = w / list.length;
+  const pt = v.map((b, i) => [w - step * (i + .5), 84 - (hi === lo ? 0 : (b - lo) / (hi - lo) * 74)]), add = (tag, o) => { const e = document.createElementNS(ns, tag); for (const k in o) e.setAttribute(k, o[k]); s.append(e); }, d = 'M' + pt.map(p => p.map(n => n.toFixed(1)).join(' ')).join('L'), end = pt[pt.length - 1];
+  s.setAttribute('viewBox', '0 0 360 92'); s.setAttribute('class', 'lc'); s.setAttribute('role', 'img'); s.setAttribute('aria-label', 'حركة الرصيد في آخر الأشهر');
+  add('path', { class: 'fillc', d: d + `L${end[0].toFixed(1)} 90L${pt[0][0].toFixed(1)} 90Z` }); add('path', { d }); add('circle', { class: 'endc', cx: end[0], cy: end[1], r: 5.5 });
+  return h('div', { class: 'card' }, s, h('div', { class: 'lcx' }, list.map(x => h('small', null, shortMonth(x.ym)))));
+}
+function viewBox() {
+  const b = box(), per = S.boxPer || 'month', now = dayStr(), ym = now.slice(0, 7), prefix = per === 'month' ? ym : per === 'year' ? ym.slice(0, 4) : '', c = COLORS[b.color];
+  const s = boxStats(S.tx, S.nodes, b, per, now), t = s.t, get = n => t.sum.get(n.id) || 0;
+  const cell = (k, v, sub) => h('div', { class: 'card' }, h('div', { class: 'mu' }, k), h('b', null, v), sub && h('div', { class: 'mu' }, sub)), dl = (k, v) => h('div', { class: 'row kv' }, h('span', null, k), v), list = rows => h('div', { class: 'card list' }, rows.map((r, i) => [i ? line() : null, r])), sec = (title, extra) => h('div', { class: 'row sech' }, h('h2', null, title), extra);
+  const hero = h('div', { class: 'w hero' }, h('div', { class: 'row wm' }, h('span', null, b.carry ? 'الرصيد التراكمي الآن' : 'صافي ' + (per === 'month' ? monthName(ym) : per === 'year' ? 'سنة ' + prefix : 'كل الفترات')), h('span', null, isUsd() ? 'دولار' : 'دينار')),
+    h('div', { class: 'wn' }, h('bdi', { class: 'n' }, money(b.carry ? s.bal : t.net, (b.carry ? s.bal : t.net) < 0))), h('div', { class: 'row wm' }, h('span', null, 'وارد ', h('bdi', { class: 'n wi' }, money(t.inc))), h('span', null, 'مصروف ', h('bdi', { class: 'n we' }, money(t.exp)))));
+  hero.style.setProperty('--w1', c[2]); hero.style.setProperty('--w2', c[3]);
+  const top = (kind, n) => sortTree(treeOf(S.nodes, kind), get).filter(x => get(x.node)).slice(0, n).map((x, i, l) => h('button', { class: 'it', onclick: () => openLog(x.node.id, prefix) }, avatar(x.node), h('span', { class: 'grow' }, h('span', { class: 'row' }, h('span', { class: 't' }, x.node.name), num(get(x.node))), h('div', { class: 'bar ' + (kind === 'inc' ? 'binc' : '') }, h('b', { width: (get(x.node) / get(l[0].node) * 100).toFixed(1) + '%' })))));
+  const cells = [], pct = v => h('bdi', { class: 'n' }, (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v) + '%');
+  if (b.carry) cells.push(cell('تغيّر الرصيد', num(s.change, s.change < 0 ? 'out' : s.change > 0 ? 'in' : '', true), ['كان ', num(s.before)]));
+  if (s.cmp) cells.push(cell('مقارنة ' + (per === 'month' ? 'ب' + MONTHS[+s.cmp.p.slice(5) - 1] : 'بسنة ' + s.cmp.p), h('span', { class: s.cmp.pct > 0 ? 'out' : 'in' }, pct(s.cmp.pct), ' مصروف'), ['كان ', num(s.cmp.exp), ' حتى اليوم نفسه']));
+  if (s.lasts !== null) cells.push(cell('الرصيد يكفي', s.lasts > 240 ? 'أكثر من 20 سنة' : s.lasts ? spanText(s.lasts) : 'أقل من شهر', ['بمعدل ', num(s.monthly), ' شهرياً']));
+  if (s.daily) cells.push(cell('معدل المصروف اليومي', num(s.daily), 'على ' + (s.days === 1 ? 'يوم واحد' : s.days === 2 ? 'يومين' : s.days + (s.days % 100 >= 3 && s.days % 100 <= 10 ? ' أيام' : s.days % 100 >= 11 ? ' يوماً' : ' يوم'))));
+  if (!b.carry && t.inc) cells.push(t.net >= 0 ? cell('وفّرت', h('span', { class: 'in' }, h('bdi', { class: 'n' }, Math.round(t.net / t.inc * 100) + '%')), 'من وارداتك') : cell('صرفت أكثر من الوارد', num(-t.net, 'out'), 'زيادة على وارداتك'));
+  for (const [x, k] of b.carry ? [[s.maxInc, 'أعلى وارد'], [s.maxExp, 'أعلى مصروف']] : [[s.maxExp, 'أعلى مصروف'], [s.maxInc, 'أعلى وارد']]) if (x) cells.push(cell(k, num(x.amount), fullName(nodeOf(x.node))));
+  const mv = new Map();
+  for (const x of S.tx) if (x.date.startsWith(prefix)) { const p = peerOf(x), nm = p ? S.all.boxes.get(p.box).name : x.gone; if (nm) mv.set(x.kind + nm, { nm, kind: x.kind, v: (mv.get(x.kind + nm)?.v || 0) + x.amount }); }
+  const plans = ['exp', 'inc'].flatMap(k => { const l = openPlans(k), need = l.reduce((a, x) => a + (x.t && !x.t.over ? x.t.need : 0), 0); return l.length ? [dl(k === 'exp' ? 'الباقي عليّ' : 'الباقي لي', num(l.reduce((a, x) => a + x.left, 0))), need ? dl(planWords(k).need, num(need)) : null] : []; }).filter(Boolean);
+  const best = top('exp', b.carry ? 3 : 5), src = b.carry ? top('inc', 3) : [];
+  return [pageHead(b.name, closeSub, h('button', { class: 'lnk', onclick: () => boxSheet(b) }, 'تعديل')), hero, h('div', { class: 'gaps' }), seg([['month', 'هذا الشهر'], ['year', 'هذه السنة'], ['all', 'الكل']], per, k => { S.boxPer = k; render(); }),
+    !S.tx.length ? h('div', { class: 'card gap c mu' }, 'لا إحصائيات بعد. تظهر هنا بعد تسجيل أول عملية.') : !t.count ? h('div', { class: 'card gap c mu' }, 'لا عمليات في هذه الفترة.') : null,
+    cells.length > 0 && h('div', { class: 'st' }, cells),
+    b.carry ? s.months.length > 1 && [sec('حركة الرصيد'), lineChart(s.months)] : s.months.length > 1 && [sec('آخر ' + (s.months.length === 2 ? 'شهرين' : s.months.length + ' أشهر'), h('span', { class: 'mu lgd' }, h('i', { class: 'bi' }), 'وارد', h('i', { class: 'be' }), 'مصروف')), duoBars(s.months)],
+    src.length > 0 && [sec('مصادر الوارد'), list(src)], best.length > 0 && [sec('أعلى البنود'), list(best)], plans.length > 0 && [sec('الأقساط'), list(plans)],
+    mv.size > 0 && [sec('المناقلات'), list([...mv.values()].map(x => dl((x.kind === 'exp' ? 'خرج إلى ' : 'دخل من ') + x.nm, num(x.kind === 'exp' ? -x.v : x.v, x.kind === 'exp' ? 'out' : 'in', true))))],
+    t.count > 0 && [sec('أرقام أخرى'), list([dl('عدد العمليات', h('span', { class: 'n' }, fmt(t.count))), s.topDay && dl('أكثر يوم صرفاً', dayName(s.topDay) + (s.topDay.slice(0, 4) === now.slice(0, 4) ? '' : ' ' + s.topDay.slice(0, 4)))].filter(Boolean))],
+    h('div', { class: 'row gap' }, btn('سجل الصندوق', () => { S.log = newLog(rangeOf(prefix)); go('log'); }, 'grow'), btn('تصدير Excel', () => exportSheet(prefix || ym), 'grow'))];
+}
+/* 🔹 نهاية المقطع: صفحة تفاصيل الصندوق */
+
+/* 🔹 الوظيفة: الواجهة الافتتاحية: شعار التطبيق، وتعريف بأقسامه، ثم المصمم والحقوق. تظهر عند كل فتح جديد للتطبيق، واللمس في أي مكان يدخل، وتبقى في «عن التطبيق».
    🔹 الاستخدام: viewIntro('دخول', f)
    🔹 الجزء الذي يستخدمه: أول فتح، و«المزيد». */
 function dial() {
@@ -1177,7 +1254,7 @@ function viewRec() {
   return [
     h('div', { class: 'row hdr' }, h('button', { class: 'ib', 'aria-label': 'رجوع', onclick: leaveRec }, icon('back')), h('button', { class: 'kind ' + (exp ? 'out' : 'in'), 'aria-label': 'تغيير النوع إلى ' + (exp ? 'وارد' : 'مصروف'), onclick: flip }, (R.edit ? 'تعديل ' : '') + (exp ? 'مصروف' : 'وارد'), h('small', null, '⇄')), h('span', { class: 'mu bn' }, dot(box()), box().name)),
     h('div', { class: 'up' }, roots.length ? [h('div', { class: 'tiles' }, roots.map(({ node }) => h('button', { class: 'tile', 'aria-pressed': String(node.id === R.root), onclick: () => { R.root = node.id; R.kid = ''; R.plan = undefined; render(); document.querySelector('.kids')?.scrollIntoView({ block: 'nearest' }); } }, avatar(node), h('span', null, node.name)))),
-      kids.length ? h('div', { class: 'card kids' }, kids.map(n => h('button', { class: 'chip', 'aria-pressed': String(n.id === R.kid), onclick: () => { R.kid = n.id; R.plan = undefined; render(); document.querySelector('.owe')?.scrollIntoView({ block: 'nearest' }); } }, n.name))) : null, planRow()]
+      kids.length ? h('div', { class: 'kids' }, kids.map(n => h('button', { class: 'chip', 'aria-pressed': String(n.id === R.kid), onclick: () => { R.kid = n.id; R.plan = undefined; render(); document.querySelector('.owe')?.scrollIntoView({ block: 'nearest' }); } }, n.name))) : null, planRow()]
       : h('div', { class: 'gap' }, btn(exp ? 'إضافة جذر' : 'إضافة مصدر وارد', () => { S.treeKind = R.kind; openSub('tree'); }, 'wide'))),
     amountCard(), noteBox(), keyPad(),
     h('div', { class: 'row sv' }, R.edit && h('button', { class: 'btn del', 'aria-label': 'حذف', onclick: () => removeTx(R.edit) }, icon('bin')), btn(R.edit ? 'حفظ التعديل' : exp ? 'حفظ المصروف' : 'حفظ الوارد', saveRec, 'grow pri'))
@@ -1779,7 +1856,7 @@ function restoreSheet() {
       const d = await decryptBackup(await file.files[0].text(), pw.value);
       const last = d.tx.reduce((m, t) => t.date > m ? t.date : m, '');
       ask('استعادة النسخة؟', 'الصناديق: ' + d.boxes.map(b => b.name).join('، ') + '. العمليات: ' + fmt(d.tx.length) + (last ? '، آخرها ' + dayName(last) + ' ' + last.slice(0, 4) : '') + '. ستحل محل كل بياناتك الحالية (العمليات: ' + fmt(S.all.tx.size) + ').', 'استعادة', async () => {
-        const set = { ...S.set, ...d.settings, welcomed: true, intro: true, firstUse: S.set.firstUse || Date.now() };
+        const set = { ...S.set, ...d.settings, welcomed: true, firstUse: S.set.firstUse || Date.now() };
         if (!await save([['boxes', 'clear'], ['nodes', 'clear'], ['tx', 'clear'], ...d.boxes.map(b => ['boxes', 'put', b]), ...d.nodes.map(n => ['nodes', 'put', n]), ...d.tx.map(t => ['tx', 'put', t]), ['meta', 'put', set, 'settings']])) return;
         S.open.clear(); S.log = newLog(); R = null; go2(); toast('تمت الاستعادة');
       });
