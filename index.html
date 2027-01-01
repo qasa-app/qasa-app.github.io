@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-x0jEwZzPhiT6hW1pV1GshBUweTfFZdX4/u5d15XbVfo='; style-src 'sha256-odwA91O1kNg5HXsfmIpsFj6B/M1ypypiunBIJf4dIHU='; img-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-k1UYoMVi2bIrefgiaiJvDzvDgEX2UrD0jNdaSn7xKgw='; style-src 'sha256-nDiCMr8adgcgV9qn1IRA5KBy9W56kJEi2VVPPj6zeAc='; img-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex">
@@ -188,6 +188,7 @@ nav .plus{flex:0 0 64px;height:64px;border-radius:50%;background:var(--hot);colo
 .dbt{display:flex;align-items:center;gap:12px;min-height:58px;width:100%;text-align:right;padding:8px 0}.dbt b,.dbt small{overflow-wrap:anywhere}.dbt small{display:block;font-size:13.5px;color:var(--mu)}.dhd{display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-weight:600}.dbx{background:var(--sf2);border-radius:18px;padding:2px 14px}.dbs>.lnk{display:block;width:100%;text-align:right}
 .sl{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:42px}.sl.b{font-weight:700;border-top:1px solid var(--ln);min-height:48px;font-size:18px}
 .tls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px}.tls>div{display:grid}.tls .res{margin:0;padding:12px 8px}.tls .rv{font-size:23px}.tls.one{grid-template-columns:1fr}.fin .rv{white-space:normal}.fin{border-radius:22px;padding:16px 20px;margin-top:12px;text-align:center;background:var(--sel);color:var(--on)}.fin small{font-size:14.5px}
+.sg.bad{outline:2px solid var(--out)}
 </style>
 </head>
 <body>
@@ -195,7 +196,7 @@ nav .plus{flex:0 0 64px;height:64px;border-radius:50%;background:var(--hot);colo
 <script>
 'use strict';
 /* قاصة: المنطق الأساسي (حسابات، تشفير، ملفات). لا يلمس الشاشة. */
-const APP_VERSION = 'v27';
+const APP_VERSION = 'v28';
 const KDF_ITERATIONS = 600000; // توصية OWASP لـ PBKDF2-HMAC-SHA256
 const MAX_AMOUNT = 999999999999;
 const MONTHS = ['كانون الثاني', 'شباط', 'آذار', 'نيسان', 'أيار', 'حزيران', 'تموز', 'آب', 'أيلول', 'تشرين الأول', 'تشرين الثاني', 'كانون الأول'];
@@ -1294,7 +1295,7 @@ const debtRow = (x, f) => h('button', { class: 'dbt', 'aria-label': 'دين ' + 
 const cashIn = (cur, v) => h('input', { class: 'fld', inputmode: cur === 'USD' ? 'decimal' : 'numeric', dir: 'ltr', placeholder: '0', maxlength: 16, value: v ? cur === 'USD' ? unparseAmount(v, 2) : fmt(v) : '', oninput: e => { const t = digits(e.target.value); if (/^\d{1,12}$/.test(t)) e.target.value = fmt(+t); } });
 const cashRead = (e, cur) => { const t = digits(e.value).replace('٫', '.'), v = /^\d*\.?\d*$/.test(t) && t ? parseAmount(t, cur === 'USD' ? 2 : 0) : NaN; return v > 0 && v <= MAX_AMOUNT ? v : NaN; };
 function debtSheet(x, side, done, back, del) {
-  let cur = x?.cur || 'IQD';
+  let cur = x?.cur || ''; // لا عملة افتراضية: يختارها المستخدم حتى لا يُسجَّل دين الدولار ديناراً
   const amt = cashIn(cur, x?.amount), name = h('input', { class: 'fld', maxlength: 40, placeholder: 'مثال: سامر', value: x?.name || '' }), note = h('input', { class: 'fld', maxlength: 200, placeholder: 'مثال: سلفة (اختياري)', value: x?.note || '' }), date = h('input', { class: 'fld', type: 'date', value: x?.date || dayStr() });
   const s1 = h('div', { class: 'gaps' }), s2 = h('div', { class: 'gaps' }), paid = x ? x.amount - debtLeft(x) : 0;
   const paint = () => { s1.replaceChildren(seg([['me', 'لي عند غيري'], ['on', 'عليّ لغيري']], side, k => { side = k; paint(); })); s2.replaceChildren(paid ? h('div', { class: 'mu' }, cur === 'USD' ? 'دولار' : 'دينار') : seg([['IQD', 'دينار'], ['USD', 'دولار']], cur, k => { cur = k; paint(); })); };
@@ -1302,7 +1303,7 @@ function debtSheet(x, side, done, back, del) {
   const close = sheet(x ? 'تعديل الدين' : 'إضافة دين', s1, field('المبلغ', amt), s2, field('الاسم', name), field('ملاحظة', note), field('التاريخ', date),
     h('div', { class: 'row gap' }, btn('حفظ الدين', () => {
       const v = cashRead(amt, cur), nm = cleanName(name.value);
-      if (need([Number.isNaN(v), amt, amt.value ? 'المبلغ غير صحيح' : 'اكتب المبلغ'], [v < paid, amt, 'المسدد منه ' + inText(cur, paid) + '، فلا يكون أقل'], [!nm, name, 'اكتب اسم صاحب الدين'], [!validDay(date.value), date, 'اختر التاريخ'])) return;
+      if (need([Number.isNaN(v), amt, amt.value ? 'المبلغ غير صحيح' : 'اكتب المبلغ'], [!cur, s2.firstChild, 'اختر العملة: دينار أو دولار'], [v < paid, amt, 'المسدد منه ' + inText(cur, paid) + '، فلا يكون أقل'], [!nm, name, 'اكتب اسم صاحب الدين'], [!validDay(date.value), date, 'اختر التاريخ'])) return;
       close(); done({ id: x?.id || newId(), side, cur, amount: v, name: nm, note: note.value.trim(), date: date.value, pays: x?.pays || [] });
     }, 'pri grow'), btn('إلغاء', () => { close(); back?.(); }, 'grow')), del && h('div', { class: 'gap' }, btn('حذف الدين', () => { close(); del(); }, 'del wide')));
 }
