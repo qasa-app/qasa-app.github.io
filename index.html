@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-k1UYoMVi2bIrefgiaiJvDzvDgEX2UrD0jNdaSn7xKgw='; style-src 'sha256-nDiCMr8adgcgV9qn1IRA5KBy9W56kJEi2VVPPj6zeAc='; img-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-/oH5Dh7jMfgJoX6C99zuhcv24WaDhLbFsbsGrMg659U='; style-src 'sha256-t9qvu7FOPyYcwwh7v5FNlPQpvYZYsm/1ITSQCMofbZw='; img-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex">
@@ -189,6 +189,7 @@ nav .plus{flex:0 0 64px;height:64px;border-radius:50%;background:var(--hot);colo
 .sl{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:42px}.sl.b{font-weight:700;border-top:1px solid var(--ln);min-height:48px;font-size:18px}
 .tls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px}.tls>div{display:grid}.tls .res{margin:0;padding:12px 8px}.tls .rv{font-size:23px}.tls.one{grid-template-columns:1fr}.fin .rv{white-space:normal}.fin{border-radius:22px;padding:16px 20px;margin-top:12px;text-align:center;background:var(--sel);color:var(--on)}.fin small{font-size:14.5px}
 .sg.bad{outline:2px solid var(--out)}
+.jl{margin-top:6px;padding-top:6px;border-top:1px solid var(--ln);font-size:13.5px}
 </style>
 </head>
 <body>
@@ -196,7 +197,7 @@ nav .plus{flex:0 0 64px;height:64px;border-radius:50%;background:var(--hot);colo
 <script>
 'use strict';
 /* قاصة: المنطق الأساسي (حسابات، تشفير، ملفات). لا يلمس الشاشة. */
-const APP_VERSION = 'v28';
+const APP_VERSION = 'v29';
 const KDF_ITERATIONS = 600000; // توصية OWASP لـ PBKDF2-HMAC-SHA256
 const MAX_AMOUNT = 999999999999;
 const MONTHS = ['كانون الثاني', 'شباط', 'آذار', 'نيسان', 'أيار', 'حزيران', 'تموز', 'آب', 'أيلول', 'تشرين الأول', 'تشرين الثاني', 'كانون الأول'];
@@ -383,6 +384,24 @@ function debtSum(d, cur) {
 const drawerGap = g => g[1] + (g[2] || 0) - g[0];
 /* النتيجة النهائية بالدينار: فرق الدينار + فرق الدولار محوّلاً بسعر ذلك اليوم. وnull إن لم يكن سعر أو دولار */
 const drawerFinal = g => g.USD && g.rate ? (g.IQD ? drawerGap(g.IQD) : 0) + usdToIqd(drawerGap(g.USD), g.rate) : null;
+/* ما كتبه المستخدم ويبقى حتى يغيّره: { IQD, USD, rate }، والمفتاح الغائب يعني حقلاً فارغاً. جرار من إصدار أقدم يأخذه من آخر مطابقة محفوظة */
+function drawerCash(d, lastRate) {
+  if (d.now) return d.now;
+  const g = d.log[d.log.length - 1] || {}, o = {};
+  for (const c of ['IQD', 'USD']) if (g[c] && (g[c][0] || g[c][1])) o[c] = g[c][1];
+  if (g.rate || lastRate) o.rate = g.rate || lastRate;
+  return o;
+}
+/* المطابقة الآن: بشكل المطابقة المحفوظة نفسه، من الأرصدة والديون الحالية والموجود المكتوب. miss: عملات لم يُكتب موجودها */
+function drawerNow(d, boxes, tx, today, lastRate) {
+  const sum = drawerSum(d, boxes, tx, today), cash = drawerCash(d, lastRate), g = {}, miss = [];
+  for (const c of ['IQD', 'USD']) {
+    const q = debtSum(d, c), net = q.open ? [q.net] : [];
+    if (sum[c] === null) { if (q.open) g[c] = [0, 0, q.net]; } else if (cash[c] === undefined) miss.push(c); else g[c] = [sum[c], cash[c], ...net];
+  }
+  if (g.USD && !miss.length && cash.rate) g.rate = cash.rate;
+  return { g, miss };
+}
 function drawerBox(b, tx, per, today) {
   const own = tx.filter(t => t.box === b.id && t.date <= today);
   return b.carry || per !== 'month' ? runningBalance(own, b.carry ? b.opening : 0, today) : totals(own, [], today.slice(0, 7)).net;
@@ -568,7 +587,9 @@ function validateData(d) {
       return { id: x.id, side: x.side, cur: x.cur, amount: x.amount, name: cleanName(x.name), note: String(x.note || '').slice(0, 200), date: x.date, pays };
     });
     const used = new Set(), cash = v => { need(v === 0 || int(v, MAX_AMOUNT)); return v; };
-    return { id: w.id, name: cleanName(w.name), debts, old: { IQD: cash(w.old.IQD || 0), USD: cash(w.old.USD || 0) },
+    const now = {};
+    if (w.now) { for (const k of ['IQD', 'USD']) if (w.now[k] !== undefined) now[k] = cash(w.now[k]); if (w.now.rate !== undefined) { need(int(w.now.rate, 10000000)); now.rate = w.now.rate; } }
+    return { id: w.id, name: cleanName(w.name), debts, ...(w.now ? { now } : {}), old: { IQD: cash(w.old.IQD || 0), USD: cash(w.old.USD || 0) },
       boxes: w.boxes.filter(l => l && boxIds.has(l.id) && !used.has(l.id) && used.add(l.id)).map(l => ({ id: l.id, per: l.per === 'month' ? 'month' : 'all' })),
       log: w.log.map(g => { need(g && Number.isFinite(g.ts) && validDay(g.date) && (pair(g.IQD) || pair(g.USD))); return { ts: g.ts, date: g.date, ...(pair(g.IQD) ? { IQD: [...g.IQD] } : {}), ...(pair(g.USD) ? { USD: [...g.USD] } : {}), ...(int(g.rate, 10000000) ? { rate: g.rate } : {}) }; }) };
   });
@@ -810,6 +831,8 @@ let turn = Promise.resolve();
 const save = (ops, clean) => turn = turn.then(() => saveNow(ops, clean));
 async function saveNow(ops, clean) {
   // ['meta','patch',{...}] يُدمج مع أحدث الإعدادات لحظة الكتابة. وكل حفظ يغيّر البيانات يُحسب، ليعرف المستخدم ما ليس في نسخته الاحتياطية
+  // الجرارات تُكتب بدالة من أحدث قائمة، فلا يمحو حفظٌ ما كتبه حفظٌ قبله
+  ops = ops.map(o => o[0] === 'drawers' && typeof o[2] === 'function' ? ['drawers', 'put', o[2](S.drawers)] : o);
   const m = ops.find(o => o[0] === 'meta'), touched = !clean && ops.some(o => o[0] !== 'meta');
   if (touched || m?.[1] === 'patch') { const set = m?.[1] === 'put' ? { ...m[2] } : { ...S.set, ...m?.[2] }; if (touched) set.dirty = (S.set.dirty || 0) + 1; ops = [...ops.filter(o => o !== m), ['meta', 'put', set, 'settings']]; }
   try { await write(ops); applyOps(ops); return true; } catch { toast('تعذر الحفظ، ولم يتغير شيء. أعد المحاولة.'); return false; }
@@ -1187,7 +1210,7 @@ function dropBox(b) {
     h('div', { class: 'row gap' }, btn('حذف', async () => {
       if (need([cleanName(inp.value) !== b.name, inp, inp.value ? 'الاسم غير مطابق' : 'اكتب اسم الصندوق'])) return;
       const ops = [['boxes', 'delete', b.id], ...own.map(t => ['tx', 'delete', t.id]), ...unlink(own, b.name), ...[...S.all.nodes.values()].filter(n => n.box === b.id).map(n => ['nodes', 'delete', n.id])];
-      if (S.drawers.some(d => d.boxes.some(l => l.id === b.id))) ops.push(['drawers', 'put', S.drawers.map(d => ({ ...d, boxes: d.boxes.filter(l => l.id !== b.id) }))]);
+      if (S.drawers.some(d => d.boxes.some(l => l.id === b.id))) ops.push(['drawers', 'put', l => l.map(d => ({ ...d, boxes: d.boxes.filter(x => x.id !== b.id) }))]);
       if (!await save(ops)) return;
       close(); await useBox(box().id); toast('حُذف الصندوق');
     }, 'exp grow'), btn('إلغاء', () => close(), 'grow')));
@@ -1195,7 +1218,7 @@ function dropBox(b) {
 /* 🔹 نهاية المقطع: dropBox */
 
 /* 🔹 الوظيفة: مطابقة صندوق: لكل جرار صناديق مربوطة به ونقد فعلي يكتبه المستخدم، والفرق = الموجود − المفروض. للفحص فقط، لا تغيّر أي عملية.
-   🔹 الاستخدام: openDrawers()، و S.drawer للجرار المفتوح، و S.past لسجل مطابقاته، و S.cash لما كُتب ولم يُحفظ
+   🔹 الاستخدام: openDrawers()، و S.drawer للجرار المفتوح، و S.past لسجل مطابقاته، و S.cash لنص الحقول المفتوحة، و keepCash/flushCash لحفظها، و drawerNow للنتيجة الحية
    🔹 الجزء الذي يستخدمه: الرئيسية والإعدادات. */
 const CURS = ['IQD', 'USD'], CURN = { IQD: 'الدينار', USD: 'الدولار' }, inCur = (c, v, sign) => moneyIn({ cur: c }, v, sign);
 const diffCls = v => v < 0 ? 'out' : v > 0 ? 'in' : '', diffWord = v => v < 0 ? 'ناقص' : v > 0 ? 'زائد' : 'مطابق', diffNum = (c, v, cls = '') => h('bdi', { class: 'n ' + diffCls(v) + ' ' + cls }, inCur(c, v, v !== 0));
@@ -1204,16 +1227,28 @@ const inText = (c, v, sign) => '\u2066' + inCur(c, v, sign) + '\u2069';
 const debtWord = (c, g) => g[2] ? '، صافي الديون ' + inText(c, g[2], true) : '';
 const shortDay = d => d === dayStr() ? 'اليوم' : dayName(d) + (d.slice(0, 4) === dayStr().slice(0, 4) ? '' : ' ' + d.slice(0, 4));
 function openDrawers() { S.drawer = ''; S.past = false; S.cash = {}; openSub('match'); }
-const putDrawer = d => save([['drawers', 'put', S.drawers.some(x => x.id === d.id) ? S.drawers.map(x => x.id === d.id ? d : x) : [...S.drawers, d]]]);
+const putDrawer = d => save([['drawers', 'put', l => l.some(x => x.id === d.id) ? l.map(x => x.id === d.id ? { ...d, now: drawerCash(x, S.set.lastRate) } : x) : [...l, d]]]);
+// الموجود والسعر يُحفظان وحدهما بعد توقف الكتابة بقليل، أو فوراً عند مغادرة الصفحة أو التطبيق
+let cashJob = null, cashTimer = 0;
+function keepCash(id, now) { cashJob = { id, now }; clearTimeout(cashTimer); cashTimer = setTimeout(flushCash, 250); }
+async function flushCash() {
+  clearTimeout(cashTimer);
+  const j = cashJob; cashJob = null;
+  const d = j && S.drawers.find(x => x.id === j.id);
+  if (d && ['IQD', 'USD', 'rate'].some(k => drawerCash(d, S.set.lastRate)[k] !== j.now[k])) await save([['drawers', 'put', l => l.map(x => x.id === j.id ? { ...x, now: j.now } : x)]]);
+  else await turn;
+}
 const drawerNames = d => d.boxes.map(l => S.all.boxes.get(l.id)?.name).filter(Boolean).join('، ') || 'لا صناديق مربوطة بعد';
 function viewMatch() {
   const d = S.drawers.find(x => x.id === S.drawer);
   if (d) return S.past ? viewPast(d) : viewDrawer(d);
   const open = x => () => { S.drawer = x.id; S.past = false; S.cash = {}; render(); };
-  const card = x => { const g = x.log[x.log.length - 1], curs = g ? CURS.filter(c => g[c]) : [], fin = g ? drawerFinal(g) : null;
+  const txs = [...S.all.tx.values()];
+  const card = x => { const last = x.log[x.log.length - 1], { g, miss } = drawerNow(x, boxes(), txs, dayStr(), S.set.lastRate), curs = CURS.filter(c => g[c]), fin = drawerFinal(g);
     return h('button', { class: 'card jr', 'aria-label': 'فتح ' + x.name, onclick: open(x) }, h('div', { class: 'row pt' }, h('div', { class: 'grow' }, h('b', null, x.name), h('div', { class: 'mu' }, drawerNames(x))),
       h('div', { class: 'jd' }, fin !== null ? h('div', null, diffNum('IQD', fin, 'jv'), h('span', { class: 'jp ' + (diffCls(fin) || 'same') }, diffWord(fin))) : curs.map(c => { const v = drawerGap(g[c]); return h('div', null, diffNum(c, v, 'jv'), h('span', { class: 'jp ' + (diffCls(v) || 'same') }, diffWord(v))); }))),
-      h('div', { class: 'mu jt' }, !g ? 'لم يُطابق بعد' : fin !== null ? [shortDay(g.date) + '، النتيجة النهائية بالدينار على سعر ' + fmt(g.rate), curs.map(c => h('div', { class: 'sl' }, h('span', null, 'نتيجة ' + CURN[c]), diffNum(c, drawerGap(g[c]))))] : shortDay(g.date) + '، ' + curs.map(c => 'المسجل ' + inText(c, g[c][0]) + ' والموجود ' + inText(c, g[c][1]) + debtWord(c, g[c])).join('، '))); };
+      h('div', { class: 'mu jt' }, fin !== null ? ['الآن، النتيجة النهائية بالدينار على سعر ' + fmt(g.rate), curs.map(c => h('div', { class: 'sl' }, h('span', null, 'نتيجة ' + CURN[c]), diffNum(c, drawerGap(g[c]))))] : curs.length ? 'الآن، ' + curs.map(c => 'المسجل ' + inText(c, g[c][0]) + ' والموجود ' + inText(c, g[c][1]) + debtWord(c, g[c])).join('، ') : '',
+        miss.length > 0 && h('div', null, 'اكتب الموجود ' + miss.map(c => 'ب' + CURN[c]).join(' و') + ' لتظهر النتيجة'), last && h('div', { class: 'jl' }, 'آخر مطابقة محفوظة: ' + shortDay(last.date)))); };
   return [pageHead('مطابقة صندوق', closeSub), S.drawers.length ? h('div', { class: 'jrs' }, S.drawers.map(card)) : h('div', { class: 'card gap c' }, h('h2', null, 'قارن المسجل بالموجود فعلاً'), h('p', { class: 'mu gaps' }, 'أنشئ جراراً، واربط به صندوقاً أو أكثر، ثم اكتب ما عددته. يظهر الفرق بالموجب أو السالب.')),
     h('div', { class: 'dock' }, btn('+ جرار جديد', () => drawerSheet(), 'pri grow'))];
 }
@@ -1223,15 +1258,17 @@ function viewDrawer(d) {
   const rowOf = (b, i) => { const l = d.boxes.find(x => x.id === b.id), v = drawerBox(b, [...S.all.tx.values()], l?.per || 'all', dayStr());
     return [i ? line() : null, h('button', { class: 'mbx', role: 'checkbox', 'aria-checked': String(!!l), 'aria-label': b.name, onclick: link(b, l) }, h('span', { class: 'ck' + (l ? ' y' : '') }, l ? '✓' : ''), h('span', { class: 'grow' }, h('b', null, b.name), h('small', null, b.carry ? 'الرصيد التراكمي' : l?.per === 'month' ? 'صافي هذا الشهر' : 'كل المسجل منذ البداية')), h('bdi', { class: 'n ' + (l ? '' : 'mu') }, moneyIn(b, v))),
       l && !b.carry && h('div', { class: 'mper' }, seg([['all', 'كل المسجل'], ['month', 'هذا الشهر']], l.per, per => putDrawer({ ...d, boxes: d.boxes.map(x => x === l ? { ...l, per } : x) }).then(render)))]; };
+  if (S.cash.id !== d.id) { const n = drawerCash(d, S.set.lastRate); S.cash = { id: d.id, IQD: n.IQD === undefined ? '' : fmt(n.IQD), USD: n.USD === undefined ? '' : unparseAmount(n.USD, 2) || '0', rate: n.rate ? fmt(n.rate) : '' }; }
+  // نص غير صالح لا يُحفظ، وتبقى القيمة السابقة. والحقل الذي أفرغه المستخدم يُحفظ فارغاً
+  const keepNow = () => { const o = {}, was = drawerCash(S.drawers.find(x => x.id === d.id) || d, S.set.lastRate); for (const k of ['IQD', 'USD', 'rate']) { const v = !S.cash[k] ? undefined : k === 'rate' ? readRate() : read(k), x = Number.isNaN(v) || v > MAX_AMOUNT ? was[k] : v; if (x !== undefined) o[k] = x; } keepCash(d.id, o); };
   // النتيجة تُحدَّث وحدها أثناء الكتابة، فلا يضيع التركيز من الحقل
   const read = c => { const t = digits(S.cash[c] || '').replace('٫', '.'); return t && /^\d*\.?\d*$/.test(t) ? parseAmount(t, c === 'USD' ? 2 : 0) : NaN; };
   const out = {}, inps = {};
   const cs = CURS.filter(c => sum[c] !== null || debtSum(d, c).open), dual = cs.length > 1, merge = cs.includes('USD');
   // فرق العملة: NaN ما دام الموجود غير مكتوب. والعملة التي لا صندوق لها تدخل بديونها وحدها
   const gapOf = c => sum[c] === null ? debtSum(d, c).net : drawerGap([sum[c], read(c), debtSum(d, c).net]);
-  if (S.cash.rate === undefined) S.cash.rate = S.set.lastRate ? fmt(S.set.lastRate) : '';
   const readRate = () => { const t = digits(S.cash.rate); return /^\d{1,8}$/.test(t) && +t > 0 && +t <= 10000000 ? +t : NaN; };
-  const mix = h('div'), fin = h('div'), rate = h('input', { class: 'fld', inputmode: 'numeric', dir: 'ltr', placeholder: 'مثال: 1,400', maxlength: 10, value: S.cash.rate, oninput: e => { const t = digits(e.target.value); if (/^\d{1,8}$/.test(t)) e.target.value = fmt(+t); S.cash.rate = e.target.value; showMix(); } });
+  const mix = h('div'), fin = h('div'), rate = h('input', { class: 'fld', inputmode: 'numeric', dir: 'ltr', placeholder: 'مثال: 1,400', maxlength: 10, value: S.cash.rate, oninput: e => { const t = digits(e.target.value); if (/^\d{1,8}$/.test(t)) e.target.value = fmt(+t); S.cash.rate = e.target.value; showMix(); keepNow(); }, onchange: flushCash });
   const showMix = () => {
     const i = cs.includes('IQD') ? gapOf('IQD') : 0, u = gapOf('USD'), k = readRate(), x = usdToIqd(u, k), ln = (t, v) => h('div', { class: 'sl' }, h('span', null, t), diffNum('IQD', v)), full = ![i, u, k].some(Number.isNaN), v = i + x;
     mix.replaceChildren(...[full && dual && ln('نتيجة الدينار', i), full && ln('نتيجة الدولار بعد تحويلها', x)].filter(Boolean));
@@ -1253,7 +1290,7 @@ function viewDrawer(d) {
       h('div', { class: 'res ' + diffCls(k), role: 'status' }, h('div', null, q.open ? 'الفرق بعد الديون' : 'الفرق'), h('div', { class: 'rv n' }, inCur(c, k, k !== 0)), h('small', null, q.open ? [word + ' (دون الديون: ', h('bdi', null, inCur(c, raw, raw !== 0)), ')'] : 'الجرار ' + word))].filter(Boolean));
   };
   const part = c => {
-    inps[c] = h('input', { class: 'fld fa', inputmode: c === 'USD' ? 'decimal' : 'numeric', dir: 'ltr', placeholder: '0', maxlength: 16, 'aria-label': 'الموجود ' + (c === 'USD' ? 'بالدولار' : 'بالدينار'), value: S.cash[c] || '', oninput: e => { const t = digits(e.target.value); if (c === 'IQD' && /^\d{1,12}$/.test(t)) e.target.value = fmt(+t); S.cash[c] = e.target.value; show(c); }, onkeydown: e => { if (e.key === 'Enter') e.target.blur(); } });
+    inps[c] = h('input', { class: 'fld fa', inputmode: c === 'USD' ? 'decimal' : 'numeric', dir: 'ltr', placeholder: '0', maxlength: 16, 'aria-label': 'الموجود ' + (c === 'USD' ? 'بالدولار' : 'بالدينار'), value: S.cash[c] || '', oninput: e => { const t = digits(e.target.value); if (c === 'IQD' && /^\d{1,12}$/.test(t)) e.target.value = fmt(+t); S.cash[c] = e.target.value; show(c); keepNow(); }, onchange: flushCash, onkeydown: e => { if (e.key === 'Enter') e.target.blur(); } });
     return [h('div', { class: 'part' }, (c === curs[0] ? '2. ' : '') + 'الموجود فعلاً في الجرار' + (c === 'USD' ? ' بالدولار' : curs.length > 1 ? ' بالدينار' : '')), h('div', null, inps[c])];
   };
   for (const c of cs) out[c] = h('div');
@@ -1272,10 +1309,11 @@ function viewDrawer(d) {
     const g = { ts: Date.now(), date: dayStr() }; for (const c of curs) g[c] = debtSum(d, c).open ? [sum[c], read(c), debtSum(d, c).net] : [sum[c], read(c)];
     for (const c of debtOnly) g[c] = [0, 0, debtSum(d, c).net];
     if (merge && S.cash.rate) { g.rate = readRate(); if (g.rate !== S.set.lastRate && !await saveSet({ lastRate: g.rate })) return; }
+    await flushCash();
     if (!await putDrawer({ ...d, log: [...d.log, g].slice(-300) })) return;
     S.drawer = ''; S.cash = {}; render(); toast('حُفظت المطابقة');
   };
-  return [pageHead(d.name, () => { S.drawer = ''; S.cash = {}; render(); }, d.log.length > 0 && h('button', { class: 'lnk', onclick: () => { S.past = true; render(); } }, 'السابقة')),
+  return [pageHead(d.name, async () => { await flushCash(); S.drawer = ''; S.cash = {}; render(); }, d.log.length > 0 && h('button', { class: 'lnk', onclick: () => { S.past = true; render(); } }, 'السابقة')),
     h('div', { class: 'part' }, '1. الصناديق التي أنا مسؤول عنها'), h('div', { class: 'card mbxs' }, list.map(rowOf), old.map(c => [line(), h('div', { class: 'row mold' }, h('span', { class: 'mu' }, 'نقد قديم غير مسجل'), h('bdi', { class: 'n' }, inCur(c, d.old[c])))]),
       curs.map(c => h('div', { class: 'row mtot' }, h('span', null, 'المسجل' + (curs.length > 1 ? c === 'USD' ? ' بالدولار' : ' بالدينار' : '')), h('bdi', { class: 'n ' + (sum[c] < 0 ? 'out' : '') }, inCur(c, sum[c]))))),
     body, debts, dual ? [h('div', { class: 'part' }, (curs.length ? '4. ' : '3. ') + 'نتيجة المطابقة'), tls] : cs.map(c => out[c]),
@@ -1334,7 +1372,7 @@ function drawerSheet(d, w = {}) {
       if (!await putDrawer(next)) return;
       close(); S.drawer = next.id; render();
     }, 'pri grow'), btn('إلغاء', () => close(), 'grow')),
-    d && h('div', { class: 'gap' }, btn('حذف الجرار', () => ask('حذف ' + d.name + '؟', 'يُحذف الجرار ومطابقاته السابقة. الصناديق وعملياتها لا تتأثر.', 'حذف', async () => { if (!await save([['drawers', 'put', S.drawers.filter(x => x.id !== d.id)]])) return; S.drawer = ''; render(); toast('حُذف الجرار'); }, true), 'del wide')));
+    d && h('div', { class: 'gap' }, btn('حذف الجرار', () => ask('حذف ' + d.name + '؟', 'يُحذف الجرار ومطابقاته السابقة. الصناديق وعملياتها لا تتأثر.', 'حذف', async () => { if (!await save([['drawers', 'put', l => l.filter(x => x.id !== d.id)]])) return; S.drawer = ''; render(); toast('حُذف الجرار'); }, true), 'del wide')));
 }
 /* 🔹 نهاية المقطع: مطابقة صندوق */
 
@@ -2159,6 +2197,7 @@ function fileSheet(title, name, data, type, text, onDone) {
    🔹 الاستخدام: quickBackup() للحفظ، keySheet() لأول مرة، keySheet(true) لتغيير الكلمة، askBackup() عند فتح التطبيق
    🔹 الجزء الذي يستخدمه: الرئيسية والإعدادات والتشغيل. */
 async function makeBackup() {
+  if (cashJob) await flushCash();
   const { theme, lastRate } = S.set, all = k => [...S.all[k].values()], d = new Date(), two = v => String(v).padStart(2, '0'), n = S.set.dirty;
   const data = { boxes: all('boxes'), nodes: all('nodes'), tx: all('tx'), drawers: S.drawers, settings: { box: box().id, theme, lastRate } };
   // الفحص نفسه الذي تجريه الاستعادة: لا تُسلَّم نسخة لا يمكن استعادتها
@@ -2304,7 +2343,9 @@ async function start() {
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', render);
   // بعد إغلاق لوحة مفاتيح الآيفون نعيد الصفحة إلى مكانها
   document.addEventListener('focusout', () => setTimeout(() => { if (!/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName || '')) scrollTo(0, 0); }, 60));
+  window.addEventListener('pagehide', flushCash);
   document.addEventListener('visibilitychange', () => {
+    if (document.hidden) flushCash();
     if (document.hidden) return;
     reg?.update().catch(() => { });
     if (dayStr() !== today) { if (R && !R.edit && R.date === today) R.date = dayStr(); if (S.ym === today.slice(0, 7)) { S.ym = dayStr().slice(0, 7); S.year = S.ym.slice(0, 4); } today = dayStr(); if (!document.getElementById('dim')) render(); }
