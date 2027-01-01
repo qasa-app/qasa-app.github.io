@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-UOsWi/XcmzXE4CEo48IMM89AYec39Tz+7JP4tv8Biio='; style-src 'sha256-9MtTaYvjw6or5v7E1OAky5caotNKxC2c5+Ij7Dv7t5Y='; img-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Cacb+SRAG0/wq08f0SuO8gkG4ZGCvc2g+PgayrIuQUw='; style-src 'sha256-FeZi/+soqPk4AUW/BDuruYLqOdbCpDGZATXgTUbTXXE='; img-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex">
@@ -69,7 +69,7 @@ svg{width:24px;height:24px;display:block;fill:none;stroke:currentColor;stroke-wi
 .w{flex:0 0 calc(100% - 24px);scroll-snap-align:center;border-radius:26px;padding:19px 22px;background:linear-gradient(135deg,var(--w1),var(--w2));color:#fff;text-align:right;display:flex;flex-direction:column;justify-content:space-between;gap:9px;min-height:178px}.one .w{flex-basis:100%}.one{padding-inline:20px}
 .w .t{font-size:19px;font-weight:600;overflow-wrap:anywhere}.wm{font-size:14px;color:#ffffffdb}.wn{font-size:36px;line-height:1.25}.w .wm .n{font-weight:600;color:#fff}.w .wm .wi,.w .wm .we{font-weight:700;font-size:16px}.w .wm .wi{color:#a4f7c4}.w .wm .we{color:#ffc4bd}.wc{border-top:1px solid #ffffff30;padding-top:8px}
 .dots{display:flex;justify-content:center;gap:7px;margin-top:12px}.dots i{width:7px;height:7px;border-radius:50%;background:var(--mu);opacity:.45}.dots .on{background:var(--ink);opacity:1}
-.acts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:18px 0 4px}.act{font-size:14.5px;padding:2px 0}span.ai{width:58px;height:58px;border-radius:20px;background:var(--sf);box-shadow:var(--sh);display:flex;align-items:center;justify-content:center;margin:0 auto 6px}.ai svg{width:27px;height:27px}
+.acts{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:18px 0 4px}.act{font-size:14.5px;padding:2px 0}span.ai{width:58px;height:58px;border-radius:20px;background:var(--sf);box-shadow:var(--sh);display:flex;align-items:center;justify-content:center;margin:0 auto 6px}.ai svg{width:27px;height:27px}
 .ttl{margin:14px 4px 4px}.ttl .lnk{color:var(--mu)}
 /* التسجيل */
 .kind{font-size:21px;font-weight:600;min-height:44px;padding:0 10px}.kind small{font-size:15px;color:var(--mu);margin-inline-start:7px;font-weight:400}.bn{display:flex;align-items:center;gap:7px;max-width:34%;overflow-wrap:anywhere;line-height:1.25}
@@ -179,6 +179,12 @@ nav .plus{flex:0 0 64px;height:64px;border-radius:50%;background:var(--hot);colo
 @media (max-height:640px){.owe{margin:5px 0;gap:6px}.owe button{padding:3px 6px;font-size:14px;border-radius:12px}.owe small{font-size:12px}.t3 .tile{min-height:92px}}
 /* مؤشر المبلغ يختفي أثناء كتابة الملاحظة، حتى لا يظهر مؤشران */
 .money:has(.nin:focus) .big::after{visibility:hidden}.money:has(.nin:focus){box-shadow:var(--sh)}
+/* مطابقة صندوق */
+.jrs{display:grid;gap:12px}.jr{display:block;width:100%;text-align:right;margin:0}.jr b{font-size:18px}.jr .pt{align-items:flex-start}.jd{text-align:left;flex:none}.jv{font-size:19px;font-weight:700;display:block}.jp{display:inline-block;border-radius:10px;padding:1px 11px;font-size:13.5px;font-weight:600;background:var(--sf2);color:var(--ac)}.jp.out,.res.out{background:color-mix(in srgb,var(--out) 12%,var(--sf));color:var(--out)}.jp.in,.res.in{background:color-mix(in srgb,var(--in) 12%,var(--sf));color:var(--in)}.jt{margin-top:8px;font-size:14px}
+.mbx{padding:8px 0;display:flex;align-items:center;gap:12px;min-height:60px;width:100%;text-align:right}.mbx small{display:block;font-size:13.5px;color:var(--mu)}.ck{width:28px;height:28px;border-radius:9px;box-shadow:inset 0 0 0 2px var(--mu);flex:none;display:flex;align-items:center;justify-content:center;font-weight:700}.ck.y{background:var(--sel);color:var(--on);box-shadow:none}.mper{margin:0 40px 10px 0}.mper .sg{font-size:14px}.mbxs.bad{box-shadow:inset 0 0 0 2px var(--out)}
+.mold{justify-content:space-between;min-height:48px}.mtot{justify-content:space-between;border-top:1px solid var(--ln);padding:12px 0 4px;font-weight:600;font-size:17px}.fld.fa{background:var(--sf);font-size:24px;font-weight:700;min-height:58px;text-align:left}
+.res{border-radius:22px;padding:14px 20px;margin-top:12px;text-align:center;background:var(--sf2)}.rv{font-size:34px;font-weight:700;line-height:1.35;overflow-wrap:anywhere}.res small{font-size:14.5px;color:var(--mu)}
+@media (max-width:360px){.act{font-size:12.5px}span.ai{width:50px;height:50px;border-radius:17px}}
 </style>
 </head>
 <body>
@@ -186,7 +192,7 @@ nav .plus{flex:0 0 64px;height:64px;border-radius:50%;background:var(--hot);colo
 <script>
 'use strict';
 /* قاصة: المنطق الأساسي (حسابات، تشفير، ملفات). لا يلمس الشاشة. */
-const APP_VERSION = 'v24';
+const APP_VERSION = 'v25';
 const KDF_ITERATIONS = 600000; // توصية OWASP لـ PBKDF2-HMAC-SHA256
 const MAX_AMOUNT = 999999999999;
 const MONTHS = ['كانون الثاني', 'شباط', 'آذار', 'نيسان', 'أيار', 'حزيران', 'تموز', 'آب', 'أيلول', 'تشرين الأول', 'تشرين الثاني', 'كانون الأول'];
@@ -356,6 +362,17 @@ function totals(tx, nodes, prefix) {
 /* 🔹 الوظيفة: الرصيد التراكمي حتى يوم معيّن (شاملاً له): الافتتاحي + كل الصوافي السابقة.
    🔹 الاستخدام: runningBalance(tx, 4000000, '2027-01-31')
    🔹 الجزء الذي يستخدمه: الصندوق الذي فُعّل فيه التراكمي. */
+/* حساب المفروض وجوده في الجرار: أرصدة صناديقه حتى اليوم، ومعها النقد القديم، لكل عملة وحدها.
+   النتيجة { IQD: رقم أو null, USD: رقم أو null }، وnull تعني أن العملة لا تخص هذا الجرار */
+function drawerSum(d, boxes, tx, today) {
+  const out = { IQD: d.old.IQD || null, USD: d.old.USD || null };
+  for (const l of d.boxes) { const b = boxes.find(x => x.id === l.id); if (b) out[b.cur || 'IQD'] = (out[b.cur || 'IQD'] || 0) + drawerBox(b, tx, l.per, today); }
+  return out;
+}
+function drawerBox(b, tx, per, today) {
+  const own = tx.filter(t => t.box === b.id && t.date <= today);
+  return b.carry || per !== 'month' ? runningBalance(own, b.carry ? b.opening : 0, today) : totals(own, [], today.slice(0, 7)).net;
+}
 function runningBalance(tx, opening, upto) {
   let v = opening;
   for (const t of tx) if (t.date <= upto) v += t.kind === 'inc' ? t.amount : -t.amount;
@@ -524,7 +541,17 @@ function validateData(d) {
   // طرفا النقل يجب أن يشير كل منهما إلى الآخر، وإلا تبقى العملية عادية بلا ربط
   const byId = new Map(tx.map(t => [t.id, t])), lone = tx.filter(t => { const p = byId.get(t.link); return t.link && !(p && p.link === t.id && p.box !== t.box && p.kind !== t.kind); });
   for (const t of lone) delete t.link;
-  return { boxes, nodes, tx, settings: { box: boxIds.has(s.box) ? s.box : boxes.reduce((a, b) => b.order < a.order ? b : a).id, theme: ['duo', 'light', 'dark', 'auto'].includes(s.theme) ? s.theme : 'duo', lastRate: int(s.lastRate, 10000000) ? s.lastRate : 0 } };
+  // الجرارات: اختيارية، فالنسخ الأقدم لا تحتويها. والربط بصندوق غير موجود يُحذف وحده
+  const drawerIds = new Set(), pair = p => Array.isArray(p) && p.length === 2 && p.every(v => Number.isSafeInteger(v) && Math.abs(v) <= MAX_AMOUNT * 100);
+  const drawers = (d.drawers || []).map(w => {
+    need(w && id(w.id) && !drawerIds.has(w.id) && typeof w.name === 'string' && cleanName(w.name) && Array.isArray(w.boxes) && Array.isArray(w.log) && w.old);
+    drawerIds.add(w.id);
+    const used = new Set(), cash = v => { need(v === 0 || int(v, MAX_AMOUNT)); return v; };
+    return { id: w.id, name: cleanName(w.name), old: { IQD: cash(w.old.IQD || 0), USD: cash(w.old.USD || 0) },
+      boxes: w.boxes.filter(l => l && boxIds.has(l.id) && !used.has(l.id) && used.add(l.id)).map(l => ({ id: l.id, per: l.per === 'month' ? 'month' : 'all' })),
+      log: w.log.map(g => { need(g && Number.isFinite(g.ts) && validDay(g.date) && (pair(g.IQD) || pair(g.USD))); return { ts: g.ts, date: g.date, ...(pair(g.IQD) ? { IQD: [...g.IQD] } : {}), ...(pair(g.USD) ? { USD: [...g.USD] } : {}) }; }) };
+  });
+  return { boxes, nodes, tx, drawers, settings: { box: boxIds.has(s.box) ? s.box : boxes.reduce((a, b) => b.order < a.order ? b : a).id, theme: ['duo', 'light', 'dark', 'auto'].includes(s.theme) ? s.theme : 'duo', lastRate: int(s.lastRate, 10000000) ? s.lastRate : 0 } };
 }
 /* 🔹 نهاية المقطع: validateData */
 
@@ -653,7 +680,7 @@ function exportSheets(tx, nodes, prefix, box, peer = () => '') {
 /* قاصة: الواجهة والتخزين المحلي. كل نص يكتبه المستخدم يُعرض بـ textContent فقط. */
 const ICONS = {
   plus: 'M12 5v14M5 12h14', home: 'M4 11l8-7 8 7v9h-5v-6H9v6H4z', log: 'M5 6h14M5 12h14M5 18h9', rep: 'M5 20V11M12 20V4M19 20v-6', menu: 'M4 7h7M17 7h3M4 17h3M13 17h7M14 4.500a2.500 2.500 0 1 0 0 5a2.500 2.500 0 1 0 0-5M10 14.500a2.500 2.500 0 1 0 0 5a2.500 2.500 0 1 0 0-5', reload: 'M20 11a8 8 0 1 0-2.3 6.3M20 4v7h-7',
-  save: 'M12 4v11M7.5 11l4.500 4.500 4.500-4.500M5 19.500h14', undo: 'M4.500 9.500h10a5 5 0 0 1 0 10H9M8 5.500l-4 4 4 4', clock: 'M12 7.500v5l3.200 2M12 3.500a8.500 8.500 0 1 0 0 17a8.500 8.500 0 1 0 0-17', back: 'M9 5l7 7-7 7', next: 'M14.5 5.5L8 12l6.5 6.5', up: 'M12 20V5M6 11l6-6 6 6', down: 'M12 4v15M6 13l6 6 6-6', swap: 'M4 8h15l-4-4M20 16H5l4 4', swapv: 'M8 4v15l-4-4M16 20V5l4 4', pay: 'M5.5 6h13A2.5 2.5 0 0 1 21 8.500v8a2.500 2.500 0 0 1-2.500 2.500h-13A2.500 2.500 0 0 1 3 16.500v-8A2.500 2.500 0 0 1 5.500 6zM3 11h18',
+  save: 'M12 4v11M7.5 11l4.500 4.500 4.500-4.500M5 19.500h14', undo: 'M4.500 9.500h10a5 5 0 0 1 0 10H9M8 5.500l-4 4 4 4', clock: 'M12 7.500v5l3.200 2M12 3.500a8.500 8.500 0 1 0 0 17a8.500 8.500 0 1 0 0-17', scale: 'M12 4v16M7 20h10M5 7h14M5 7l-2.500 6.500h5zM19 7l-2.500 6.500h5z', back: 'M9 5l7 7-7 7', next: 'M14.5 5.5L8 12l6.5 6.5', up: 'M12 20V5M6 11l6-6 6 6', down: 'M12 4v15M6 13l6 6 6-6', swap: 'M4 8h15l-4-4M20 16H5l4 4', swapv: 'M8 4v15l-4-4M16 20V5l4 4', pay: 'M5.5 6h13A2.5 2.5 0 0 1 21 8.500v8a2.500 2.500 0 0 1-2.500 2.500h-13A2.500 2.500 0 0 1 3 16.500v-8A2.500 2.500 0 0 1 5.500 6zM3 11h18',
   cal: 'M6.500 5h11A2.500 2.500 0 0 1 20 7.500v10a2.500 2.500 0 0 1-2.500 2.500h-11A2.500 2.500 0 0 1 4 17.500v-10A2.500 2.500 0 0 1 6.500 5zM4 10h16M9 3v4M15 3v4', note: 'M5 19l1-4L16 5l3 3L9 18z', find: 'M17.500 11a6.500 6.500 0 1 1-13 0 6.500 6.500 0 0 1 13 0zM16 16l4 4', del: 'M9 6h10a1.500 1.500 0 0 1 1.500 1.500v9A1.500 1.500 0 0 1 19 18H9l-6-6zM11.500 9.500l5 5M16.500 9.500l-5 5',
   grid: 'M4 6a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zM13 6a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2h-3a2 2 0 0 1-2-2zM4 15a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zM13 15a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2h-3a2 2 0 0 1-2-2z',
   safe: 'M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z', file: 'M7 3h7l4 4v14H7zM14 3v5h4', moon: 'M19 14A8 8 0 0 1 10 5a8 8 0 1 0 9 9z', info: 'M20.500 12a8.500 8.500 0 1 1-17 0 8.500 8.500 0 0 1 17 0zM12 11v5M12 8v.1', lim: 'M4 17a8 8 0 0 1 16 0M12 17l4-5', bin: 'M5 7h14M10 4h4M7 7l1 13h8l1-13', num: 'M9 4L7 20M17 4l-2 16M4 9h16M4 15h16'
@@ -672,7 +699,7 @@ function rangeOf(prefix) {
 }
 function newLog(o) { return { q: '', kind: '', node: '', ...rangeOf(dayStr().slice(0, 7)), max: 60, open: new Set(), ...o }; }
 /* 🔹 نهاية المقطع: rangeOf / newLog */
-const S = { all: { boxes: new Map(), nodes: new Map(), tx: new Map() }, zero: false, root: '', tab: 'home', from: 'menu', ret: 'home', entered: false, boxPer: 'month', nodes: [], tx: [], set: { ...DEFAULTS }, ym: dayStr().slice(0, 7), year: dayStr().slice(0, 4), monthMode: 'sum', yearMode: 'months', open: new Set(), log: newLog(), treeKind: 'exp', treeRoot: '', db: null, bk: null, memory: false, waiting: null };
+const S = { all: { boxes: new Map(), nodes: new Map(), tx: new Map() }, zero: false, root: '', tab: 'home', from: 'menu', ret: 'home', entered: false, boxPer: 'month', nodes: [], tx: [], set: { ...DEFAULTS }, ym: dayStr().slice(0, 7), year: dayStr().slice(0, 4), monthMode: 'sum', yearMode: 'months', open: new Set(), log: newLog(), treeKind: 'exp', treeRoot: '', db: null, drawers: [], drawer: '', past: false, cash: {}, bk: null, memory: false, waiting: null };
 let R = null;
 
 /* 🔹 الوظيفة: إنشاء عنصر في الصفحة بأمان، دون innerHTML.
@@ -749,7 +776,7 @@ function write(ops) {
     const t = S.db.transaction(['boxes', 'nodes', 'tx', 'meta'], 'readwrite');
     t.oncomplete = () => { if (chan) chan.postMessage(1); res(); };
     t.onerror = t.onabort = () => rej(t.error || new Error('write'));
-    for (const [store, op, ...args] of ops) t.objectStore(store)[op](...args);
+    for (const [store, op, ...args] of ops) store === 'drawers' ? t.objectStore('meta').put(args[0], 'drawers') : t.objectStore(store)[op](...args);
   });
 }
 /* 🔹 نهاية المقطع: write */
@@ -771,6 +798,7 @@ const saveSet = patch => save([['meta', 'patch', patch]]);
 function applyOps(ops) {
   for (const [store, op, x] of ops) {
     if (store === 'meta') S.set = x;
+    else if (store === 'drawers') S.drawers = x;
     else if (op === 'put') S.all[store].set(x.id, x);
     else if (op === 'delete') S.all[store].delete(x);
     else S.all[store].clear();
@@ -789,12 +817,13 @@ function load() {
     for (const k of ['boxes', 'nodes', 'tx']) t.objectStore(k).getAll().onsuccess = e => { got[k] = e.target.result; };
     t.objectStore('meta').get('settings').onsuccess = e => { got.set = e.target.result; };
     t.objectStore('meta').get('backup').onsuccess = e => { got.bk = e.target.result; };
+    t.objectStore('meta').get('drawers').onsuccess = e => { got.drawers = e.target.result; };
     t.oncomplete = () => {
       for (const k of ['boxes', 'nodes', 'tx']) S.all[k] = new Map(got[k].map(x => [x.id, k === 'nodes' && x.plans?.some(p => p.name === undefined) ? { ...x, plans: x.plans.map(p => fixPlan(p, x)) } : x]));
       S.set = { ...DEFAULTS, ...(got.set || {}) };
       if (got.set && !(got.set.look >= 4)) { S.set.theme = 'duo'; S.set.look = 4; } // v15: الثيم الجديد هو الافتراضي، مرة واحدة
       if (got.set && got.set.dirty === undefined) S.set.dirty = got.tx.filter(t => !S.set.lastBackup || t.ts > S.set.lastBackup).length; // قبل v21 لم تكن التغييرات تُحسب
-      S.bk = got.bk || null;
+      S.bk = got.bk || null; S.drawers = got.drawers || [];
       scope(); res();
     };
     t.onerror = () => rej(t.error);
@@ -927,7 +956,7 @@ function render() {
   if (!S.entered) { const enter = () => { if (S.entered) return; S.entered = true; render(); askBackup(); }; app.replaceChildren(h('main', { id: 'view', class: 'full', onclick: enter }, viewIntro('دخول', enter))); return; }
   if (!S.set.welcomed) { app.replaceChildren(h('main', { id: 'view', class: 'full' }, viewWelcome())); return; }
   const cur = S.tab === 'month' || S.tab === 'year' ? 'rep' : S.tab, nav = TABS.some(([k]) => k === cur);
-  const view = h('main', { id: 'view', class: S.tab === 'rec' ? 'rec' : nav ? '' : 'full', 'data-tab': S.tab }, { home: viewHome, rec: viewRec, log: viewLog, month: viewMonth, year: viewYear, budget: viewBudget, menu: viewMenu, tree: viewTree, plans: viewPlans, box: viewBox, about: () => [pageHead('عن التطبيق', closeSub), viewIntro()] }[S.tab]());
+  const view = h('main', { id: 'view', class: S.tab === 'rec' ? 'rec' : nav ? '' : 'full', 'data-tab': S.tab }, { home: viewHome, rec: viewRec, log: viewLog, month: viewMonth, year: viewYear, budget: viewBudget, menu: viewMenu, tree: viewTree, plans: viewPlans, box: viewBox, match: viewMatch, about: () => [pageHead('عن التطبيق', closeSub), viewIntro()] }[S.tab]());
   const tabs = TABS.map(([k, t]) => h('button', { 'aria-current': k === cur ? 'page' : null, onclick: () => { if (k === 'log') S.log = newLog(); R = null; go(k === 'rep' ? 'month' : k); } }, icon(k), t));
   tabs.splice(2, 0, h('button', { class: 'plus', 'aria-label': 'تسجيل مصروف', onclick: () => { S.ret = S.tab; R = blank('exp'); go('rec'); } }, icon('plus')));
   app.replaceChildren(...[view, nav && h('nav', null, tabs)].filter(Boolean));
@@ -983,7 +1012,7 @@ function homeLow() {
   const act = (k, t, cls, f) => h('button', { class: 'act', onclick: f }, h('span', { class: 'ai ' + cls }, icon(k)), t), many = boxes().length > 1;
   const rec = kind => () => { S.ret = 'home'; R = blank(kind); go('rec'); }, last = [...S.tx].sort((a, b) => a.date === b.date ? b.ts - a.ts : a.date < b.date ? 1 : -1).slice(0, 5);
   return [many && h('div', { class: 'dots', 'aria-hidden': 'true' }, boxes().map(b => h('i', { class: b.id === box().id ? 'on' : '' }))), banner(),
-    h('div', { class: 'acts' }, act('up', 'مصروف', 'out', rec('exp')), act('down', 'وارد', 'in', rec('inc')), act('swap', 'مناقلة', 'ac', () => { if (!many) return toast('المناقلة تحتاج إلى صندوقين. أضف صندوقاً من «الإعدادات»'); S.ret = 'home'; R = blank('exp'); S.tab = 'rec'; startMove(); }), act('pay', 'الأقساط', 'warn', () => { S.plan = ''; openSub('plans'); })),
+    h('div', { class: 'acts' }, act('up', 'مصروف', 'out', rec('exp')), act('down', 'وارد', 'in', rec('inc')), act('swap', 'مناقلة', 'ac', () => { if (!many) return toast('المناقلة تحتاج إلى صندوقين. أضف صندوقاً من «الإعدادات»'); S.ret = 'home'; R = blank('exp'); S.tab = 'rec'; startMove(); }), act('pay', 'الأقساط', 'warn', () => { S.plan = ''; openSub('plans'); }), act('scale', 'مطابقة', 'warn', openDrawers)),
     !S.nodes.length ? h('div', { class: 'card gap' }, h('h2', null, 'ابدأ بالبنود'), h('p', { class: 'mu gaps' }, 'أنشئ بنود مصروفاتك ومصادر وارداتك، ثم سجّل أول عملية.'), h('div', { class: 'gap' }, btn('إنشاء البنود', () => openSub('tree'), 'pri wide')))
       : [h('div', { class: 'row ttl' }, h('h2', null, 'آخر العمليات'), last.length > 0 && h('button', { class: 'lnk', onclick: () => { S.log = newLog(); go('log'); } }, 'الكل')), h('div', { class: 'card list' }, last.length ? last.map((t, i) => [i ? line() : null, opRow(t, true)]) : h('p', { class: 'mu c none' }, 'لا عمليات بعد'))]];
 }
@@ -1137,11 +1166,84 @@ function dropBox(b) {
     h('div', { class: 'row gap' }, btn('حذف', async () => {
       if (need([cleanName(inp.value) !== b.name, inp, inp.value ? 'الاسم غير مطابق' : 'اكتب اسم الصندوق'])) return;
       const ops = [['boxes', 'delete', b.id], ...own.map(t => ['tx', 'delete', t.id]), ...unlink(own, b.name), ...[...S.all.nodes.values()].filter(n => n.box === b.id).map(n => ['nodes', 'delete', n.id])];
+      if (S.drawers.some(d => d.boxes.some(l => l.id === b.id))) ops.push(['drawers', 'put', S.drawers.map(d => ({ ...d, boxes: d.boxes.filter(l => l.id !== b.id) }))]);
       if (!await save(ops)) return;
       close(); await useBox(box().id); toast('حُذف الصندوق');
     }, 'exp grow'), btn('إلغاء', () => close(), 'grow')));
 }
 /* 🔹 نهاية المقطع: dropBox */
+
+/* 🔹 الوظيفة: مطابقة صندوق: لكل جرار صناديق مربوطة به ونقد فعلي يكتبه المستخدم، والفرق = الموجود − المفروض. للفحص فقط، لا تغيّر أي عملية.
+   🔹 الاستخدام: openDrawers()، و S.drawer للجرار المفتوح، و S.past لسجل مطابقاته، و S.cash لما كُتب ولم يُحفظ
+   🔹 الجزء الذي يستخدمه: الرئيسية والإعدادات. */
+const CURS = ['IQD', 'USD'], inCur = (c, v, sign) => moneyIn({ cur: c }, v, sign);
+const diffCls = v => v < 0 ? 'out' : v > 0 ? 'in' : '', diffWord = v => v < 0 ? 'ناقص' : v > 0 ? 'زائد' : 'مطابق', diffNum = (c, v, cls = '') => h('bdi', { class: 'n ' + diffCls(v) + ' ' + cls }, inCur(c, v, v !== 0));
+const shortDay = d => d === dayStr() ? 'اليوم' : dayName(d) + (d.slice(0, 4) === dayStr().slice(0, 4) ? '' : ' ' + d.slice(0, 4));
+function openDrawers() { S.drawer = ''; S.past = false; S.cash = {}; openSub('match'); }
+const putDrawer = d => save([['drawers', 'put', S.drawers.some(x => x.id === d.id) ? S.drawers.map(x => x.id === d.id ? d : x) : [...S.drawers, d]]]);
+const drawerNames = d => d.boxes.map(l => S.all.boxes.get(l.id)?.name).filter(Boolean).join('، ') || 'لا صناديق مربوطة بعد';
+function viewMatch() {
+  const d = S.drawers.find(x => x.id === S.drawer);
+  if (d) return S.past ? viewPast(d) : viewDrawer(d);
+  const open = x => () => { S.drawer = x.id; S.past = false; S.cash = {}; render(); };
+  const card = x => { const g = x.log[x.log.length - 1], curs = g ? CURS.filter(c => g[c]) : [];
+    return h('button', { class: 'card jr', 'aria-label': 'فتح ' + x.name, onclick: open(x) }, h('div', { class: 'row pt' }, h('div', { class: 'grow' }, h('b', null, x.name), h('div', { class: 'mu' }, drawerNames(x))),
+      h('div', { class: 'jd' }, curs.map(c => { const v = g[c][1] - g[c][0]; return h('div', null, diffNum(c, v, 'jv'), h('span', { class: 'jp ' + (diffCls(v) || 'same') }, diffWord(v))); }))),
+      h('div', { class: 'mu jt' }, g ? shortDay(g.date) + '، ' + curs.map(c => 'المفروض ' + inCur(c, g[c][0]) + ' والموجود ' + inCur(c, g[c][1])).join('، ') : 'لم يُطابق بعد')); };
+  return [pageHead('مطابقة صندوق', closeSub), S.drawers.length ? h('div', { class: 'jrs' }, S.drawers.map(card)) : h('div', { class: 'card gap c' }, h('h2', null, 'قارن المسجل بالموجود فعلاً'), h('p', { class: 'mu gaps' }, 'أنشئ جراراً، واربط به صندوقاً أو أكثر، ثم اكتب ما عددته. يظهر الفرق بالموجب أو السالب.')),
+    h('div', { class: 'dock' }, btn('+ جرار جديد', () => drawerSheet(), 'pri grow'))];
+}
+function viewDrawer(d) {
+  const list = boxes(), sum = drawerSum(d, list, [...S.all.tx.values()], dayStr()), curs = CURS.filter(c => sum[c] !== null), old = CURS.filter(c => d.old[c]);
+  const link = (b, l) => () => putDrawer({ ...d, boxes: l ? d.boxes.filter(x => x !== l) : [...d.boxes, { id: b.id, per: 'all' }] }).then(render);
+  const rowOf = (b, i) => { const l = d.boxes.find(x => x.id === b.id), v = drawerBox(b, [...S.all.tx.values()], l?.per || 'all', dayStr());
+    return [i ? line() : null, h('button', { class: 'mbx', role: 'checkbox', 'aria-checked': String(!!l), 'aria-label': b.name, onclick: link(b, l) }, h('span', { class: 'ck' + (l ? ' y' : '') }, l ? '✓' : ''), h('span', { class: 'grow' }, h('b', null, b.name), h('small', null, b.carry ? 'الرصيد التراكمي' : l?.per === 'month' ? 'صافي هذا الشهر' : 'كل المسجل منذ البداية')), h('bdi', { class: 'n ' + (l ? '' : 'mu') }, moneyIn(b, v))),
+      l && !b.carry && h('div', { class: 'mper' }, seg([['all', 'كل المسجل'], ['month', 'هذا الشهر']], l.per, per => putDrawer({ ...d, boxes: d.boxes.map(x => x === l ? { ...l, per } : x) }).then(render)))]; };
+  // النتيجة تُحدَّث وحدها أثناء الكتابة، فلا يضيع التركيز من الحقل
+  const read = c => { const t = digits(S.cash[c] || '').replace('٫', '.'); return t && /^\d*\.?\d*$/.test(t) ? parseAmount(t, c === 'USD' ? 2 : 0) : NaN; };
+  const out = {}, inps = {};
+  const show = c => { const v = read(c); if (Number.isNaN(v)) return out[c].replaceChildren(h('div', { class: 'res' }, h('small', null, 'اكتب الموجود ليظهر الفرق')));
+    const k = v - sum[c]; out[c].replaceChildren(h('div', { class: 'res ' + diffCls(k), role: 'status' }, h('div', null, 'الفرق'), h('div', { class: 'rv n' }, inCur(c, k, k !== 0)), h('small', null, k < 0 ? 'الجرار ناقص عن المسجل' : k > 0 ? 'الجرار فيه زيادة عن المسجل' : 'الجرار مطابق للمسجل'))); };
+  const part = c => {
+    out[c] = h('div');
+    inps[c] = h('input', { class: 'fld fa', inputmode: c === 'USD' ? 'decimal' : 'numeric', dir: 'ltr', placeholder: '0', maxlength: 16, 'aria-label': 'الموجود ' + (c === 'USD' ? 'بالدولار' : 'بالدينار'), value: S.cash[c] || '', oninput: e => { const t = digits(e.target.value); if (c === 'IQD' && /^\d{1,12}$/.test(t)) e.target.value = fmt(+t); S.cash[c] = e.target.value; show(c); }, onkeydown: e => { if (e.key === 'Enter') e.target.blur(); } });
+    show(c); return [h('div', { class: 'part' }, (c === curs[0] ? '2. ' : '') + 'الموجود فعلاً في الجرار' + (c === 'USD' ? ' بالدولار' : curs.length > 1 ? ' بالدينار' : '')), h('div', null, inps[c]), out[c]];
+  };
+  const body = curs.map(part);
+  const keep = async () => {
+    const bad = c => { const v = read(c); return Number.isNaN(v) || v > MAX_AMOUNT; };
+    if (!curs.length) return needBar([true, '.mbxs', 'اختر صندوقاً واحداً على الأقل']);
+    if (need(...curs.map(c => [bad(c), inps[c], S.cash[c] ? 'المبلغ غير صحيح' : 'اكتب الموجود، أو 0 إن كان فارغاً']))) return;
+    const g = { ts: Date.now(), date: dayStr() }; for (const c of curs) g[c] = [sum[c], read(c)];
+    if (!await putDrawer({ ...d, log: [...d.log, g].slice(-300) })) return;
+    S.drawer = ''; S.cash = {}; render(); toast('حُفظت المطابقة');
+  };
+  return [pageHead(d.name, () => { S.drawer = ''; S.cash = {}; render(); }, d.log.length > 0 && h('button', { class: 'lnk', onclick: () => { S.past = true; render(); } }, 'السابقة')),
+    h('div', { class: 'part' }, '1. الصناديق التي مالها في هذا الجرار'), h('div', { class: 'card mbxs' }, list.map(rowOf), old.map(c => [line(), h('div', { class: 'row mold' }, h('span', { class: 'mu' }, 'نقد قديم غير مسجل'), h('bdi', { class: 'n' }, inCur(c, d.old[c])))]),
+      curs.map(c => h('div', { class: 'row mtot' }, h('span', null, 'المفروض وجوده'), h('bdi', { class: 'n ' + (sum[c] < 0 ? 'out' : '') }, inCur(c, sum[c]))))),
+    body, h('div', { class: 'row gap' }, btn('حفظ المطابقة', keep, 'pri grow'), btn('تعديل الجرار', () => drawerSheet(d), 'grow'))];
+}
+function viewPast(d) {
+  const del = g => ask('حذف هذه المطابقة؟', 'مطابقة ' + shortDay(g.date) + ' فقط. لا تتأثر أي عملية.', 'حذف', async () => { const log = d.log.filter(x => x !== g); if (!await putDrawer({ ...d, log })) return; S.past = log.length > 0; render(); }, true);
+  return [pageHead(d.name, () => { S.past = false; render(); }), h('div', { class: 'part' }, 'المطابقات السابقة'), h('div', { class: 'card' }, [...d.log].reverse().map((g, i) => [i ? line() : null, h('button', { class: 'mbx', 'aria-label': 'مطابقة ' + shortDay(g.date), onclick: () => del(g) },
+    h('span', { class: 'grow' }, h('b', null, shortDay(g.date)), CURS.filter(c => g[c]).map(c => h('small', null, 'المفروض ' + inCur(c, g[c][0]) + '، الموجود ' + inCur(c, g[c][1])))), h('span', { class: 'jd' }, CURS.filter(c => g[c]).map(c => h('div', null, diffNum(c, g[c][1] - g[c][0])))))])),
+    h('p', { class: 'mu gaps c' }, 'اضغط مطابقة لحذفها.')];
+}
+function drawerSheet(d) {
+  const name = h('input', { class: 'fld', maxlength: 40, placeholder: 'مثال: جرار البيت', value: d ? d.name : '' });
+  const old = c => h('input', { class: 'fld', inputmode: c === 'USD' ? 'decimal' : 'numeric', dir: 'ltr', placeholder: '0', value: d?.old[c] ? c === 'USD' ? unparseAmount(d.old[c], 2) : fmt(d.old[c]) : '', oninput: e => { const t = digits(e.target.value); if (c === 'IQD' && /^\d{1,12}$/.test(t)) e.target.value = fmt(+t); } });
+  const iq = old('IQD'), us = old('USD'), val = (e, k) => { const t = digits(e.value).replace('٫', '.'); return /^\d*\.?\d*$/.test(t) ? parseAmount(t || '0', k) : NaN; }, bad = v => Number.isNaN(v) || v > MAX_AMOUNT;
+  const close = sheet(d ? 'تعديل الجرار' : 'جرار جديد', field('الاسم', name), field('نقد قديم غير مسجل بالدينار (اختياري)', iq), field('نقد قديم غير مسجل بالدولار (اختياري)', us), h('p', { class: 'mu' }, 'نقد كان في الجرار قبل أن تبدأ التسجيل، فلا يظهر زيادة.'),
+    h('div', { class: 'row gap' }, btn(d ? 'حفظ' : 'إنشاء', async () => {
+      const nm = cleanName(name.value), a = val(iq, 0), b = val(us, 2);
+      if (need([!nm, name, 'اكتب اسم الجرار'], [nm && S.drawers.some(x => x.id !== d?.id && x.name === nm), name, 'يوجد جرار بهذا الاسم'], [bad(a), iq, 'المبلغ غير صحيح'], [bad(b), us, 'المبلغ غير صحيح'])) return;
+      const next = { ...(d || { id: newId(), boxes: [], log: [] }), name: nm, old: { IQD: a, USD: b } };
+      if (!await putDrawer(next)) return;
+      close(); S.drawer = next.id; render();
+    }, 'pri grow'), btn('إلغاء', () => close(), 'grow')),
+    d && h('div', { class: 'gap' }, btn('حذف الجرار', () => ask('حذف ' + d.name + '؟', 'يُحذف الجرار ومطابقاته السابقة. الصناديق وعملياتها لا تتأثر.', 'حذف', async () => { if (!await save([['drawers', 'put', S.drawers.filter(x => x.id !== d.id)]])) return; S.drawer = ''; render(); toast('حُذف الجرار'); }, true), 'del wide')));
+}
+/* 🔹 نهاية المقطع: مطابقة صندوق */
 
 /* 🔹 الوظيفة: شاشة الترحيب: التثبيت، ومكان البيانات، والنسخة الاحتياطية.
    🔹 الاستخدام: تظهر أول مرة فقط
@@ -1842,7 +1944,7 @@ function viewMenu() {
   const themeSheet = () => { const close = sheet('المظهر', Object.entries(themes).map(([k, t]) => [h('button', { class: 'it', onclick: async () => { close(); await saveSet({ theme: k }); render(); } }, h('span', { class: 't grow' }, t), S.set.theme === k && h('span', { class: 'tick' }, '✓')), line()]), h('div', { class: 'gap' }, btn('إلغاء', () => close(), 'wide'))); middle(); };
   return [h('div', { class: 'row hdr' }, h('h1', null, 'الإعدادات')), S.memory ? banner() : null,
     h('div', { class: 'part' }, dot(b), 'صندوق ' + b.name),
-    group(row('log', 'البنود', () => openSub('tree')), row('pay', 'الأقساط', () => { S.plan = ''; openSub('plans'); }, planMenu()), row('lim', 'حدود الموازنة', () => openSub('budget')), !isUsd() && row('num', 'الإدخال بالآلاف', async () => { await save([['boxes', 'put', { ...box(), thousands: !b.thousands }]]); R = null; render(); toast(box().thousands ? 'تكتب 40 فتُسجَّل 40,000' : 'تكتب المبلغ كاملاً'); }, h('span', { class: 'sw1' + (b.thousands ? ' on' : ''), role: 'img', 'aria-label': b.thousands ? 'مفعّل' : 'متوقف' })), row('file', 'ملف Excel', () => exportSheet(S.ym))),
+    group(row('log', 'البنود', () => openSub('tree')), row('pay', 'الأقساط', () => { S.plan = ''; openSub('plans'); }, planMenu()), row('lim', 'حدود الموازنة', () => openSub('budget')), row('scale', 'مطابقة صندوق', openDrawers), !isUsd() && row('num', 'الإدخال بالآلاف', async () => { await save([['boxes', 'put', { ...box(), thousands: !b.thousands }]]); R = null; render(); toast(box().thousands ? 'تكتب 40 فتُسجَّل 40,000' : 'تكتب المبلغ كاملاً'); }, h('span', { class: 'sw1' + (b.thousands ? ' on' : ''), role: 'img', 'aria-label': b.thousands ? 'مفعّل' : 'متوقف' })), row('file', 'ملف Excel', () => exportSheet(S.ym))),
     h('div', { class: 'part' }, 'التطبيق'),
     group(row('grid', 'الصناديق', boxesSheet, fmt(boxes().length)), row('moon', 'المظهر', themeSheet, themes[S.set.theme]), row('reload', 'تحديث التطبيق', applyUpdate, h('span', { class: 'n' + (S.waiting ? ' new1' : '') }, (S.waiting ? 'نسخة جديدة، ' : '') + APP_VERSION)), row('info', 'عن التطبيق', () => openSub('about'))),
     h('div', { class: 'part' }, 'البيانات'),
@@ -1965,7 +2067,7 @@ function fileSheet(title, name, data, type, text, onDone) {
    🔹 الجزء الذي يستخدمه: الرئيسية والإعدادات والتشغيل. */
 async function makeBackup() {
   const { theme, lastRate } = S.set, all = k => [...S.all[k].values()], d = new Date(), two = v => String(v).padStart(2, '0'), n = S.set.dirty;
-  const data = { boxes: all('boxes'), nodes: all('nodes'), tx: all('tx'), settings: { box: box().id, theme, lastRate } };
+  const data = { boxes: all('boxes'), nodes: all('nodes'), tx: all('tx'), drawers: S.drawers, settings: { box: box().id, theme, lastRate } };
   // الفحص نفسه الذي تجريه الاستعادة: لا تُسلَّم نسخة لا يمكن استعادتها
   if (validateData(data).tx.length !== data.tx.length) throw new Error('format');
   const text = await sealBackup(data, S.bk);
@@ -2025,7 +2127,7 @@ function restoreSheet() {
       const last = d.tx.reduce((m, t) => t.date > m ? t.date : m, '');
       ask('استعادة النسخة؟', 'الصناديق: ' + d.boxes.map(b => b.name).join('، ') + '. العمليات: ' + fmt(d.tx.length) + (last ? '، آخرها ' + dayName(last) + ' ' + last.slice(0, 4) : '') + '. ستحل محل كل بياناتك الحالية (العمليات: ' + fmt(S.all.tx.size) + ').', 'استعادة', async () => {
         const set = { ...S.set, ...d.settings, welcomed: true, firstUse: S.set.firstUse || Date.now(), dirty: 0, snooze: 0, lastBackup: Math.min(f.lastModified || Date.now(), Date.now()) };
-        if (!await save([['boxes', 'clear'], ['nodes', 'clear'], ['tx', 'clear'], ...d.boxes.map(b => ['boxes', 'put', b]), ...d.nodes.map(n => ['nodes', 'put', n]), ...d.tx.map(t => ['tx', 'put', t]), ['meta', 'put', set, 'settings']], true)) return;
+        if (!await save([['boxes', 'clear'], ['nodes', 'clear'], ['tx', 'clear'], ...d.boxes.map(b => ['boxes', 'put', b]), ...d.nodes.map(n => ['nodes', 'put', n]), ...d.tx.map(t => ['tx', 'put', t]), ['drawers', 'put', d.drawers], ['meta', 'put', set, 'settings']], true)) return;
         setKey(word).catch(() => { }); // النسخ القادمة بالكلمة نفسها دون كتابتها
         S.open.clear(); S.log = newLog(); R = null; go2(); toast('تمت الاستعادة');
       });
