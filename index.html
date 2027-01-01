@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-/oH5Dh7jMfgJoX6C99zuhcv24WaDhLbFsbsGrMg659U='; style-src 'sha256-t9qvu7FOPyYcwwh7v5FNlPQpvYZYsm/1ITSQCMofbZw='; img-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-4GZsbmfAhHGcUEOQDtg1n9o892odYsWohAmF+UUui0w='; style-src 'sha256-t9qvu7FOPyYcwwh7v5FNlPQpvYZYsm/1ITSQCMofbZw='; img-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex">
@@ -197,7 +197,7 @@ nav .plus{flex:0 0 64px;height:64px;border-radius:50%;background:var(--hot);colo
 <script>
 'use strict';
 /* قاصة: المنطق الأساسي (حسابات، تشفير، ملفات). لا يلمس الشاشة. */
-const APP_VERSION = 'v29';
+const APP_VERSION = 'v30';
 const KDF_ITERATIONS = 600000; // توصية OWASP لـ PBKDF2-HMAC-SHA256
 const MAX_AMOUNT = 999999999999;
 const MONTHS = ['كانون الثاني', 'شباط', 'آذار', 'نيسان', 'أيار', 'حزيران', 'تموز', 'آب', 'أيلول', 'تشرين الأول', 'تشرين الثاني', 'كانون الأول'];
@@ -627,34 +627,55 @@ function zip(files) {
 }
 /* 🔹 نهاية المقطع: zip */
 
-/* 🔹 الوظيفة: إنشاء ملف Excel حقيقي من اليمين إلى اليسار. الخلية نص، أو عدد، أو {d: تاريخ}، أو {b: عنوان}، أو {c: سنتات}.
-   🔹 الاستخدام: buildXlsx([{name:'الملخص', widths:[20], rows:[[{b:'البند'}, 5]]}])
+/* 🔹 الوظيفة: إنشاء ملف Excel حقيقي من اليمين إلى اليسار دون مكتبة: تنسيق ودمج ومعادلات وطيّ وروابط وأشرطة نسب.
+   قيمة الخلية: نص، أو عدد، أو {d: تاريخ}، أو {f: معادلة, v: نتيجتها}. والنتيجة تُكتب مع المعادلة لتظهر في معاينة الآيفون.
+   🔹 الاستخدام: buildXlsx([newSheet('اسم', 'EC9A4E', [عرض الأعمدة])])، والتعبئة بـ sheet.put(صف, عمود, قيمة, تنسيق)
    🔹 الجزء الذي يستخدمه: التصدير. */
+const colName = c => (c > 26 ? String.fromCharCode(64 + Math.floor((c - 1) / 26)) : '') + String.fromCharCode(65 + (c - 1) % 26);
+function newSheet(name, tab, widths) {
+  const s = { name, tab, widths, rows: [], merges: [], height: {}, level: {}, bars: [], links: [], freeze: 1 };
+  // to: دمج حتى عمود، bg: خلفية، fc: لون الخط، b: عريض، sz: حجم، al: محاذاة، nf: صيغة العدد، ln: خط سفلي (0 بلا، 1 رفيع، 2 عريض)، ind: إزاحة، fit: تصغير ليتسع، wr: التفاف
+  s.put = (r, c, v, o = {}) => {
+    const row = s.rows[r] ||= [];
+    for (let x = c; x <= (o.to || c); x++) row[x] = { v: x === c ? v : null, o };
+    if (o.to > c) s.merges.push(colName(c) + r + ':' + colName(o.to) + r);
+  };
+  return s;
+}
 function buildXlsx(sheets) {
   const esc = s => String(s).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\ufffe\uffff]/g, '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const X = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
   const M = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main', R = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships', P = 'http://schemas.openxmlformats.org/package/2006/';
-  const str = (ref, v, s) => `<c r="${ref}" s="${s}" t="inlineStr"><is><t xml:space="preserve">${esc(v)}</t></is></c>`;
-  const cell = (v, r, c) => {
-    const ref = String.fromCharCode(65 + c) + (r + 1);
-    if (v === null || v === undefined || v === '') return '';
-    if (typeof v === 'number') return `<c r="${ref}" s="1"><v>${v}</v></c>`;
-    if (typeof v === 'string') return str(ref, v, 0);
-    if (v.b !== undefined) return typeof v.b === 'number' ? `<c r="${ref}" s="5"><v>${v.b}</v></c>` : str(ref, v.b, 3);
-    if (v.bc !== undefined) return `<c r="${ref}" s="6"><v>${v.bc / 100}</v></c>`;
-    if (v.c !== undefined) return `<c r="${ref}" s="4"><v>${v.c / 100}</v></c>`;
-    const serial = Math.round(Date.UTC(+v.d.slice(0, 4), +v.d.slice(5, 7) - 1, +v.d.slice(8)) / 86400000) + 25569;
-    return `<c r="${ref}" s="2"><v>${serial}</v></c>`;
+  // كل تنسيق يُسجل مرة واحدة، والخلايا تشير إلى رقمه
+  const list = first => { const a = [...first], m = new Map(a.map((x, i) => [x, i])); return { a, id: x => { if (!m.has(x)) { m.set(x, a.length); a.push(x); } return m.get(x); } }; };
+  const font = (b, sz, fc) => `<font>${b ? '<b/>' : ''}<sz val="${sz}"/><color rgb="FF${fc}"/><name val="Arial"/></font>`;
+  const fonts = list([font(0, 11, '1A2340')]), fills = list(['<fill><patternFill patternType="none"/></fill>', '<fill><patternFill patternType="gray125"/></fill>']), nfs = list([]), xfs = list(['<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>']);
+  const style = (o, text) => {
+    const f = fonts.id(font(o.b, o.sz || 11, o.fc || '1A2340')), g = o.bg ? fills.id(`<fill><patternFill patternType="solid"><fgColor rgb="FF${o.bg}"/><bgColor indexed="64"/></patternFill></fill>`) : 0, n = o.nf ? 164 + nfs.id(o.nf) : 0;
+    return xfs.id(`<xf numFmtId="${n}" fontId="${f}" fillId="${g}" borderId="${o.ln ?? 1}" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="${o.al || 'center'}" vertical="center"${o.ind ? ` indent="${o.ind}"` : ''}${o.wr ? ' wrapText="1"' : ''}${o.fit ? ' shrinkToFit="1"' : ''}${text ? ' readingOrder="2"' : ''}/></xf>`);
   };
-  const files = [
+  const cell = (k, r, c) => {
+    const v = k.v, at = `<c r="${colName(c)}${r}" s="${style(k.o, typeof v === 'string')}"`;
+    if (v === null || v === undefined || v === '') return at + '/>';
+    if (typeof v === 'number') return `${at}><v>${v}</v></c>`;
+    if (typeof v === 'string') return `${at} t="inlineStr"><is><t xml:space="preserve">${esc(v)}</t></is></c>`;
+    if (v.f !== undefined) return `${at}${typeof v.v === 'string' ? ' t="str"' : ''}><f>${esc(v.f)}</f><v>${esc(v.v)}</v></c>`;
+    return `${at}><v>${Math.round(Date.UTC(+v.d.slice(0, 4), +v.d.slice(5, 7) - 1, +v.d.slice(8)) / 86400000) + 25569}</v></c>`;
+  };
+  const body = sheets.map((s, i) => {
+    const rows = []; let deep = 0;
+    s.rows.forEach((row, r) => { const lv = s.level[r] || 0; deep = Math.max(deep, lv); rows.push(`<row r="${r}"${s.height[r] ? ` ht="${s.height[r]}" customHeight="1"` : ''}${lv ? ` outlineLevel="${lv}"` : ''}>${row.map((k, c) => cell(k, r, c)).join('')}</row>`); });
+    return `${X}<worksheet xmlns="${M}"><sheetPr><tabColor rgb="FF${s.tab}"/><outlinePr summaryBelow="0"/><pageSetUpPr fitToPage="1"/></sheetPr><sheetViews><sheetView showGridLines="0" rightToLeft="1"${i ? '' : ' tabSelected="1"'} workbookViewId="0"><pane ySplit="${s.freeze}" topLeftCell="A${s.freeze + 1}" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><sheetFormatPr defaultRowHeight="18" customHeight="1"${deep ? ` outlineLevelRow="${deep}"` : ''}/><cols>${s.widths.map((w, c) => `<col min="${c + 1}" max="${c + 1}" width="${w}" customWidth="1"/>`).join('')}</cols><sheetData>${rows.join('')}</sheetData>${s.merges.length ? `<mergeCells count="${s.merges.length}">${s.merges.map(m => `<mergeCell ref="${m}"/>`).join('')}</mergeCells>` : ''}${s.bars.map(([ref, col], n) => `<conditionalFormatting sqref="${ref}"><cfRule type="dataBar" priority="${n + 1}"><dataBar minLength="0" maxLength="100"><cfvo type="num" val="0"/><cfvo type="num" val="1"/><color rgb="FF${col}"/></dataBar></cfRule></conditionalFormatting>`).join('')}${s.links.length ? `<hyperlinks>${s.links.map(([ref, to]) => `<hyperlink ref="${ref}" location="${esc(to)}"/>`).join('')}</hyperlinks>` : ''}<pageMargins left="0.3" right="0.3" top="0.4" bottom="0.4" header="0.2" footer="0.2"/><pageSetup paperSize="9" orientation="landscape" fitToWidth="1" fitToHeight="0"/></worksheet>`;
+  });
+  const side = (t, c) => `<bottom style="${t}"><color rgb="FF${c}"/></bottom>`, bd = b => `<border><left/><right/><top/>${b}<diagonal/></border>`;
+  return zip([
     ['[Content_Types].xml', `${X}<Types xmlns="${P}content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('')}</Types>`],
     ['_rels/.rels', `${X}<Relationships xmlns="${P}relationships"><Relationship Id="rId1" Type="${R}/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
-    ['xl/workbook.xml', `${X}<workbook xmlns="${M}" xmlns:r="${R}"><sheets>${sheets.map((s, i) => `<sheet name="${esc(s.name)}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join('')}</sheets></workbook>`],
+    ['xl/workbook.xml', `${X}<workbook xmlns="${M}" xmlns:r="${R}"><bookViews><workbookView activeTab="0"/></bookViews><sheets>${sheets.map((s, i) => `<sheet name="${esc(s.name)}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join('')}</sheets></workbook>`],
     ['xl/_rels/workbook.xml.rels', `${X}<Relationships xmlns="${P}relationships">${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="${R}/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`).join('')}<Relationship Id="rId${sheets.length + 1}" Type="${R}/styles" Target="styles.xml"/></Relationships>`],
-    ['xl/styles.xml', `${X}<styleSheet xmlns="${M}"><numFmts count="1"><numFmt numFmtId="164" formatCode="yyyy\\-mm\\-dd"/></numFmts><fonts count="2"><font><sz val="12"/><name val="Arial"/></font><font><b/><sz val="12"/><name val="Arial"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="7"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="3" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="4" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="3" fontId="1" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1"/><xf numFmtId="4" fontId="1" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`]
-  ];
-  sheets.forEach((s, i) => files.push([`xl/worksheets/sheet${i + 1}.xml`, `${X}<worksheet xmlns="${M}"><sheetViews><sheetView rightToLeft="1" workbookViewId="0"/></sheetViews><cols>${s.widths.map((w, c) => `<col min="${c + 1}" max="${c + 1}" width="${w}" customWidth="1"/>`).join('')}</cols><sheetData>${s.rows.map((r, y) => `<row r="${y + 1}">${r.map((v, x) => cell(v, y, x)).join('')}</row>`).join('')}</sheetData></worksheet>`]));
-  return zip(files);
+    ['xl/styles.xml', `${X}<styleSheet xmlns="${M}">${nfs.a.length ? `<numFmts count="${nfs.a.length}">${nfs.a.map((n, i) => `<numFmt numFmtId="${164 + i}" formatCode="${esc(n)}"/>`).join('')}</numFmts>` : ''}<fonts count="${fonts.a.length}">${fonts.a.join('')}</fonts><fills count="${fills.a.length}">${fills.a.join('')}</fills><borders count="3">${bd('<bottom/>')}${bd(side('thin', 'D3DAE9'))}${bd(side('medium', '1B2559'))}</borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="${xfs.a.length}">${xfs.a.join('')}</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`],
+    ...body.map((b, i) => [`xl/worksheets/sheet${i + 1}.xml`, b])
+  ]);
 }
 /* 🔹 نهاية المقطع: buildXlsx */
 
@@ -681,44 +702,179 @@ function sortTree(tree, get) {
 const byAmount = (a, b) => a.kind !== b.kind ? (a.kind === 'exp' ? -1 : 1) : b.amount - a.amount || b.ts - a.ts;
 /* 🔹 نهاية المقطع: byAmount */
 
-/* 🔹 الوظيفة: تجهيز ورقتي التصدير (الملخص والعمليات) لشهر أو سنة.
-   🔹 الاستخدام: buildXlsx(exportSheets(tx, nodes, '2027-01'))
-   🔹 الجزء الذي يستخدمه: زر «تصدير». */
-function exportSheets(tx, nodes, prefix, box, peer = () => '') {
-  const t = totals(tx, nodes, prefix), get = n => t.sum.get(n.id) || 0;
-  const map = new Map(nodes.map(n => [n.id, n])), usd = !!box && box.cur === 'USD';
-  const sum = [[{ b: box ? box.name : 'قاصة' }, { b: prefix.length === 7 ? monthName(prefix) : prefix }], []];
-  if (prefix.length === 4) {
-    sum.push(['الشهر', 'الواردات', 'المصروفات', 'الصافي'].map(b => ({ b })));
-    MONTHS.forEach((m, i) => { const r = totals(tx, nodes, prefix + '-' + String(i + 1).padStart(2, '0')); sum.push([m, r.inc, r.exp, r.net]); });
-    sum.push([{ b: 'المجموع' }, { b: t.inc }, { b: t.exp }, { b: t.net }], []);
+/* 🔹 الوظيفة: محتوى ملف Excel: الخلاصة، ثم ورقة لكل صندوق (التوزيع ثم التفاصيل يوماً بيوم)، ثم المطابقة والأقساط إن وُجدت.
+   🔹 الاستخدام: exportBook({boxes, nodes, tx, drawers, lastRate}, '2027' أو '2027-01', اليوم, peerText) تعيد أوراقاً لـ buildXlsx
+   🔹 الجزء الذي يستخدمه: التصدير. */
+const XC = { nv: '1B2559', sf: 'F2F5FB', bar: 'DDE4F4', gr: '1E7A4C', rd: 'B93A32', mu: '6B7593', tx: '3C4663', br: '9A5310', lo: 'FBE6D0', w: 'FFFFFF' };
+const XIQ = '#,##0;[Red]-#,##0;"–"', XUS = '"$"#,##0.00;[Red]-"$"#,##0.00;"–"', plainNf = f => f.replace('[Red]', '');
+// أدوات مشتركة بين الأوراق: شريط العنوان، عنوان الجزء، رأس الجدول، وبطاقات الأرقام
+function xTitle(s, t, sub, n, k) { s.put(1, 1, t, { to: k, bg: XC.nv, fc: XC.w, b: 1, sz: 17, al: 'right', ln: 0, ind: 1 }); s.put(1, k + 1, sub, { to: n, bg: XC.nv, fc: 'C9D2EE', al: 'left', ln: 0, ind: 1, fit: 1 }); s.height[1] = 36; }
+function xPart(s, r, t, n) { s.put(r, 1, t, { to: n, fc: XC.nv, b: 1, sz: 14, al: 'right', ln: 2 }); s.height[r] = 28; }
+function xHead(s, r, cells) { for (const [c, to, t] of cells) s.put(r, c, t, { to, bg: XC.sf, fc: XC.mu, b: 1, sz: 10.5, fit: 1 }); s.height[r] = 23; }
+function xKpi(s, r, cells) { for (const [c, to, t, v, fc, nf] of cells) { s.put(r, c, t, { to, bg: XC.sf, fc: XC.mu, ln: 0, fit: 1 }); s.put(r + 1, c, v, { to, bg: XC.sf, fc, b: 1, sz: 16, nf: nf || XIQ, ln: 0, fit: 1 }); } s.height[r] = 22; s.height[r + 1] = 30; }
+const xDay = d => +d.slice(8) + ' ' + MONTHS[+d.slice(5, 7) - 1];
+function exportBook(data, prefix, today, peer = () => '') {
+  const { boxes, nodes, tx, drawers } = data, year = prefix.length === 4, label = year ? 'سنة ' + prefix : monthName(prefix);
+  const map = new Map(nodes.map(n => [n.id, n])), sum = a => a.reduce((x, y) => x + y, 0);
+  // اسم الورقة في Excel: 31 حرفاً، دون رموز ممنوعة، ولا يتكرر
+  const used = new Set(['history']), nameOf = t => { const base = t.replace(/[[\]:*?/\\]/g, ' ').replace(/^['\s]+|['\s]+$/g, '').slice(0, 27).trim() || 'صندوق'; let x = base, i = 2; while (used.has(x.toLowerCase())) x = base + ' ' + i++; used.add(x.toLowerCase()); return x; };
+  const q = n => "'" + n.replace(/'/g, "''") + "'!";
+  const S0 = newSheet(nameOf('الخلاصة'), 'EC9A4E', [24, 18, 18, 18, 20, 20, 18, 18]), nameMatch = nameOf('المطابقة'), namePlans = nameOf('الأقساط');
+  const info = boxes.map((b, i) => boxSheet(b, ['3552B0', '6F4BA0', '1E7A4C', '9A5310', 'B93A32'][i % 5]));
+  const match = drawers.length ? matchSheet() : null, plans = planSheetX();
+  summary();
+  return [S0, ...info.map(x => x.s), match && match.s, plans && plans.s].filter(Boolean);
+
+  function boxSheet(b, tab) {
+    const usd = b.cur === 'USD', nf = usd ? XUS : XIQ, avgNf = nf, k = usd ? 100 : 1, N = 16;
+    const s = newSheet(nameOf(b.name), tab, [22, ...Array(12).fill(11.5), 14, 14, 15]);
+    const own = tx.filter(t => t.box === b.id), ops = own.filter(t => t.date.startsWith(prefix)).sort((x, y) => x.date < y.date ? -1 : x.date > y.date ? 1 : x.ts - y.ts), mine = nodes.filter(n => n.box === b.id), t = totals(ops, mine, prefix), get = n => t.sum.get(n.id) || 0;
+    const start = b.carry ? runningBalance(own.filter(x => x.date < prefix), b.opening, '9999') : 0, lastDay = ops.length ? ops[ops.length - 1].date : '', now = today.startsWith(prefix) ? today : '', end = lastDay > now ? lastDay : now;
+    // الفترات: 12 شهراً للسنة، أو ست فترات من خمسة أيام للشهر، وكل فترة بعمودين
+    const span = year ? 1 : 2, P = year ? MONTHS.map(m => [m]) : ['1–5', '6–10', '11–15', '16–20', '21–25', '26 فما بعد'].map(m => [m]), at = d => year ? +d.slice(5, 7) - 1 : Math.min(5, Math.floor((+d.slice(8) - 1) / 5)), C = i => 2 + i * span;
+    const full = new Date(Date.UTC(+prefix.slice(0, 4), +prefix.slice(5, 7), 0)).getUTCDate();
+    const div = year ? (ops.length ? Math.max(1, at(end) - at(ops[0].date) + 1) : 1) : today.startsWith(prefix) ? Math.max(1, +end.slice(8)) : full;
+    const val = new Map(); for (const o of ops) { const a = val.get(o.node) || val.set(o.node, P.map(() => 0)).get(o.node); a[at(o.date)] += o.amount; }
+    const zero = P.map(() => 0), lastC = C(P.length - 1) + span - 1;
+    xTitle(s, b.name, [label, b.carry ? 'رصيد تراكمي' : 'كل شهر مستقل', usd && 'بالدولار'].filter(Boolean).join('، '), N, 10);
+    let r = 6; xPart(s, r, year ? 'توزيع المصاريف والواردات على الأشهر' : 'توزيع المصاريف والواردات على أيام الشهر', N);
+    xHead(s, ++r, [[1, 1, 'البند'], ...P.map(([m], i) => [C(i), C(i) + span - 1, m]), [14, 14, 'المجموع'], [15, 15, year ? 'المعدل الشهري' : 'المعدل اليومي'], [16, 16, 'الحصة']]);
+    // سطر أرقام: قيم الفترات (أو معادلاتها)، ثم المجموع والمعدل
+    const cells = (y, vals, f, o) => { vals.forEach((v, i) => s.put(y, C(i), f ? { f: f(colName(C(i))), v: v / k } : v / k, { nf, fit: 1, ...o, to: C(i) + span - 1 })); const all = sum(vals) / k; s.put(y, 14, { f: `SUM(B${y}:${colName(lastC)}${y})`, v: all }, { nf, fit: 1, ...o }); s.put(y, 15, { f: `N${y}/${div}`, v: all / div }, { nf: o.nf || avgNf, fit: 1, ...o }); return all; };
+    const block = (kind, title, bg) => {
+      const top = ++r, grand = t[kind] / k, heads = [], share = (y, v, o) => s.put(y, 16, { f: `IF(N$${top}=0,0,N${y}/N$${top})`, v: grand ? v / grand : 0 }, { ...o, nf: '0%' });
+      for (const { node, kids } of sortTree(treeOf(mine, kind), get)) {
+        if (!get(node)) continue;
+        const y = ++r, direct = val.get(node.id), sub = [...kids.filter(get)], lines = sub.length ? [...(direct ? [['بلا فرع', direct]] : []), ...sub.map(n => [n.name, val.get(n.id)])] : [];
+        heads.push(y); s.put(y, 1, node.name, { al: 'right', b: 1, ind: 1, fit: 1 });
+        const vals = lines.length ? zero.map((_, i) => sum(lines.map(l => l[1][i]))) : direct;
+        share(y, cells(y, vals, lines.length ? c => `SUM(${c}${y + 1}:${c}${y + lines.length})` : null, { b: 1 }), { b: 1 }); s.bars.push(['P' + y, kind === 'exp' ? 'F3C396' : 'A9D9BF']);
+        for (const [nm, v] of lines) { s.level[++r] = 1; s.put(r, 1, nm, { al: 'right', fc: XC.mu, ind: 3, fit: 1 }); share(r, cells(r, v, null, { fc: XC.mu }), { fc: XC.mu }); }
+      }
+      const o = { bg, fc: XC.w, b: 1, nf: plainNf(nf) }, vals = zero.map((_, i) => sum(ops.filter(x => x.kind === kind && at(x.date) === i).map(x => x.amount)));
+      s.put(top, 1, title, { ...o, al: 'right', ind: 1 }); cells(top, vals, c => heads.map(y => c + y).join('+') || '0', o); s.put(top, 16, { f: `IF(N${top}=0,0,1)`, v: grand ? 1 : 0 }, { ...o, nf: '0%' });
+      return { top, vals };
+    };
+    const E = block('exp', 'المصروفات', XC.rd), I = block('inc', 'الواردات', XC.gr), net = zero.map((_, i) => I.vals[i] - E.vals[i]), nt = ++r, o = { bg: XC.nv, fc: XC.w, b: 1, nf: plainNf(nf) };
+    s.put(nt, 1, 'الصافي', { ...o, al: 'right', ind: 1 }); cells(nt, net, c => `${c}${I.top}-${c}${E.top}`, o); s.put(nt, 16, null, o);
+    const bal = { v: (start + t.net) / k, f: b.carry ? `N${nt + 1}` : `N${nt}` };
+    if (b.carry) {
+      const y = ++r, l = { bg: XC.lo, b: 1, nf, fit: 1 }; let run = start;
+      s.put(y, 1, 'التراكمي', { ...l, al: 'right', ind: 1 });
+      P.forEach((_, i) => { run += net[i]; const c = colName(C(i)); s.put(y, C(i), end && i <= at(end) ? { f: (i ? colName(C(i - 1)) + y : start / k) + `+${c}${nt}`, v: run / k } : null, { ...l, to: C(i) + span - 1 }); });
+      s.put(y, 14, { f: `${start / k}+N${nt}`, v: bal.v }, l); s.put(y, 15, null, { ...l, to: 16 });
+    }
+    xKpi(s, 3, [[1, 4, 'الوارد', { f: 'N' + I.top, v: t.inc / k }, XC.gr, nf], [5, 8, 'المصروف', { f: 'N' + E.top, v: t.exp / k }, XC.rd, nf], [9, 12, 'الصافي', { f: 'N' + nt, v: t.net / k }, XC.nv, nf], b.carry ? [13, 16, 'الرصيد التراكمي', bal, XC.br, nf] : [13, 16, year ? 'معدل الصرف الشهري' : 'معدل الصرف اليومي', { f: 'O' + E.top, v: t.exp / k / div }, XC.br, nf]]);
+    // التفاصيل
+    r += 2; xPart(s, r, 'تفاصيل العمليات يوماً بيوم', N);
+    xHead(s, ++r, [[1, 1, 'التاريخ'], [2, 2, 'اليوم'], [3, 4, 'البند'], [5, 6, 'الفرع'], [7, 10, 'الملاحظة'], [11, 12, 'نوع العملية'], [13, 13, 'مصروف'], [14, 14, 'وارد'], [15, 15, 'صرف اليوم'], [16, 16, 'الرصيد']]);
+    let prev = '0', run = 0;
+    if (b.carry) { r++; s.put(r, 1, 'الرصيد قبل هذه الفترة', { to: 15, bg: XC.lo, al: 'right', b: 1, ind: 1 }); s.put(r, 16, start / k, { bg: XC.lo, b: 1, nf, fit: 1 }); prev = 'P' + r; run = start; }
+    if (!ops.length) s.put(++r, 1, 'لا عمليات في هذه الفترة', { to: N, fc: XC.mu });
+    const names = new Map(mine.flatMap(n => (n.plans || []).map(p => [p.id, p.name])));
+    const kindOf = x => x.plan && names.has(x.plan) ? ['قسط: ' + names.get(x.plan), XC.br] : peer(x) ? [peer(x) + (x.xr ? '، سعر ' + fmt(x.xr) : ''), '3552B0'] : x.usd ? ['دولار: ' + fmtUsd(x.usd) + (x.rate ? ' × ' + fmt(x.rate) : ''), '6F4BA0'] : ['', XC.mu];
+    for (let ym = ops.length ? ops[0].date.slice(0, 7) : '9'; ym <= (lastDay || '').slice(0, 7); ym = shiftMonth(ym, 1)) {
+      const l = ops.filter(x => x.date.startsWith(ym)), hd = ++r, g = { bg: XC.bar, b: 1, nf, fit: 1 }, out = sum(l.filter(x => x.kind === 'exp').map(x => x.amount)), inn = sum(l.filter(x => x.kind === 'inc').map(x => x.amount));
+      if (!b.carry) { prev = '0'; run = 0; }
+      const was = prev;
+      s.height[hd] = 24; s.put(hd, 1, monthName(ym), { to: 4, bg: XC.bar, fc: XC.nv, b: 1, sz: 12, al: 'right', ind: 1 }); s.put(hd, 5, l.length ? 'العمليات: ' + fmt(l.length) : 'لا عمليات في هذا الشهر', { to: 12, bg: XC.bar, fc: XC.mu });
+      l.forEach((x, i) => {
+        r++; s.level[r] = 1;
+        const first = !i || l[i - 1].date !== x.date, last = i === l.length - 1 || l[i + 1].date !== x.date, day = l.filter(y => y.date === x.date), n = map.get(x.node), root = n.parent ? map.get(n.parent) : n, [tag, tc] = kindOf(x), spent = sum(day.filter(y => y.kind === 'exp').map(y => y.amount)), ln = last ? 1 : 0;
+        run += x.kind === 'inc' ? x.amount : -x.amount;
+        s.put(r, 1, first ? { d: x.date } : null, { nf: 'yyyy\\-mm\\-dd', b: 1, ln }); s.put(r, 2, first ? DAYS[new Date(x.date + 'T00:00:00Z').getUTCDay()] : null, { fc: XC.mu, ln });
+        s.put(r, 3, root.name, { to: 4, b: 1, fit: 1 }); s.put(r, 5, n.parent ? n.name : null, { to: 6, fit: 1 }); s.put(r, 7, x.note || null, { to: 10, al: 'right', fc: XC.tx, wr: 1 }); s.put(r, 11, tag, { to: 12, fc: tc, sz: 10, fit: 1 });
+        if ((x.note || '').length > 40) s.height[r] = 4 + 15 * Math.ceil(x.note.length / 38);
+        s.put(r, 13, x.kind === 'exp' ? x.amount / k : null, { fc: XC.rd, b: 1, nf, fit: 1 }); s.put(r, 14, x.kind === 'inc' ? x.amount / k : null, { fc: XC.gr, b: 1, nf, fit: 1 });
+        s.put(r, 15, last && spent ? { f: `SUM(M${r - day.length + 1}:M${r})`, v: spent / k } : null, { fc: XC.mu, nf, ln, fit: 1 }); s.put(r, 16, { f: `${prev}-M${r}+N${r}`, v: run / k }, { nf, fit: 1 }); prev = 'P' + r;
+      });
+      s.put(hd, 13, l.length ? { f: `SUM(M${hd + 1}:M${r})`, v: out / k } : 0, { ...g, fc: XC.rd }); s.put(hd, 14, l.length ? { f: `SUM(N${hd + 1}:N${r})`, v: inn / k } : 0, { ...g, fc: XC.gr }); s.put(hd, 15, null, g); s.put(hd, 16, { f: l.length ? prev : was, v: run / k }, { ...g, fc: XC.nv });
+    }
+    return { b, s, t, k, nf, get, mine, ops, bal, E: E.top, I: I.top, nt, div };
   }
-  sum.push([{ b: 'الواردات' }, { b: t.inc }]);
-  for (const { node } of sortTree(treeOf(nodes, 'inc'), get)) if (get(node)) sum.push(['    ' + node.name, get(node)]);
-  sum.push([], [{ b: 'المصروفات' }, { b: t.exp }]);
-  for (const { node, kids } of sortTree(treeOf(nodes, 'exp'), get)) {
-    if (!get(node)) continue;
-    sum.push([{ b: node.name }, { b: get(node) }]);
-    if (kids.length && t.own.get(node.id)) sum.push(['    بدون فرع', t.own.get(node.id)]);
-    for (const k of kids) if (get(k)) sum.push(['    ' + k.name, get(k)]);
+
+  function matchSheet() {
+    const s = newSheet(nameMatch, XC.br, [32, 20, 20, 22, 36]); let r = 1, kpi = null;
+    xTitle(s, 'المطابقة', 'الحالة في ' + xDay(today) + ' ' + today.slice(0, 4), 5, 3);
+    for (const d of drawers) {
+      const { g, miss } = drawerNow(d, boxes, tx, today, data.lastRate), cash = drawerCash(d, data.lastRate), sm = drawerSum(d, boxes, tx, today);
+      r += 2; xPart(s, r, d.name, 5); xHead(s, ++r, [[1, 1, 'البيان'], [2, 2, 'بالدينار'], [3, 3, 'بالدولار'], [4, 5, 'الملاحظة']]);
+      const row = (t, iq, us, note, o = {}) => { r++; s.put(r, 1, t, { ...o, al: 'right', ind: 1, fit: 1 }); s.put(r, 2, iq, { b: 1, nf: XIQ, fit: 1, ...o }); s.put(r, 3, us, { b: 1, nf: XUS, fit: 1, ...o }); s.put(r, 4, note, { fc: XC.mu, ...o, to: 5, al: 'right', ind: 1, sz: 11, fit: 1 }); };
+      const act = c => sm[c] === null ? null : cash[c] === undefined ? 'لم يُكتب' : cash[c] / (c === 'USD' ? 100 : 1);
+      row('الموجود فعلاً', act('IQD'), act('USD'), 'ما عُدّ في الجرار', { bg: XC.sf }); const a = r;
+      for (const l of d.boxes) { const b = boxes.find(x => x.id === l.id); if (!b) continue; const v = -drawerBox(b, tx, l.per, today), u = b.cur === 'USD'; row('صندوق ' + b.name, u ? null : v, u ? v / 100 : null, b.carry ? 'الرصيد التراكمي المسجل' : l.per === 'month' ? 'صافي هذا الشهر' : 'كل المسجل منذ البداية'); }
+      if (d.old.IQD || d.old.USD) row('نقد قديم غير مسجل', d.old.IQD ? -d.old.IQD : null, d.old.USD ? -d.old.USD / 100 : null, 'كان في الجرار قبل التسجيل');
+      for (const x of d.debts || []) { const v = debtLeft(x) * (x.side === 'me' ? 1 : -1); if (v) row('دين ' + x.name, x.cur === 'IQD' ? v : null, x.cur === 'USD' ? v / 100 : null, [x.side === 'me' ? 'لي' : 'عليّ', x.note, xDay(x.date)].filter(Boolean).join('، ')); }
+      const z = r, res = c => g[c] ? { f: `SUM(${c === 'USD' ? 'C' : 'B'}${a}:${c === 'USD' ? 'C' : 'B'}${z})`, v: drawerGap(g[c]) / (c === 'USD' ? 100 : 1) } : null, nv = { bg: XC.nv, fc: XC.w, b: 1, sz: 13 };
+      row('النتيجة', res('IQD'), res('USD'), miss.length ? 'اكتب الموجود في التطبيق لتكتمل' : 'الموجود − المسجل ± الديون', nv); s.rows[r][2].o = { ...s.rows[r][2].o, nf: plainNf(XIQ) }; s.rows[r][3].o = { ...s.rows[r][3].o, nf: plainNf(XUS) };
+      const y = r, fin = drawerFinal(g);
+      if (fin !== null) {
+        row('سعر الدولار', g.rate, null, 'دينار لكل دولار'); row('الدولار محوّلاً بالدينار', { f: `ROUND(C${y}*B${y + 1},0)`, v: usdToIqd(drawerGap(g.USD), g.rate) }, null, null);
+        r++; const o = { bg: XC.lo, b: 1 }; s.height[r] = 32;
+        s.put(r, 1, 'النتيجة النهائية بالدينار', { ...o, sz: 13, al: 'right', ind: 1 }); s.put(r, 2, { f: `B${y}+B${y + 2}`, v: fin }, { ...o, to: 3, sz: 16, nf: XIQ }); const w = ['الموجود لا يغطي ما عليك', 'الموجود يغطي كل ما عليك']; s.put(r, 4, { f: `IF(B${r}<0,"${w[0]}","${w[1]}")`, v: w[fin < 0 ? 0 : 1] }, { bg: XC.lo, to: 5, al: 'right', ind: 1 });
+      }
+      if (!kpi && !miss.length && (g.IQD || g.USD)) kpi = fin !== null ? ['نتيجة ' + d.name + ' بالدينار', { f: q(nameMatch) + 'B' + r, v: fin }, XIQ] : g.IQD ? ['نتيجة ' + d.name, { f: q(nameMatch) + 'B' + y, v: drawerGap(g.IQD) }, XIQ] : ['نتيجة ' + d.name, { f: q(nameMatch) + 'C' + y, v: drawerGap(g.USD) / 100 }, XUS];
+      if (d.log.length) {
+        r += 2; xPart(s, r, 'المطابقات السابقة: ' + d.name, 5); xHead(s, ++r, [[1, 1, 'التاريخ'], [2, 2, 'نتيجة الدينار'], [3, 3, 'نتيجة الدولار'], [4, 4, 'سعر الدولار'], [5, 5, 'النتيجة النهائية بالدينار']]);
+        for (const l of [...d.log].reverse()) { r++; const f = drawerFinal(l); s.put(r, 1, { d: l.date }, { nf: 'yyyy\\-mm\\-dd', b: 1 }); s.put(r, 2, l.IQD ? drawerGap(l.IQD) : null, { nf: XIQ }); s.put(r, 3, l.USD ? drawerGap(l.USD) / 100 : null, { nf: XUS }); s.put(r, 4, l.rate || null, { nf: '#,##0' }); s.put(r, 5, f === null ? null : { f: `B${r}+ROUND(C${r}*D${r},0)`, v: f }, { nf: XIQ, b: 1 }); }
+      }
+    }
+    return { s, kpi };
   }
-  sum.push([], [{ b: 'الصافي' }, { b: t.net }]);
-  if (box && box.carry) sum.push([{ b: 'التراكمي' }, { b: runningBalance(tx, box.opening, prefix + (prefix.length === 4 ? '-12-31' : '-31')) }]);
-  const plans = new Map(nodes.flatMap(n => (n.plans || []).map(p => [p.id, p])));
-  const ops = [['التاريخ', 'النوع', 'الجذر', 'الفرع', usd ? 'المبلغ بالدولار' : 'المبلغ', 'دولار', 'سعر الصرف', 'ملاحظة', 'النقل', 'القسط'].map(b => ({ b }))];
-  for (const x of tx.filter(x => x.date.startsWith(prefix)).sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : a.ts - b.ts)) {
-    const n = map.get(x.node), p = n.parent ? map.get(n.parent) : n;
-    ops.push([{ d: x.date }, x.kind === 'inc' ? 'وارد' : 'مصروف', p.name, n.parent ? n.name : '', usd ? { c: x.amount } : x.amount, x.usd ? { c: x.usd } : '', x.rate || x.xr || '', x.note, peer(x), x.plan && plans.has(x.plan) ? plans.get(x.plan).name : '']);
+
+  function planSheetX() {
+    const all = nodes.flatMap(n => (n.plans || []).map(p => ({ n, p, b: boxes.find(b => b.id === n.box) }))).filter(x => x.b).map(x => ({ ...x, st: planState(x.p, tx), u: x.b.cur === 'USD' })).sort((a, b) => byFrom(a.p, b.p));
+    if (!all.length) return null;
+    const s = newSheet(namePlans, XC.rd, [26, 24, 16, 16, 16, 16, 14, 18]); let kpi = null;
+    xTitle(s, 'الأقساط', 'المدفوع والباقي حتى ' + xDay(today) + ' ' + today.slice(0, 4), 8, 4);
+    const groups = [['exp', 0, 'عليّ', 'بالدينار'], ['exp', 1, 'عليّ', 'بالدولار'], ['inc', 0, 'لي', 'بالدينار'], ['inc', 1, 'لي', 'بالدولار']].map(([k, u, w, c]) => ({ w, c, k, u, l: all.filter(x => x.n.kind === k && +x.u === u) })).filter(g => g.l.length);
+    // مكان جدول الدفعات لكل قسط يُعرف قبل كتابة الملخص، لأن المسدد يشير إليه
+    let y = 4 + sum(groups.map(g => g.l.length + 1)) + 3; for (const g of groups) for (const x of g.l) { x.at = ++y; y += x.st.list.length; }
+    let r = 3; xPart(s, r, 'الملخص', 8); xHead(s, ++r, ['القسط', 'البند', 'الكلي', 'مسدد سابقاً', 'المسدد', 'الباقي', 'نسبة السداد', 'ينتهي في'].map((t, i) => [i + 1, i + 1, t]));
+    for (const g of groups) {
+      const a = r + 1, k = g.u ? 100 : 1, nf = g.u ? XUS : XIQ, tot = f => sum(g.l.map(f)) / k;
+      for (const { n, p, st, at, b } of g.l) {
+        r++; const c = { nf, b: 1, fit: 1 };
+        s.put(r, 1, p.name, { al: 'right', b: 1, ind: 1, fit: 1 }); s.put(r, 2, (n.parent ? map.get(n.parent).name + '، ' : '') + n.name + '، ' + b.name, { fc: XC.mu, fit: 1 }); s.put(r, 3, p.total / k, c); s.put(r, 4, p.paid / k, { ...c, b: 0 });
+        s.put(r, 5, { f: `D${r}+D${at}`, v: st.paid / k }, { ...c, fc: XC.gr }); s.put(r, 6, { f: `C${r}-E${r}`, v: st.left / k }, { ...c, fc: XC.rd }); s.put(r, 7, { f: `IF(C${r}=0,0,E${r}/C${r})`, v: p.total ? st.paid / p.total : 0 }, { nf: '0%' }); s.bars.push(['G' + r, 'A9D9BF']);
+        s.put(r, 8, p.from && p.months ? monthName(shiftMonth(p.from, p.months - 1)) : null, { fit: 1 });
+      }
+      r++; const o = { bg: XC.nv, fc: XC.w, b: 1, nf: plainNf(nf), fit: 1 }, v = [tot(x => x.p.total), tot(x => x.p.paid), tot(x => x.st.paid), tot(x => x.st.left)];
+      s.put(r, 1, `مجموع ما ${g.w} ${g.c}`, { ...o, to: 2, al: 'right', ind: 1 }); v.forEach((x, i) => { const c = colName(3 + i); s.put(r, 3 + i, { f: `SUM(${c}${a}:${c}${r - 1})`, v: x }, o); }); s.put(r, 7, { f: `IF(C${r}=0,0,E${r}/C${r})`, v: v[0] ? v[2] / v[0] : 0 }, { ...o, nf: '0%' }); s.put(r, 8, null, o);
+      if (!kpi) kpi = [g.k === 'exp' ? 'الباقي عليّ من الأقساط' : 'الباقي لي من الأقساط', { f: q(namePlans) + 'F' + r, v: v[3] }, nf, g.k === 'exp' ? XC.rd : XC.gr];
+    }
+    xPart(s, r + 2, 'الدفعات المسجلة', 8);
+    for (const g of groups) for (const x of g.l) {
+      const k = g.u ? 100 : 1, nf = g.u ? XUS : XIQ, l = [...x.st.list].sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : a.ts - b.ts), o = { bg: XC.bar, fc: XC.nv, b: 1 };
+      r = x.at; s.height[r] = 23; s.put(r, 1, x.p.name, { ...o, to: 3, al: 'right', ind: 1 }); s.put(r, 4, l.length ? { f: `SUM(D${r + 1}:D${r + l.length})`, v: sum(l.map(t => t.amount)) / k } : 0, { ...o, nf, fit: 1 }); s.put(r, 5, 'الدفعات: ' + fmt(l.length), { bg: XC.bar, fc: XC.mu, to: 8 });
+      l.forEach((t, i) => { r++; s.put(r, 1, i + 1, { fc: XC.mu }); s.put(r, 2, { d: t.date }, { nf: 'yyyy\\-mm\\-dd', b: 1 }); s.put(r, 3, DAYS[new Date(t.date + 'T00:00:00Z').getUTCDay()], { fc: XC.mu }); s.put(r, 4, t.amount / k, { nf, b: 1, fit: 1 }); s.put(r, 5, t.note || null, { to: 8, al: 'right', ind: 1, fc: XC.tx, fit: 1 }); });
+    }
+    return { s, kpi };
   }
-  // في صندوق الدولار تُكتب المبالغ بالدولار والسنت
-  const rows = usd ? sum.map(r => r.map(v => typeof v === 'number' ? { c: v } : v && typeof v.b === 'number' ? { bc: v.b } : v)) : sum;
-  // ورقة الأقساط: حالة كل قسط حتى الآن، مهما كانت الفترة المختارة
-  const m = v => usd ? { c: v } : v;
-  const inst = nodes.flatMap(n => (n.plans || []).map(p => ({ n, p }))).sort((a, b) => byFrom(a.p, b.p)).map(({ n, p }) => { const s = planState(p, tx); return [p.name, n.kind === 'inc' ? 'لي' : 'عليّ', (n.parent ? map.get(n.parent).name + '، ' : '') + n.name, m(p.total), m(p.paid), m(s.paid), m(s.left), p.from ? monthName(p.from) : '', p.months || '', p.from && p.months ? monthName(shiftMonth(p.from, p.months - 1)) : '']; });
-  const extra = inst.length ? [{ name: 'الأقساط', widths: [26, 8, 24, 16, 16, 16, 16, 18, 14, 18], rows: [['الاسم', 'النوع', 'البند', 'المبلغ الكلي', 'مسدد سابقاً', 'مجموع المسدد', 'الباقي', 'البداية', 'المدة بالأشهر', 'ينتهي في'].map(b => ({ b })), ...inst] }] : [];
-  return [{ name: 'الملخص', widths: [26, 18, 18, 18], rows }, { name: 'العمليات', widths: [14, 10, 20, 20, 16, 12, 12, 32, 24, 14], rows: ops }, ...extra];
+
+  function summary() {
+    const s = S0, f = info[0], k = [['صافي ' + f.b.name, { f: q(f.s.name) + 'N' + f.nt, v: f.t.net / f.k }, f.nf, XC.nv], match?.kpi && [...match.kpi, XC.br], plans?.kpi, [(year ? 'معدل الصرف الشهري' : 'معدل الصرف اليومي') + '، ' + f.b.name, { f: q(f.s.name) + 'O' + f.E, v: f.t.exp / f.k / f.div }, f.nf, XC.gr]].filter(Boolean);
+    xTitle(s, 'قاصة: الخلاصة', label + '، صُدّرت في ' + xDay(today) + ' ' + today.slice(0, 4), 8, 4);
+    xKpi(s, 3, [0, 1, 2, 3].map(i => { const x = k[i]; return [1 + i * 2, 2 + i * 2, x ? x[0] : null, x ? x[1] : null, x ? x[3] : XC.mu, x ? x[2] : XIQ]; }));
+    let r = 6; xPart(s, r, 'الصناديق', 8); xHead(s, ++r, [[1, 1, 'الصندوق'], [2, 2, 'الوارد'], [3, 3, 'المصروف'], [4, 4, 'الصافي'], [5, 5, 'الرصيد'], [6, 6, 'العملة'], [7, 8, 'طريقة الحساب']]);
+    for (const x of info) {
+      const n = q(x.s.name), c = { b: 1, nf: x.nf, fit: 1 }; r++; s.height[r] = 24;
+      s.put(r, 1, x.b.name, { al: 'right', b: 1, ind: 1, fc: '2447B3', fit: 1 }); s.links.push(['A' + r, n + 'A1']);
+      s.put(r, 2, { f: n + 'N' + x.I, v: x.t.inc / x.k }, { ...c, fc: XC.gr }); s.put(r, 3, { f: n + 'N' + x.E, v: x.t.exp / x.k }, { ...c, fc: XC.rd }); s.put(r, 4, { f: n + 'N' + x.nt, v: x.t.net / x.k }, c); s.put(r, 5, { f: n + x.bal.f, v: x.bal.v }, c);
+      s.put(r, 6, x.b.cur === 'USD' ? 'دولار' : 'دينار', { fc: XC.mu }); s.put(r, 7, x.b.carry ? 'رصيد تراكمي' : 'كل شهر مستقل', { to: 8, fc: XC.mu });
+    }
+    for (const x of info.filter(x => x.t.exp)) {
+      r += 2; xPart(s, r, 'أين ذهبت مصاريف ' + x.b.name + '؟', 8); xHead(s, ++r, [[1, 1, 'البند'], [2, 2, 'المجموع'], [3, 3, 'الحصة'], [4, 8, 'أكبر عملية فيه']]);
+      for (const { node, kids } of sortTree(treeOf(x.mine, 'exp'), x.get)) {
+        const v = x.get(node); if (!v) continue;
+        const ids = new Set([node.id, ...kids.map(n => n.id)]), m = x.ops.filter(t => ids.has(t.node)).reduce((a, t) => !a || t.amount > a.amount ? t : a, null);
+        r++; s.put(r, 1, node.name, { al: 'right', b: 1, ind: 1, fit: 1 }); s.put(r, 2, v / x.k, { b: 1, nf: x.nf, fit: 1 }); s.put(r, 3, v / x.t.exp, { nf: '0%' }); s.bars.push(['C' + r, 'F3C396']);
+        s.put(r, 4, (m.note || map.get(m.node).name) + '، ' + (x.k === 100 ? fmtUsd(m.amount) : fmt(m.amount)) + ' في ' + xDay(m.date), { to: 8, al: 'right', ind: 1, fc: XC.tx, fit: 1 });
+      }
+    }
+  }
 }
-/* 🔹 نهاية المقطع: exportSheets */
+/* 🔹 نهاية المقطع: exportBook */
 /* قاصة: الواجهة والتخزين المحلي. كل نص يكتبه المستخدم يُعرض بـ textContent فقط. */
 const ICONS = {
   plus: 'M12 5v14M5 12h14', home: 'M4 11l8-7 8 7v9h-5v-6H9v6H4z', log: 'M5 6h14M5 12h14M5 18h9', rep: 'M5 20V11M12 20V4M19 20v-6', menu: 'M4 7h7M17 7h3M4 17h3M13 17h7M14 4.500a2.500 2.500 0 1 0 0 5a2.500 2.500 0 1 0 0-5M10 14.500a2.500 2.500 0 1 0 0 5a2.500 2.500 0 1 0 0-5', reload: 'M20 11a8 8 0 1 0-2.3 6.3M20 4v7h-7',
@@ -2270,13 +2426,13 @@ function restoreSheet() {
 }
 /* 🔹 نهاية المقطع: restoreSheet */
 
-/* 🔹 الوظيفة: تصدير شهر أو سنة إلى Excel (الملخص والعمليات).
+/* 🔹 الوظيفة: تصدير شهر أو سنة لكل الصناديق إلى ملف Excel واحد.
    🔹 الاستخدام: exportSheet('2027-01')
    🔹 الجزء الذي يستخدمه: السجل والقائمة. */
 function exportSheet(prefix) {
   const ym = prefix.length === 7 ? prefix : S.ym, y = prefix.slice(0, 4);
-  const make = p => () => fileSheet('الملف جاهز', 'qasa-' + p + '.xlsx', buildXlsx(exportSheets(S.tx, S.nodes, p, box(), peerText)), 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'ملف Excel غير مشفر، ويقرؤه كل من يصل إليه.');
-  const close = sheet('تصدير صندوق ' + box().name, h('div', { class: 'row gap' }, btn(monthName(ym), make(ym), 'grow'), btn('سنة ' + y, make(y), 'grow')), h('div', { class: 'gap' }, btn('إلغاء', () => close(), 'wide')));
+  const make = p => () => fileSheet('الملف جاهز', 'qasa-' + p + '.xlsx', buildXlsx(exportBook({ boxes: boxes(), nodes: [...S.all.nodes.values()], tx: [...S.all.tx.values()], drawers: S.drawers, lastRate: S.set.lastRate }, p, dayStr(), peerText)), 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'ملف Excel غير مشفر، ويقرؤه كل من يصل إليه.');
+  const close = sheet('تصدير إلى Excel', h('p', { class: 'mu' }, 'ملف واحد: خلاصة، وورقة لكل صندوق، والمطابقة، والأقساط.'), h('div', { class: 'row gap' }, btn(monthName(ym), make(ym), 'grow'), btn('سنة ' + y, make(y), 'grow')), h('div', { class: 'gap' }, btn('إلغاء', () => close(), 'wide')));
 }
 /* 🔹 نهاية المقطع: exportSheet */
 

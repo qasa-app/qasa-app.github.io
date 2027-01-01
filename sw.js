@@ -1,7 +1,7 @@
 /* 🔹 الوظيفة: حفظ ملفات التطبيق على الجهاز ليعمل دون إنترنت، وانتظار ضغط «تحديث» قبل تبديل النسخة.
    🔹 الاستخدام: يسجله التطبيق تلقائياً. يتغير رقم الإصدار هنا مع كل نسخة.
    🔹 الجزء الذي يستخدمه: التشغيل والتحديث. لا يلمس البيانات. */
-const VERSION = 'v29';
+const VERSION = 'v30';
 const CACHE = 'qasa-' + VERSION;
 const FILES = ['index.html', 'manifest.webmanifest', 'icon-180.png', 'icon-512.png', 'logo.svg'];
 self.addEventListener('install', e => e.waitUntil((async () => {
