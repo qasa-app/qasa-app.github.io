@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Cacb+SRAG0/wq08f0SuO8gkG4ZGCvc2g+PgayrIuQUw='; style-src 'sha256-FeZi/+soqPk4AUW/BDuruYLqOdbCpDGZATXgTUbTXXE='; img-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-TRU1q3uJmXVzmyvah66q6wMeNRgrCrHCZSlYMtNvocI='; style-src 'sha256-QqMV2q8IQgn3IMc0kMXHDvWqkpztrEOOiJN5e00ucr0='; img-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex">
@@ -185,6 +185,8 @@ nav .plus{flex:0 0 64px;height:64px;border-radius:50%;background:var(--hot);colo
 .mold{justify-content:space-between;min-height:48px}.mtot{justify-content:space-between;border-top:1px solid var(--ln);padding:12px 0 4px;font-weight:600;font-size:17px}.fld.fa{background:var(--sf);font-size:24px;font-weight:700;min-height:58px;text-align:left}
 .res{border-radius:22px;padding:14px 20px;margin-top:12px;text-align:center;background:var(--sf2)}.rv{font-size:34px;font-weight:700;line-height:1.35;overflow-wrap:anywhere}.res small{font-size:14.5px;color:var(--mu)}
 @media (max-width:360px){.act{font-size:12.5px}span.ai{width:50px;height:50px;border-radius:17px}}
+.dbt{display:flex;align-items:center;gap:12px;min-height:58px;width:100%;text-align:right;padding:8px 0}.dbt b,.dbt small{overflow-wrap:anywhere}.dbt small{display:block;font-size:13.5px;color:var(--mu)}.dhd{display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-weight:600}.dbx{background:var(--sf2);border-radius:18px;padding:2px 14px}.dbs>.lnk{display:block;width:100%;text-align:right}
+.sl{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:42px}.sl.b{font-weight:700;border-top:1px solid var(--ln);min-height:48px;font-size:18px}
 </style>
 </head>
 <body>
@@ -192,7 +194,7 @@ nav .plus{flex:0 0 64px;height:64px;border-radius:50%;background:var(--hot);colo
 <script>
 'use strict';
 /* قاصة: المنطق الأساسي (حسابات، تشفير، ملفات). لا يلمس الشاشة. */
-const APP_VERSION = 'v25';
+const APP_VERSION = 'v26';
 const KDF_ITERATIONS = 600000; // توصية OWASP لـ PBKDF2-HMAC-SHA256
 const MAX_AMOUNT = 999999999999;
 const MONTHS = ['كانون الثاني', 'شباط', 'آذار', 'نيسان', 'أيار', 'حزيران', 'تموز', 'آب', 'أيلول', 'تشرين الأول', 'تشرين الثاني', 'كانون الأول'];
@@ -369,6 +371,14 @@ function drawerSum(d, boxes, tx, today) {
   for (const l of d.boxes) { const b = boxes.find(x => x.id === l.id); if (b) out[b.cur || 'IQD'] = (out[b.cur || 'IQD'] || 0) + drawerBox(b, tx, l.per, today); }
   return out;
 }
+/* ديون الجرار: المتبقي من دين واحد، ومجموع ما لي وما عليّ بعملة واحدة، وفرق المطابقة [المفروض، الموجود، صافي الديون] */
+const debtLeft = x => x.pays.reduce((v, p) => v - p.amount, x.amount);
+function debtSum(d, cur) {
+  const o = { me: 0, on: 0, open: false };
+  for (const x of d.debts || []) if (x.cur === cur && debtLeft(x) > 0) { o[x.side] += debtLeft(x); o.open = true; }
+  return { ...o, net: o.me - o.on };
+}
+const drawerGap = g => g[1] + (g[2] || 0) - g[0];
 function drawerBox(b, tx, per, today) {
   const own = tx.filter(t => t.box === b.id && t.date <= today);
   return b.carry || per !== 'month' ? runningBalance(own, b.carry ? b.opening : 0, today) : totals(own, [], today.slice(0, 7)).net;
@@ -542,12 +552,19 @@ function validateData(d) {
   const byId = new Map(tx.map(t => [t.id, t])), lone = tx.filter(t => { const p = byId.get(t.link); return t.link && !(p && p.link === t.id && p.box !== t.box && p.kind !== t.kind); });
   for (const t of lone) delete t.link;
   // الجرارات: اختيارية، فالنسخ الأقدم لا تحتويها. والربط بصندوق غير موجود يُحذف وحده
-  const drawerIds = new Set(), pair = p => Array.isArray(p) && p.length === 2 && p.every(v => Number.isSafeInteger(v) && Math.abs(v) <= MAX_AMOUNT * 100);
+  const drawerIds = new Set(), pair = p => Array.isArray(p) && (p.length === 2 || p.length === 3) && p.every(v => Number.isSafeInteger(v) && Math.abs(v) <= MAX_AMOUNT * 100);
   const drawers = (d.drawers || []).map(w => {
     need(w && id(w.id) && !drawerIds.has(w.id) && typeof w.name === 'string' && cleanName(w.name) && Array.isArray(w.boxes) && Array.isArray(w.log) && w.old);
     drawerIds.add(w.id);
+    const debtIds = new Set(), debts = (w.debts || []).map(x => {
+      need(x && id(x.id) && !debtIds.has(x.id) && ['me', 'on'].includes(x.side) && ['IQD', 'USD'].includes(x.cur) && int(x.amount, MAX_AMOUNT) && typeof x.name === 'string' && cleanName(x.name) && validDay(x.date) && Array.isArray(x.pays));
+      debtIds.add(x.id);
+      const pays = x.pays.map(p => { need(p && int(p.amount, MAX_AMOUNT) && validDay(p.date)); return { amount: p.amount, date: p.date }; });
+      need(debtLeft({ amount: x.amount, pays }) >= 0);
+      return { id: x.id, side: x.side, cur: x.cur, amount: x.amount, name: cleanName(x.name), note: String(x.note || '').slice(0, 200), date: x.date, pays };
+    });
     const used = new Set(), cash = v => { need(v === 0 || int(v, MAX_AMOUNT)); return v; };
-    return { id: w.id, name: cleanName(w.name), old: { IQD: cash(w.old.IQD || 0), USD: cash(w.old.USD || 0) },
+    return { id: w.id, name: cleanName(w.name), debts, old: { IQD: cash(w.old.IQD || 0), USD: cash(w.old.USD || 0) },
       boxes: w.boxes.filter(l => l && boxIds.has(l.id) && !used.has(l.id) && used.add(l.id)).map(l => ({ id: l.id, per: l.per === 'month' ? 'month' : 'all' })),
       log: w.log.map(g => { need(g && Number.isFinite(g.ts) && validDay(g.date) && (pair(g.IQD) || pair(g.USD))); return { ts: g.ts, date: g.date, ...(pair(g.IQD) ? { IQD: [...g.IQD] } : {}), ...(pair(g.USD) ? { USD: [...g.USD] } : {}) }; }) };
   });
@@ -1178,6 +1195,9 @@ function dropBox(b) {
    🔹 الجزء الذي يستخدمه: الرئيسية والإعدادات. */
 const CURS = ['IQD', 'USD'], inCur = (c, v, sign) => moneyIn({ cur: c }, v, sign);
 const diffCls = v => v < 0 ? 'out' : v > 0 ? 'in' : '', diffWord = v => v < 0 ? 'ناقص' : v > 0 ? 'زائد' : 'مطابق', diffNum = (c, v, cls = '') => h('bdi', { class: 'n ' + diffCls(v) + ' ' + cls }, inCur(c, v, v !== 0));
+// داخل الجمل العربية: يُعزل اتجاه المبلغ حتى تبقى الإشارة و$ على يساره
+const inText = (c, v, sign) => '\u2066' + inCur(c, v, sign) + '\u2069';
+const debtWord = (c, g) => g[2] ? '، صافي الديون ' + inText(c, g[2], true) : '';
 const shortDay = d => d === dayStr() ? 'اليوم' : dayName(d) + (d.slice(0, 4) === dayStr().slice(0, 4) ? '' : ' ' + d.slice(0, 4));
 function openDrawers() { S.drawer = ''; S.past = false; S.cash = {}; openSub('match'); }
 const putDrawer = d => save([['drawers', 'put', S.drawers.some(x => x.id === d.id) ? S.drawers.map(x => x.id === d.id ? d : x) : [...S.drawers, d]]]);
@@ -1188,8 +1208,8 @@ function viewMatch() {
   const open = x => () => { S.drawer = x.id; S.past = false; S.cash = {}; render(); };
   const card = x => { const g = x.log[x.log.length - 1], curs = g ? CURS.filter(c => g[c]) : [];
     return h('button', { class: 'card jr', 'aria-label': 'فتح ' + x.name, onclick: open(x) }, h('div', { class: 'row pt' }, h('div', { class: 'grow' }, h('b', null, x.name), h('div', { class: 'mu' }, drawerNames(x))),
-      h('div', { class: 'jd' }, curs.map(c => { const v = g[c][1] - g[c][0]; return h('div', null, diffNum(c, v, 'jv'), h('span', { class: 'jp ' + (diffCls(v) || 'same') }, diffWord(v))); }))),
-      h('div', { class: 'mu jt' }, g ? shortDay(g.date) + '، ' + curs.map(c => 'المفروض ' + inCur(c, g[c][0]) + ' والموجود ' + inCur(c, g[c][1])).join('، ') : 'لم يُطابق بعد')); };
+      h('div', { class: 'jd' }, curs.map(c => { const v = drawerGap(g[c]); return h('div', null, diffNum(c, v, 'jv'), h('span', { class: 'jp ' + (diffCls(v) || 'same') }, diffWord(v))); }))),
+      h('div', { class: 'mu jt' }, g ? shortDay(g.date) + '، ' + curs.map(c => 'المفروض ' + inText(c, g[c][0]) + ' والموجود ' + inText(c, g[c][1]) + debtWord(c, g[c])).join('، ') : 'لم يُطابق بعد')); };
   return [pageHead('مطابقة صندوق', closeSub), S.drawers.length ? h('div', { class: 'jrs' }, S.drawers.map(card)) : h('div', { class: 'card gap c' }, h('h2', null, 'قارن المسجل بالموجود فعلاً'), h('p', { class: 'mu gaps' }, 'أنشئ جراراً، واربط به صندوقاً أو أكثر، ثم اكتب ما عددته. يظهر الفرق بالموجب أو السالب.')),
     h('div', { class: 'dock' }, btn('+ جرار جديد', () => drawerSheet(), 'pri grow'))];
 }
@@ -1202,42 +1222,91 @@ function viewDrawer(d) {
   // النتيجة تُحدَّث وحدها أثناء الكتابة، فلا يضيع التركيز من الحقل
   const read = c => { const t = digits(S.cash[c] || '').replace('٫', '.'); return t && /^\d*\.?\d*$/.test(t) ? parseAmount(t, c === 'USD' ? 2 : 0) : NaN; };
   const out = {}, inps = {};
-  const show = c => { const v = read(c); if (Number.isNaN(v)) return out[c].replaceChildren(h('div', { class: 'res' }, h('small', null, 'اكتب الموجود ليظهر الفرق')));
-    const k = v - sum[c]; out[c].replaceChildren(h('div', { class: 'res ' + diffCls(k), role: 'status' }, h('div', null, 'الفرق'), h('div', { class: 'rv n' }, inCur(c, k, k !== 0)), h('small', null, k < 0 ? 'الجرار ناقص عن المسجل' : k > 0 ? 'الجرار فيه زيادة عن المسجل' : 'الجرار مطابق للمسجل'))); };
+  const show = c => {
+    const v = read(c), q = debtSum(d, c), row = (t, n, cls, sign) => h('div', { class: 'sl' }, h('span', null, t), h('bdi', { class: 'n ' + (cls || '') }, inCur(c, n, sign))), none = sum[c] === null;
+    const list = x => [q.me > 0 && row('ديون لي', q.me, 'in', true), q.on > 0 && row('ديون عليّ', -q.on, 'out'), h('div', { class: 'sl b' }, h('span', null, 'وضعي المالي'), h('bdi', { class: 'n ' + (x < 0 ? 'out' : '') }, inCur(c, x)))];
+    const head = h('div', { class: 'part' }, 'وضعي المالي' + (curs.length > 1 || none ? c === 'USD' ? ' بالدولار' : ' بالدينار' : ''));
+    if (none) return out[c].replaceChildren(head, h('div', { class: 'card' }, list(q.net)), h('p', { class: 'mu gaps c' }, 'ديون فقط. لا صندوق بهذه العملة مربوط بالجرار، فلا يُحسب فرق.'));
+    if (Number.isNaN(v)) return out[c].replaceChildren(...[curs.length > 1 && head, h('div', { class: 'res' }, h('small', null, 'اكتب الموجود ليظهر الفرق'))].filter(Boolean));
+    const k = drawerGap([sum[c], v, q.net]), raw = v - sum[c], word = k < 0 ? 'ناقص عن المسجل' : k > 0 ? 'زيادة عن المسجل' : 'مطابق للمسجل';
+    out[c].replaceChildren(...[(q.open || curs.length > 1) && head, q.open && h('div', { class: 'card' }, row('الموجود فعلاً', v), list(v + q.net)),
+      h('div', { class: 'res ' + diffCls(k), role: 'status' }, h('div', null, q.open ? 'الفرق بعد الديون' : 'الفرق'), h('div', { class: 'rv n' }, inCur(c, k, k !== 0)), h('small', null, q.open ? [word + ' (دون الديون: ', h('bdi', null, inCur(c, raw, raw !== 0)), ')'] : 'الجرار ' + word))].filter(Boolean));
+  };
   const part = c => {
     out[c] = h('div');
     inps[c] = h('input', { class: 'fld fa', inputmode: c === 'USD' ? 'decimal' : 'numeric', dir: 'ltr', placeholder: '0', maxlength: 16, 'aria-label': 'الموجود ' + (c === 'USD' ? 'بالدولار' : 'بالدينار'), value: S.cash[c] || '', oninput: e => { const t = digits(e.target.value); if (c === 'IQD' && /^\d{1,12}$/.test(t)) e.target.value = fmt(+t); S.cash[c] = e.target.value; show(c); }, onkeydown: e => { if (e.key === 'Enter') e.target.blur(); } });
-    show(c); return [h('div', { class: 'part' }, (c === curs[0] ? '2. ' : '') + 'الموجود فعلاً في الجرار' + (c === 'USD' ? ' بالدولار' : curs.length > 1 ? ' بالدينار' : '')), h('div', null, inps[c]), out[c]];
+    show(c); return [h('div', { class: 'part' }, (c === curs[0] ? '2. ' : '') + 'الموجود فعلاً في الجرار' + (c === 'USD' ? ' بالدولار' : curs.length > 1 ? ' بالدينار' : '')), h('div', null, inps[c])];
   };
-  const body = curs.map(part);
+  const body = curs.map(part), debtOnly = CURS.filter(c => sum[c] === null && debtSum(d, c).open);
+  for (const c of debtOnly) { out[c] = h('div'); show(c); }
+  const all = d.debts || [], open = all.filter(x => debtLeft(x) > 0), done = all.filter(x => !debtLeft(x));
+  const put = debts => putDrawer({ ...d, debts }), swap = x => put(all.some(y => y.id === x.id) ? all.map(y => y.id === x.id ? x : y) : [...all, x]);
+  const drow = (x, i) => [i ? line() : null, debtRow(x, () => debtView(x, { put: swap, del: () => put(all.filter(y => y.id !== x.id)) }))];
+  const debts = [h('div', { class: 'part' }, (curs.length ? '3. ' : '2. ') + 'الديون'), h('div', { class: 'card dbs' }, open.map(drow), open.length > 0 && line(), h('button', { class: 'lnk', onclick: () => debtSheet(null, 'me', async x => { if (await swap(x)) render(); }) }, '+ إضافة دين'),
+    done.length > 0 && [line(), h('button', { class: 'lnk', 'aria-expanded': String(!!S.paidOpen), onclick: () => { S.paidOpen = !S.paidOpen; render(); } }, 'الديون المسددة (' + fmt(done.length) + ') ' + (S.paidOpen ? '▴' : '▾')), S.paidOpen && done.map(x => [line(), debtRow(x, () => debtView(x, { put: swap, del: () => put(all.filter(y => y.id !== x.id)) }))])])];
   const keep = async () => {
     const bad = c => { const v = read(c); return Number.isNaN(v) || v > MAX_AMOUNT; };
     if (!curs.length) return needBar([true, '.mbxs', 'اختر صندوقاً واحداً على الأقل']);
     if (need(...curs.map(c => [bad(c), inps[c], S.cash[c] ? 'المبلغ غير صحيح' : 'اكتب الموجود، أو 0 إن كان فارغاً']))) return;
-    const g = { ts: Date.now(), date: dayStr() }; for (const c of curs) g[c] = [sum[c], read(c)];
+    const g = { ts: Date.now(), date: dayStr() }; for (const c of curs) g[c] = debtSum(d, c).open ? [sum[c], read(c), debtSum(d, c).net] : [sum[c], read(c)];
     if (!await putDrawer({ ...d, log: [...d.log, g].slice(-300) })) return;
     S.drawer = ''; S.cash = {}; render(); toast('حُفظت المطابقة');
   };
   return [pageHead(d.name, () => { S.drawer = ''; S.cash = {}; render(); }, d.log.length > 0 && h('button', { class: 'lnk', onclick: () => { S.past = true; render(); } }, 'السابقة')),
     h('div', { class: 'part' }, '1. الصناديق التي مالها في هذا الجرار'), h('div', { class: 'card mbxs' }, list.map(rowOf), old.map(c => [line(), h('div', { class: 'row mold' }, h('span', { class: 'mu' }, 'نقد قديم غير مسجل'), h('bdi', { class: 'n' }, inCur(c, d.old[c])))]),
       curs.map(c => h('div', { class: 'row mtot' }, h('span', null, 'المفروض وجوده'), h('bdi', { class: 'n ' + (sum[c] < 0 ? 'out' : '') }, inCur(c, sum[c]))))),
-    body, h('div', { class: 'row gap' }, btn('حفظ المطابقة', keep, 'pri grow'), btn('تعديل الجرار', () => drawerSheet(d), 'grow'))];
+    body, debts, [...curs, ...debtOnly].map(c => out[c]), h('div', { class: 'row gap' }, btn('حفظ المطابقة', keep, 'pri grow'), btn('تعديل الجرار', () => drawerSheet(d), 'grow'))];
 }
 function viewPast(d) {
   const del = g => ask('حذف هذه المطابقة؟', 'مطابقة ' + shortDay(g.date) + ' فقط. لا تتأثر أي عملية.', 'حذف', async () => { const log = d.log.filter(x => x !== g); if (!await putDrawer({ ...d, log })) return; S.past = log.length > 0; render(); }, true);
   return [pageHead(d.name, () => { S.past = false; render(); }), h('div', { class: 'part' }, 'المطابقات السابقة'), h('div', { class: 'card' }, [...d.log].reverse().map((g, i) => [i ? line() : null, h('button', { class: 'mbx', 'aria-label': 'مطابقة ' + shortDay(g.date), onclick: () => del(g) },
-    h('span', { class: 'grow' }, h('b', null, shortDay(g.date)), CURS.filter(c => g[c]).map(c => h('small', null, 'المفروض ' + inCur(c, g[c][0]) + '، الموجود ' + inCur(c, g[c][1])))), h('span', { class: 'jd' }, CURS.filter(c => g[c]).map(c => h('div', null, diffNum(c, g[c][1] - g[c][0])))))])),
+    h('span', { class: 'grow' }, h('b', null, shortDay(g.date)), CURS.filter(c => g[c]).map(c => h('small', null, 'المفروض ' + inText(c, g[c][0]) + '، الموجود ' + inText(c, g[c][1]) + debtWord(c, g[c])))), h('span', { class: 'jd' }, CURS.filter(c => g[c]).map(c => h('div', null, diffNum(c, drawerGap(g[c]))))))])),
     h('p', { class: 'mu gaps c' }, 'اضغط مطابقة لحذفها.')];
 }
-function drawerSheet(d) {
-  const name = h('input', { class: 'fld', maxlength: 40, placeholder: 'مثال: جرار البيت', value: d ? d.name : '' });
-  const old = c => h('input', { class: 'fld', inputmode: c === 'USD' ? 'decimal' : 'numeric', dir: 'ltr', placeholder: '0', value: d?.old[c] ? c === 'USD' ? unparseAmount(d.old[c], 2) : fmt(d.old[c]) : '', oninput: e => { const t = digits(e.target.value); if (c === 'IQD' && /^\d{1,12}$/.test(t)) e.target.value = fmt(+t); } });
+/* 🔹 الوظيفة: ديون الجرار: صف الدين، ونافذة إضافته وتعديله، ونافذة تفاصيله وسداده. لا تغيّر أي صندوق.
+   🔹 الاستخدام: debtRow(x, f)، و debtSheet(x أو null, 'me' لي / 'on' عليّ, done, back, del)، و debtView(x, { put, del })
+   🔹 الجزء الذي يستخدمه: صفحة الجرار ونافذة إنشائه. */
+const debtNum = (x, v) => h('bdi', { class: 'n ' + (x.side === 'me' ? 'in' : 'out') }, inCur(x.cur, x.side === 'me' ? v : -v, true));
+const debtRow = (x, f) => h('button', { class: 'dbt', 'aria-label': 'دين ' + x.name, onclick: f }, h('span', { class: 'grow' }, h('b', null, x.name), h('small', null, [x.side === 'me' ? 'لي' : 'عليّ', x.note, debtLeft(x) ? shortDay(x.date) : 'سُدّد', debtLeft(x) > 0 && x.pays.length > 0 && 'من أصل ' + inText(x.cur, x.amount)].filter(Boolean).join('، '))), debtNum(x, debtLeft(x) || x.amount));
+const cashIn = (cur, v) => h('input', { class: 'fld', inputmode: cur === 'USD' ? 'decimal' : 'numeric', dir: 'ltr', placeholder: '0', maxlength: 16, value: v ? cur === 'USD' ? unparseAmount(v, 2) : fmt(v) : '', oninput: e => { const t = digits(e.target.value); if (/^\d{1,12}$/.test(t)) e.target.value = fmt(+t); } });
+const cashRead = (e, cur) => { const t = digits(e.value).replace('٫', '.'), v = /^\d*\.?\d*$/.test(t) && t ? parseAmount(t, cur === 'USD' ? 2 : 0) : NaN; return v > 0 && v <= MAX_AMOUNT ? v : NaN; };
+function debtSheet(x, side, done, back, del) {
+  let cur = x?.cur || 'IQD';
+  const amt = cashIn(cur, x?.amount), name = h('input', { class: 'fld', maxlength: 40, placeholder: 'مثال: سامر', value: x?.name || '' }), note = h('input', { class: 'fld', maxlength: 200, placeholder: 'مثال: سلفة (اختياري)', value: x?.note || '' }), date = h('input', { class: 'fld', type: 'date', value: x?.date || dayStr() });
+  const s1 = h('div', { class: 'gaps' }), s2 = h('div', { class: 'gaps' }), paid = x ? x.amount - debtLeft(x) : 0;
+  const paint = () => { s1.replaceChildren(seg([['me', 'لي عند غيري'], ['on', 'عليّ لغيري']], side, k => { side = k; paint(); })); s2.replaceChildren(paid ? h('div', { class: 'mu' }, cur === 'USD' ? 'دولار' : 'دينار') : seg([['IQD', 'دينار'], ['USD', 'دولار']], cur, k => { cur = k; paint(); })); };
+  paint();
+  const close = sheet(x ? 'تعديل الدين' : 'إضافة دين', s1, field('المبلغ', amt), s2, field('الاسم', name), field('ملاحظة', note), field('التاريخ', date),
+    h('div', { class: 'row gap' }, btn('حفظ الدين', () => {
+      const v = cashRead(amt, cur), nm = cleanName(name.value);
+      if (need([Number.isNaN(v), amt, amt.value ? 'المبلغ غير صحيح' : 'اكتب المبلغ'], [v < paid, amt, 'المسدد منه ' + inText(cur, paid) + '، فلا يكون أقل'], [!nm, name, 'اكتب اسم صاحب الدين'], [!validDay(date.value), date, 'اختر التاريخ'])) return;
+      close(); done({ id: x?.id || newId(), side, cur, amount: v, name: nm, note: note.value.trim(), date: date.value, pays: x?.pays || [] });
+    }, 'pri grow'), btn('إلغاء', () => { close(); back?.(); }, 'grow')), del && h('div', { class: 'gap' }, btn('حذف الدين', () => { close(); del(); }, 'del wide')));
+}
+function debtView(x, f) {
+  const left = debtLeft(x), set = async (y, text) => { if (!await f.put(y)) return; document.getElementById('dim')?.remove(); render(); toast(text); };
+  const pay = v => set({ ...x, pays: [...x.pays, { amount: v, date: dayStr() }] }, v === left ? 'سُدّد الدين كله' : 'سُجّل السداد');
+  const part = () => { const e = cashIn(x.cur), close = sheet('سداد جزء من دين ' + x.name, field('المبلغ المسدد (المتبقي ' + inText(x.cur, left) + ')', e), h('div', { class: 'row gap' }, btn('تسجيل السداد', () => { const v = cashRead(e, x.cur); if (need([Number.isNaN(v), e, e.value ? 'المبلغ غير صحيح' : 'اكتب المبلغ'], [v > left, e, 'أكبر من المتبقي'])) return; pay(v); }, 'pri grow'), btn('إلغاء', () => { close(); debtView(x, f); }, 'grow'))); };
+  const fact = (t, v) => h('div', { class: 'sl' }, h('span', { class: 'mu' }, t), v);
+  sheet('دين ' + x.name, h('p', { class: 'mu' }, [x.side === 'me' ? 'لي عند غيري' : 'عليّ لغيري', x.note].filter(Boolean).join('، ')), h('div', { class: 'dbx' }, fact('أصل الدين، ' + shortDay(x.date), h('bdi', { class: 'n' }, inCur(x.cur, x.amount))), x.pays.map(p => fact('سداد، ' + shortDay(p.date), h('bdi', { class: 'n' }, inCur(x.cur, -p.amount)))), h('div', { class: 'sl b' }, h('span', null, left ? 'المتبقي' : 'سُدّد كله'), debtNum(x, left))),
+    left > 0 && [h('p', { class: 'mu gap' }, x.side === 'me' ? 'عند استلام المبلغ سجّله هنا فقط، لا وارداً في الصندوق.' : 'عند الدفع من الجرار سجّله هنا فقط، لا مصروفاً في الصندوق.'), h('div', { class: 'row gap' }, btn('سُدّد كله', () => pay(left), 'pri grow'), btn('سُدّد جزء', part, 'grow'))],
+    h('div', { class: 'row gap' }, btn('تعديل', () => debtSheet(x, x.side, y => set(y, 'حُفظ التعديل'), () => debtView(x, f)), 'grow'), x.pays.length > 0 && btn('إلغاء آخر سداد', () => set({ ...x, pays: x.pays.slice(0, -1) }, 'أُلغي آخر سداد'), 'grow'), btn('حذف', () => ask('حذف دين ' + x.name + '؟', 'يُحذف الدين وسداداته نهائياً. المطابقات المحفوظة لا تتغير.', 'حذف', async () => { if (await f.del()) { render(); toast('حُذف الدين'); } }, true), 'del grow')));
+}
+/* 🔹 نهاية المقطع: ديون الجرار */
+function drawerSheet(d, w = {}) {
+  const list = w.debts || [];
+  const name = h('input', { class: 'fld', maxlength: 40, placeholder: 'مثال: جرار البيت', value: w.name ?? (d ? d.name : '') });
+  const old = c => h('input', { class: 'fld', inputmode: c === 'USD' ? 'decimal' : 'numeric', dir: 'ltr', placeholder: '0', value: w[c] !== undefined ? w[c] : d?.old[c] ? c === 'USD' ? unparseAmount(d.old[c], 2) : fmt(d.old[c]) : '', oninput: e => { const t = digits(e.target.value); if (c === 'IQD' && /^\d{1,12}$/.test(t)) e.target.value = fmt(+t); } });
   const iq = old('IQD'), us = old('USD'), val = (e, k) => { const t = digits(e.value).replace('٫', '.'); return /^\d*\.?\d*$/.test(t) ? parseAmount(t || '0', k) : NaN; }, bad = v => Number.isNaN(v) || v > MAX_AMOUNT;
-  const close = sheet(d ? 'تعديل الجرار' : 'جرار جديد', field('الاسم', name), field('نقد قديم غير مسجل بالدينار (اختياري)', iq), field('نقد قديم غير مسجل بالدولار (اختياري)', us), h('p', { class: 'mu' }, 'نقد كان في الجرار قبل أن تبدأ التسجيل، فلا يظهر زيادة.'),
+  // الديون أثناء الإنشاء مسودة: تُفتح نافذة الدين ثم يعود ما كُتب كما كان
+  const back = debts => drawerSheet(null, { name: name.value, IQD: iq.value, USD: us.value, debts });
+  const side = (k, t) => { const l = list.filter(x => x.side === k); return [h('div', { class: 'dhd' }, h('span', null, t), h('button', { class: 'lnk', 'aria-label': 'إضافة إلى ' + t, onclick: () => debtSheet(null, k, x => back([...list, x]), () => back(list)) }, '+ إضافة')),
+    l.length > 0 && h('div', { class: 'dbx' }, l.map((x, i) => [i ? line() : null, debtRow(x, () => debtSheet(x, k, y => back(list.map(z => z === x ? y : z)), () => back(list), () => back(list.filter(z => z !== x))))]))]; };
+  const close = sheet(d ? 'تعديل الجرار' : 'جرار جديد', field('الاسم', name), field('نقد قديم غير مسجل بالدينار (اختياري)', iq), field('نقد قديم غير مسجل بالدولار (اختياري)', us), h('p', { class: 'mu' }, 'نقد كان في الجرار قبل أن تبدأ التسجيل، فلا يظهر زيادة.'), !d && [side('me', 'ديون لي'), side('on', 'ديون عليّ')],
     h('div', { class: 'row gap' }, btn(d ? 'حفظ' : 'إنشاء', async () => {
       const nm = cleanName(name.value), a = val(iq, 0), b = val(us, 2);
       if (need([!nm, name, 'اكتب اسم الجرار'], [nm && S.drawers.some(x => x.id !== d?.id && x.name === nm), name, 'يوجد جرار بهذا الاسم'], [bad(a), iq, 'المبلغ غير صحيح'], [bad(b), us, 'المبلغ غير صحيح'])) return;
-      const next = { ...(d || { id: newId(), boxes: [], log: [] }), name: nm, old: { IQD: a, USD: b } };
+      const next = { ...(d || { id: newId(), boxes: [], log: [], debts: list }), name: nm, old: { IQD: a, USD: b } };
       if (!await putDrawer(next)) return;
       close(); S.drawer = next.id; render();
     }, 'pri grow'), btn('إلغاء', () => close(), 'grow')),
