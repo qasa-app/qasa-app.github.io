@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-TRU1q3uJmXVzmyvah66q6wMeNRgrCrHCZSlYMtNvocI='; style-src 'sha256-QqMV2q8IQgn3IMc0kMXHDvWqkpztrEOOiJN5e00ucr0='; img-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-x0jEwZzPhiT6hW1pV1GshBUweTfFZdX4/u5d15XbVfo='; style-src 'sha256-odwA91O1kNg5HXsfmIpsFj6B/M1ypypiunBIJf4dIHU='; img-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex">
@@ -187,6 +187,7 @@ nav .plus{flex:0 0 64px;height:64px;border-radius:50%;background:var(--hot);colo
 @media (max-width:360px){.act{font-size:12.5px}span.ai{width:50px;height:50px;border-radius:17px}}
 .dbt{display:flex;align-items:center;gap:12px;min-height:58px;width:100%;text-align:right;padding:8px 0}.dbt b,.dbt small{overflow-wrap:anywhere}.dbt small{display:block;font-size:13.5px;color:var(--mu)}.dhd{display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-weight:600}.dbx{background:var(--sf2);border-radius:18px;padding:2px 14px}.dbs>.lnk{display:block;width:100%;text-align:right}
 .sl{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:42px}.sl.b{font-weight:700;border-top:1px solid var(--ln);min-height:48px;font-size:18px}
+.tls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px}.tls>div{display:grid}.tls .res{margin:0;padding:12px 8px}.tls .rv{font-size:23px}.tls.one{grid-template-columns:1fr}.fin .rv{white-space:normal}.fin{border-radius:22px;padding:16px 20px;margin-top:12px;text-align:center;background:var(--sel);color:var(--on)}.fin small{font-size:14.5px}
 </style>
 </head>
 <body>
@@ -194,7 +195,7 @@ nav .plus{flex:0 0 64px;height:64px;border-radius:50%;background:var(--hot);colo
 <script>
 'use strict';
 /* قاصة: المنطق الأساسي (حسابات، تشفير، ملفات). لا يلمس الشاشة. */
-const APP_VERSION = 'v26';
+const APP_VERSION = 'v27';
 const KDF_ITERATIONS = 600000; // توصية OWASP لـ PBKDF2-HMAC-SHA256
 const MAX_AMOUNT = 999999999999;
 const MONTHS = ['كانون الثاني', 'شباط', 'آذار', 'نيسان', 'أيار', 'حزيران', 'تموز', 'آب', 'أيلول', 'تشرين الأول', 'تشرين الثاني', 'كانون الأول'];
@@ -379,6 +380,8 @@ function debtSum(d, cur) {
   return { ...o, net: o.me - o.on };
 }
 const drawerGap = g => g[1] + (g[2] || 0) - g[0];
+/* النتيجة النهائية بالدينار: فرق الدينار + فرق الدولار محوّلاً بسعر ذلك اليوم. وnull إن لم يكن سعر أو دولار */
+const drawerFinal = g => g.USD && g.rate ? (g.IQD ? drawerGap(g.IQD) : 0) + usdToIqd(drawerGap(g.USD), g.rate) : null;
 function drawerBox(b, tx, per, today) {
   const own = tx.filter(t => t.box === b.id && t.date <= today);
   return b.carry || per !== 'month' ? runningBalance(own, b.carry ? b.opening : 0, today) : totals(own, [], today.slice(0, 7)).net;
@@ -566,7 +569,7 @@ function validateData(d) {
     const used = new Set(), cash = v => { need(v === 0 || int(v, MAX_AMOUNT)); return v; };
     return { id: w.id, name: cleanName(w.name), debts, old: { IQD: cash(w.old.IQD || 0), USD: cash(w.old.USD || 0) },
       boxes: w.boxes.filter(l => l && boxIds.has(l.id) && !used.has(l.id) && used.add(l.id)).map(l => ({ id: l.id, per: l.per === 'month' ? 'month' : 'all' })),
-      log: w.log.map(g => { need(g && Number.isFinite(g.ts) && validDay(g.date) && (pair(g.IQD) || pair(g.USD))); return { ts: g.ts, date: g.date, ...(pair(g.IQD) ? { IQD: [...g.IQD] } : {}), ...(pair(g.USD) ? { USD: [...g.USD] } : {}) }; }) };
+      log: w.log.map(g => { need(g && Number.isFinite(g.ts) && validDay(g.date) && (pair(g.IQD) || pair(g.USD))); return { ts: g.ts, date: g.date, ...(pair(g.IQD) ? { IQD: [...g.IQD] } : {}), ...(pair(g.USD) ? { USD: [...g.USD] } : {}), ...(int(g.rate, 10000000) ? { rate: g.rate } : {}) }; }) };
   });
   return { boxes, nodes, tx, drawers, settings: { box: boxIds.has(s.box) ? s.box : boxes.reduce((a, b) => b.order < a.order ? b : a).id, theme: ['duo', 'light', 'dark', 'auto'].includes(s.theme) ? s.theme : 'duo', lastRate: int(s.lastRate, 10000000) ? s.lastRate : 0 } };
 }
@@ -1193,7 +1196,7 @@ function dropBox(b) {
 /* 🔹 الوظيفة: مطابقة صندوق: لكل جرار صناديق مربوطة به ونقد فعلي يكتبه المستخدم، والفرق = الموجود − المفروض. للفحص فقط، لا تغيّر أي عملية.
    🔹 الاستخدام: openDrawers()، و S.drawer للجرار المفتوح، و S.past لسجل مطابقاته، و S.cash لما كُتب ولم يُحفظ
    🔹 الجزء الذي يستخدمه: الرئيسية والإعدادات. */
-const CURS = ['IQD', 'USD'], inCur = (c, v, sign) => moneyIn({ cur: c }, v, sign);
+const CURS = ['IQD', 'USD'], CURN = { IQD: 'الدينار', USD: 'الدولار' }, inCur = (c, v, sign) => moneyIn({ cur: c }, v, sign);
 const diffCls = v => v < 0 ? 'out' : v > 0 ? 'in' : '', diffWord = v => v < 0 ? 'ناقص' : v > 0 ? 'زائد' : 'مطابق', diffNum = (c, v, cls = '') => h('bdi', { class: 'n ' + diffCls(v) + ' ' + cls }, inCur(c, v, v !== 0));
 // داخل الجمل العربية: يُعزل اتجاه المبلغ حتى تبقى الإشارة و$ على يساره
 const inText = (c, v, sign) => '\u2066' + inCur(c, v, sign) + '\u2069';
@@ -1206,10 +1209,10 @@ function viewMatch() {
   const d = S.drawers.find(x => x.id === S.drawer);
   if (d) return S.past ? viewPast(d) : viewDrawer(d);
   const open = x => () => { S.drawer = x.id; S.past = false; S.cash = {}; render(); };
-  const card = x => { const g = x.log[x.log.length - 1], curs = g ? CURS.filter(c => g[c]) : [];
+  const card = x => { const g = x.log[x.log.length - 1], curs = g ? CURS.filter(c => g[c]) : [], fin = g ? drawerFinal(g) : null;
     return h('button', { class: 'card jr', 'aria-label': 'فتح ' + x.name, onclick: open(x) }, h('div', { class: 'row pt' }, h('div', { class: 'grow' }, h('b', null, x.name), h('div', { class: 'mu' }, drawerNames(x))),
-      h('div', { class: 'jd' }, curs.map(c => { const v = drawerGap(g[c]); return h('div', null, diffNum(c, v, 'jv'), h('span', { class: 'jp ' + (diffCls(v) || 'same') }, diffWord(v))); }))),
-      h('div', { class: 'mu jt' }, g ? shortDay(g.date) + '، ' + curs.map(c => 'المفروض ' + inText(c, g[c][0]) + ' والموجود ' + inText(c, g[c][1]) + debtWord(c, g[c])).join('، ') : 'لم يُطابق بعد')); };
+      h('div', { class: 'jd' }, fin !== null ? h('div', null, diffNum('IQD', fin, 'jv'), h('span', { class: 'jp ' + (diffCls(fin) || 'same') }, diffWord(fin))) : curs.map(c => { const v = drawerGap(g[c]); return h('div', null, diffNum(c, v, 'jv'), h('span', { class: 'jp ' + (diffCls(v) || 'same') }, diffWord(v))); }))),
+      h('div', { class: 'mu jt' }, !g ? 'لم يُطابق بعد' : fin !== null ? [shortDay(g.date) + '، النتيجة النهائية بالدينار على سعر ' + fmt(g.rate), curs.map(c => h('div', { class: 'sl' }, h('span', null, 'نتيجة ' + CURN[c]), diffNum(c, drawerGap(g[c]))))] : shortDay(g.date) + '، ' + curs.map(c => 'المسجل ' + inText(c, g[c][0]) + ' والموجود ' + inText(c, g[c][1]) + debtWord(c, g[c])).join('، '))); };
   return [pageHead('مطابقة صندوق', closeSub), S.drawers.length ? h('div', { class: 'jrs' }, S.drawers.map(card)) : h('div', { class: 'card gap c' }, h('h2', null, 'قارن المسجل بالموجود فعلاً'), h('p', { class: 'mu gaps' }, 'أنشئ جراراً، واربط به صندوقاً أو أكثر، ثم اكتب ما عددته. يظهر الفرق بالموجب أو السالب.')),
     h('div', { class: 'dock' }, btn('+ جرار جديد', () => drawerSheet(), 'pri grow'))];
 }
@@ -1222,7 +1225,23 @@ function viewDrawer(d) {
   // النتيجة تُحدَّث وحدها أثناء الكتابة، فلا يضيع التركيز من الحقل
   const read = c => { const t = digits(S.cash[c] || '').replace('٫', '.'); return t && /^\d*\.?\d*$/.test(t) ? parseAmount(t, c === 'USD' ? 2 : 0) : NaN; };
   const out = {}, inps = {};
-  const show = c => {
+  const cs = CURS.filter(c => sum[c] !== null || debtSum(d, c).open), dual = cs.length > 1, merge = cs.includes('USD');
+  // فرق العملة: NaN ما دام الموجود غير مكتوب. والعملة التي لا صندوق لها تدخل بديونها وحدها
+  const gapOf = c => sum[c] === null ? debtSum(d, c).net : drawerGap([sum[c], read(c), debtSum(d, c).net]);
+  if (S.cash.rate === undefined) S.cash.rate = S.set.lastRate ? fmt(S.set.lastRate) : '';
+  const readRate = () => { const t = digits(S.cash.rate); return /^\d{1,8}$/.test(t) && +t > 0 && +t <= 10000000 ? +t : NaN; };
+  const mix = h('div'), fin = h('div'), rate = h('input', { class: 'fld', inputmode: 'numeric', dir: 'ltr', placeholder: 'مثال: 1,400', maxlength: 10, value: S.cash.rate, oninput: e => { const t = digits(e.target.value); if (/^\d{1,8}$/.test(t)) e.target.value = fmt(+t); S.cash.rate = e.target.value; showMix(); } });
+  const showMix = () => {
+    const i = cs.includes('IQD') ? gapOf('IQD') : 0, u = gapOf('USD'), k = readRate(), x = usdToIqd(u, k), ln = (t, v) => h('div', { class: 'sl' }, h('span', null, t), diffNum('IQD', v)), full = ![i, u, k].some(Number.isNaN), v = i + x;
+    mix.replaceChildren(...[full && dual && ln('نتيجة الدينار', i), full && ln('نتيجة الدولار بعد تحويلها', x)].filter(Boolean));
+    fin.replaceChildren(h('div', { class: 'fin', role: 'status' }, full ? [h('div', null, 'النتيجة النهائية بالدينار'), h('div', { class: 'rv n' }, fmt(v, true)), h('small', null, v < 0 ? 'الموجود لا يغطي ما عليك، وينقصه هذا المبلغ' : v > 0 ? 'الموجود يغطي كل ما عليك ويزيد' : 'الموجود يساوي ما عليك تماماً')] : h('small', null, 'اكتب ' + [[i, u].some(Number.isNaN) && 'الموجود', Number.isNaN(k) && 'سعر الدولار'].filter(Boolean).join(' و') + ' لتظهر النتيجة النهائية')));
+  };
+  const show = c => { if (dual) { tile(c); tls.classList.toggle('one', cs.some(x => (out[x].querySelector('.rv')?.textContent.length || 0) > 12)); } else single(c); if (merge) showMix(); };
+  const tile = c => {
+    const v = gapOf(c), none = sum[c] === null, q = debtSum(d, c), no = Number.isNaN(v);
+    out[c].replaceChildren(h('div', { class: 'res ' + (no ? '' : diffCls(v)), role: 'status' }, h('div', null, 'ب' + CURN[c]), h('div', { class: 'rv n' }, no ? '—' : inCur(c, v, v !== 0)), h('small', null, no ? 'اكتب الموجود' : none ? 'ديون فقط' : q.open ? ['دون الديون: ', h('bdi', null, inCur(c, v - q.net, v !== q.net))] : diffWord(v) + (v ? ' عن المسجل' : ''))));
+  };
+  const single = c => {
     const v = read(c), q = debtSum(d, c), row = (t, n, cls, sign) => h('div', { class: 'sl' }, h('span', null, t), h('bdi', { class: 'n ' + (cls || '') }, inCur(c, n, sign))), none = sum[c] === null;
     const list = x => [q.me > 0 && row('ديون لي', q.me, 'in', true), q.on > 0 && row('ديون عليّ', -q.on, 'out'), h('div', { class: 'sl b' }, h('span', null, 'وضعي المالي'), h('bdi', { class: 'n ' + (x < 0 ? 'out' : '') }, inCur(c, x)))];
     const head = h('div', { class: 'part' }, 'وضعي المالي' + (curs.length > 1 || none ? c === 'USD' ? ' بالدولار' : ' بالدينار' : ''));
@@ -1233,12 +1252,13 @@ function viewDrawer(d) {
       h('div', { class: 'res ' + diffCls(k), role: 'status' }, h('div', null, q.open ? 'الفرق بعد الديون' : 'الفرق'), h('div', { class: 'rv n' }, inCur(c, k, k !== 0)), h('small', null, q.open ? [word + ' (دون الديون: ', h('bdi', null, inCur(c, raw, raw !== 0)), ')'] : 'الجرار ' + word))].filter(Boolean));
   };
   const part = c => {
-    out[c] = h('div');
     inps[c] = h('input', { class: 'fld fa', inputmode: c === 'USD' ? 'decimal' : 'numeric', dir: 'ltr', placeholder: '0', maxlength: 16, 'aria-label': 'الموجود ' + (c === 'USD' ? 'بالدولار' : 'بالدينار'), value: S.cash[c] || '', oninput: e => { const t = digits(e.target.value); if (c === 'IQD' && /^\d{1,12}$/.test(t)) e.target.value = fmt(+t); S.cash[c] = e.target.value; show(c); }, onkeydown: e => { if (e.key === 'Enter') e.target.blur(); } });
-    show(c); return [h('div', { class: 'part' }, (c === curs[0] ? '2. ' : '') + 'الموجود فعلاً في الجرار' + (c === 'USD' ? ' بالدولار' : curs.length > 1 ? ' بالدينار' : '')), h('div', null, inps[c])];
+    return [h('div', { class: 'part' }, (c === curs[0] ? '2. ' : '') + 'الموجود فعلاً في الجرار' + (c === 'USD' ? ' بالدولار' : curs.length > 1 ? ' بالدينار' : '')), h('div', null, inps[c])];
   };
-  const body = curs.map(part), debtOnly = CURS.filter(c => sum[c] === null && debtSum(d, c).open);
-  for (const c of debtOnly) { out[c] = h('div'); show(c); }
+  for (const c of cs) out[c] = h('div');
+  const tls = h('div', { class: 'tls' }, cs.map(c => out[c]));
+  const body = curs.map(part), debtOnly = cs.filter(c => sum[c] === null);
+  cs.forEach(show);
   const all = d.debts || [], open = all.filter(x => debtLeft(x) > 0), done = all.filter(x => !debtLeft(x));
   const put = debts => putDrawer({ ...d, debts }), swap = x => put(all.some(y => y.id === x.id) ? all.map(y => y.id === x.id ? x : y) : [...all, x]);
   const drow = (x, i) => [i ? line() : null, debtRow(x, () => debtView(x, { put: swap, del: () => put(all.filter(y => y.id !== x.id)) }))];
@@ -1247,20 +1267,23 @@ function viewDrawer(d) {
   const keep = async () => {
     const bad = c => { const v = read(c); return Number.isNaN(v) || v > MAX_AMOUNT; };
     if (!curs.length) return needBar([true, '.mbxs', 'اختر صندوقاً واحداً على الأقل']);
-    if (need(...curs.map(c => [bad(c), inps[c], S.cash[c] ? 'المبلغ غير صحيح' : 'اكتب الموجود، أو 0 إن كان فارغاً']))) return;
+    if (need(...curs.map(c => [bad(c), inps[c], S.cash[c] ? 'المبلغ غير صحيح' : 'اكتب الموجود، أو 0 إن كان فارغاً']), [merge && S.cash.rate && Number.isNaN(readRate()), rate, 'السعر غير صحيح'])) return;
     const g = { ts: Date.now(), date: dayStr() }; for (const c of curs) g[c] = debtSum(d, c).open ? [sum[c], read(c), debtSum(d, c).net] : [sum[c], read(c)];
+    for (const c of debtOnly) g[c] = [0, 0, debtSum(d, c).net];
+    if (merge && S.cash.rate) { g.rate = readRate(); if (g.rate !== S.set.lastRate && !await saveSet({ lastRate: g.rate })) return; }
     if (!await putDrawer({ ...d, log: [...d.log, g].slice(-300) })) return;
     S.drawer = ''; S.cash = {}; render(); toast('حُفظت المطابقة');
   };
   return [pageHead(d.name, () => { S.drawer = ''; S.cash = {}; render(); }, d.log.length > 0 && h('button', { class: 'lnk', onclick: () => { S.past = true; render(); } }, 'السابقة')),
-    h('div', { class: 'part' }, '1. الصناديق التي مالها في هذا الجرار'), h('div', { class: 'card mbxs' }, list.map(rowOf), old.map(c => [line(), h('div', { class: 'row mold' }, h('span', { class: 'mu' }, 'نقد قديم غير مسجل'), h('bdi', { class: 'n' }, inCur(c, d.old[c])))]),
-      curs.map(c => h('div', { class: 'row mtot' }, h('span', null, 'المفروض وجوده'), h('bdi', { class: 'n ' + (sum[c] < 0 ? 'out' : '') }, inCur(c, sum[c]))))),
-    body, debts, [...curs, ...debtOnly].map(c => out[c]), h('div', { class: 'row gap' }, btn('حفظ المطابقة', keep, 'pri grow'), btn('تعديل الجرار', () => drawerSheet(d), 'grow'))];
+    h('div', { class: 'part' }, '1. الصناديق التي أنا مسؤول عنها'), h('div', { class: 'card mbxs' }, list.map(rowOf), old.map(c => [line(), h('div', { class: 'row mold' }, h('span', { class: 'mu' }, 'نقد قديم غير مسجل'), h('bdi', { class: 'n' }, inCur(c, d.old[c])))]),
+      curs.map(c => h('div', { class: 'row mtot' }, h('span', null, 'المسجل' + (curs.length > 1 ? c === 'USD' ? ' بالدولار' : ' بالدينار' : '')), h('bdi', { class: 'n ' + (sum[c] < 0 ? 'out' : '') }, inCur(c, sum[c]))))),
+    body, debts, dual ? [h('div', { class: 'part' }, (curs.length ? '4. ' : '3. ') + 'نتيجة المطابقة'), tls] : cs.map(c => out[c]),
+    merge && [h('div', { class: 'part' }, (dual ? '5. ' : '') + 'دمج النتيجة بالدينار'), h('div', { class: 'card' }, field('سعر الدولار الواحد بالدينار', rate), mix), fin], h('div', { class: 'row gap' }, btn('حفظ المطابقة', keep, 'pri grow'), btn('تعديل الجرار', () => drawerSheet(d), 'grow'))];
 }
 function viewPast(d) {
   const del = g => ask('حذف هذه المطابقة؟', 'مطابقة ' + shortDay(g.date) + ' فقط. لا تتأثر أي عملية.', 'حذف', async () => { const log = d.log.filter(x => x !== g); if (!await putDrawer({ ...d, log })) return; S.past = log.length > 0; render(); }, true);
   return [pageHead(d.name, () => { S.past = false; render(); }), h('div', { class: 'part' }, 'المطابقات السابقة'), h('div', { class: 'card' }, [...d.log].reverse().map((g, i) => [i ? line() : null, h('button', { class: 'mbx', 'aria-label': 'مطابقة ' + shortDay(g.date), onclick: () => del(g) },
-    h('span', { class: 'grow' }, h('b', null, shortDay(g.date)), CURS.filter(c => g[c]).map(c => h('small', null, 'المفروض ' + inText(c, g[c][0]) + '، الموجود ' + inText(c, g[c][1]) + debtWord(c, g[c])))), h('span', { class: 'jd' }, CURS.filter(c => g[c]).map(c => h('div', null, diffNum(c, drawerGap(g[c]))))))])),
+    h('span', { class: 'grow' }, h('b', null, shortDay(g.date)), CURS.filter(c => g[c]).map(c => h('small', null, 'المسجل ' + inText(c, g[c][0]) + '، الموجود ' + inText(c, g[c][1]) + debtWord(c, g[c]))), drawerFinal(g) !== null && h('small', null, 'النتيجة النهائية على سعر ' + fmt(g.rate) + ': ' + inText('IQD', drawerFinal(g), true))), h('span', { class: 'jd' }, CURS.filter(c => g[c]).map(c => h('div', null, diffNum(c, drawerGap(g[c]))))))])),
     h('p', { class: 'mu gaps c' }, 'اضغط مطابقة لحذفها.')];
 }
 /* 🔹 الوظيفة: ديون الجرار: صف الدين، ونافذة إضافته وتعديله، ونافذة تفاصيله وسداده. لا تغيّر أي صندوق.
